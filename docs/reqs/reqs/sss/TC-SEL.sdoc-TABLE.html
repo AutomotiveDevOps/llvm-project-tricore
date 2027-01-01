@@ -1,0 +1,5986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  
+  <meta charset="UTF-8"/>
+  <meta name="keywords" content="strictdoc, documentation, documentation-tool, requirements-management, requirements, documentation-generator, requirement-specifications, requirements-engineering, technical-documentation, requirements-specification"/>
+  <meta name="description" content="strictdoc. Software for technical documentation and requirements management."/>
+  <meta name="strictdoc-export-type" content="static">
+  <meta name="strictdoc-document-level" content="2">
+
+  <link rel="shortcut icon" href="../../_static/favicon.svg" type="image/svg+xml" />
+
+  
+  
+  <link rel="stylesheet" href="../../_static/base.css"/>
+  <link rel="stylesheet" href="../../_static/layout.css"/>
+  <link rel="stylesheet" href="../../_static/content.css"/>
+  <link rel="stylesheet" href="../../_static/node.css"/>
+  <link rel="stylesheet" href="../../_static/node_content.css"/>
+  <link rel="stylesheet" href="../../_static/element.css"/>
+  <link rel="stylesheet" href="../../_static/form.css"/>
+  <link rel="stylesheet" href="../../_static/autocomplete.css"/>
+  <link rel="stylesheet" href="../../_static/requirement__temporary.css"/>
+  <link rel="stylesheet" href="../../_static/autogen.css"/>
+  <link rel="stylesheet" href="../../_static/pygments.css"/>
+  
+  <link rel="stylesheet" href="../../_static/table_view.css"/>
+  <link rel="stylesheet" href="../../_static/media_zoom.css"/>
+
+
+  
+  
+  
+  
+
+  
+  
+  <script src="../../_static/app_core.js"></script>
+  <script src="../../_static/media_zoom.js"></script>
+  <script src="../../_static/dropdown_menu.js"></script>
+  <script src="../../_static/resizable_bar.js"></script>
+  <script src="../../_static/collapsible_toc.js"></script>
+  <script src="../../_static/project_tree_preserve_scroll.js"></script>
+  <script src="../../_static/toc_highlighting.js"></script>
+  <script src="../../_static/pan_with_space.js"></script>
+  <script src="../../_static/table_view.js"></script>
+  <script src="../../_static/modal.js"></script><script id="MathJax-script" async src="../../_static/mathjax/tex-mml-chtml.js"></script><script src="../../_static/mermaid/mermaid.min.js"></script>
+    <script type="module">
+      mermaid.initialize({ startOnLoad: true });
+    </script><script src="../../_static/plantuml/viz-global.js"></script>
+    <script src="../../_static/plantuml/plantuml-core.js"></script>
+    <script src="../../_static/plantuml/plantuml.js"></script>
+    <script>
+      window.strictdocRenderPlantUML().catch(console.error);
+    </script>
+  
+  
+
+
+  <title>Target naming, configuration and external interfaces - Table</title>
+
+  
+</head>
+
+<body data-viewtype="table" data-turbo="false"><div class="mars">
+  
+</div>
+
+  <div class="layout" id="layout">
+
+    <nav class="layout_nav">
+      
+  <div class="nav">
+
+
+
+  <a
+    data-link="index"
+    class="nav_button"
+    
+    href="../../index.html"
+    title="Project index"
+    data-testid="project-tree-link-project-index"
+  >
+    <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <line x1="9" y1="4" x2="7" y2="4"></line>
+  <line x1="12" y1="9" x2="12" y2="7"></line>
+  <line x1="6" y1="10" x2="10" y2="6"></line>
+  <circle cx="4" cy="12" r="2.25"></circle>
+  <circle cx="12" cy="4" r="2.25"></circle>
+  <circle cx="4" cy="4" r="2.25"></circle>
+  <circle cx="12" cy="12" r="2.25"></circle>
+</svg>
+  </a><a
+    data-link="traceability-matrix"
+    class="nav_button"
+    
+    href="../../traceability_matrix.html"
+    title="Traceability matrix"
+    data-testid="project-tree-link-requirements-coverage"
+  >
+    <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <line x1="2" y1="11" x2="14" y2="11"></line>
+  <line x1="10" y1="8" x2="14" y2="8"></line>
+  <line x1="2" y1="14" x2="14" y2="14"></line>
+  <polyline points="2 6 4.5 8 9.5 2"></polyline>
+</svg>
+  </a><a
+    data-link="source_coverage"
+    class="nav_button"
+    
+    href="../../source_coverage.html"
+    title="Source coverage"
+    data-testid="project-tree-link-source-coverage"
+  >
+    <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M6,2 C5.5,2 5,2 5,2 C4.5,2 4,2.5 4,3 C4,5 4,6 4,6 C4,6.5 3.5,7.5 2,8 C3.5,8.5 4,9.5 4,10 C4,10 4,11 4,13 C4,13.5 4.5,14 5,14 C5,14 5.5,14 6,14"></path>
+  <line x1="8" y1="8" x2="14" y2="8"></line>
+  <line x1="10" y1="4" x2="14" y2="4"></line>
+  <line x1="10" y1="12" x2="14" y2="12"></line>
+</svg>
+  </a><a
+    data-link="project_configuration"
+    class="nav_button nav_bottom_group"
+    
+    href="../../project_configuration.html"
+    title="Project configuration"
+    data-testid="project-configuration-link"
+  >
+    <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,1 C8.56595772,1 9.11622811,1.06716542 9.64327511,1.19396018 C9.27781264,2.10325869 9.62708769,3.16589683 10.5,3.66987298 C11.372148,4.17340786 12.4659042,3.94541131 13.0707641,3.17626249 C13.8269351,3.96873681 14.3981481,4.94006734 14.7160129,6.01990491 C13.7451026,6.15884208 13,6.99240703 13,8 C13,9.00759297 13.7451026,9.84115792 14.7143711,9.97975825 C14.3981481,11.0599327 13.8269351,12.0312632 13.0711579,12.8253027 C12.4659042,12.0545887 11.372148,11.8265921 10.5,12.330127 C9.62708769,12.8341032 9.27781264,13.8967413 9.64305495,14.8056672 C9.11622811,14.9328346 8.56595772,15 8,15 C7.43404228,15 6.88377189,14.9328346 6.35672489,14.8060398 C6.72218736,13.8967413 6.37291231,12.8341032 5.5,12.330127 C4.62785201,11.8265921 3.53409577,12.0545887 2.9292359,12.8237375 C2.1730649,12.0312632 1.60185189,11.0599327 1.28398706,9.98009509 C2.25486237,9.84119716 3,9.00761669 3,8 C3,6.99238331 2.25486237,6.15880284 1.2855605,6.02023197 C1.60185189,4.94006734 2.1730649,3.96873681 2.9288421,3.17469733 C3.53409577,3.94541131 4.62785201,4.17340786 5.5,3.66987298 C6.37291231,3.16589683 6.72218736,2.10325869 6.35694505,1.19433282 C6.88377189,1.06716542 7.43404228,1 8,1 Z M8,6 C6.8954305,6 6,6.8954305 6,8 C6,9.1045695 6.8954305,10 8,10 C9.1045695,10 10,9.1045695 10,8 C10,6.8954305 9.1045695,6 8,6 Z"></path>
+</svg>
+  </a>
+</div>
+
+    </nav>
+
+    <aside class="layout_tree">
+      
+  
+
+
+
+<div
+  js-resizable_bar="tree"
+  data-state="open"
+  data-position="left"
+>
+
+<div class="project_tree_with_ad">
+  <turbo-frame id="frame_aside_project_tree">
+  <div
+    class="tree"
+    js-project_tree_preserve_scroll="tree"
+    data-project-title="llvm-project-tricore"
+    data-testid="aside-project-tree"
+  >
+    
+        
+          <div
+            class="tree_folder"
+            data-level="0"
+            data-testid="tree-folder-item"
+          >
+          <span class="tree_folder_path">/</span>
+          </div>
+        
+      
+        
+          <div
+            class="tree_folder"
+            data-level="1"
+            data-testid="tree-folder-item"
+          >
+          <span class="tree_folder_path">/sss/</span>
+          </div>
+        
+      
+        
+        <a
+          href="../../reqs/sss/index.sdoc-TABLE.html"
+          class="tree_item"
+          
+          data-folder="sss"
+          data-testid="tree-document-link"
+        >
+          <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d=" M13,13 L13,8 C13,7.5 12.6,7 12,7 L9,7 C8.5,7 8,6.5 8,6 L8,3 C8,2.5 7.5,2 7,2 L4,2 C3.5,2 3,2.5 3,3 L3,13 C3,13.5 3.5,14 4,14 L12,14 C12.6,14 13,13.5 13,13 Z M13,9 L13,8 C13,7.5 13,7 12.5,6.5 L8.5,2.5 C8,2 7.5,2 7,2 L6,2"></path>
+</svg>
+          <div
+            class="document_title"
+            title="LLVM TriCore TC1.6.2 Software Requirements"
+            data-file_name="index.sdoc"
+          >LLVM TriCore TC1.6.2 Software Requirements</div>
+        </a>
+        
+        
+<ul class="tree_fragments">
+
+  <li>
+    <a
+      class="tree_item"
+      
+      data-testid="tree-document-fragment-link"
+      href="../../reqs/sss/FAM.sdoc-TABLE.html"
+    ><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M 6,0 V 3"/>
+  <path d="m 6,13 v 3" />
+  <path d="M 12,7 H 9 V 4"/>
+  <path d="M 13,12 V 8 C 13,7.5 13,7 12.5,6.5 l -3,-3 C 9,3 8.5,3 8,3 H 4 C 3.5,3 3,3.5 3,4 v 8 c 0,0.471405 0.5285955,1 1,1 h 8 c 0.471405,0 1,-0.528595 1,-1 z"/>
+</svg><div
+        class="document_title"
+        title="Requirement families"
+        data-file_name="FAM.sdoc"
+      >Requirement families</div>
+    </a>
+
+    
+    
+    
+  </li>
+
+  <li>
+    <a
+      class="tree_item"
+      
+      data-testid="tree-document-fragment-link"
+      href="../../reqs/sss/ATS.sdoc-TABLE.html"
+    ><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M 6,0 V 3"/>
+  <path d="m 6,13 v 3" />
+  <path d="M 12,7 H 9 V 4"/>
+  <path d="M 13,12 V 8 C 13,7.5 13,7 12.5,6.5 l -3,-3 C 9,3 8.5,3 8,3 H 4 C 3.5,3 3,3.5 3,4 v 8 c 0,0.471405 0.5285955,1 1,1 h 8 c 0.471405,0 1,-0.528595 1,-1 z"/>
+</svg><div
+        class="document_title"
+        title="Acceptance test suites"
+        data-file_name="ATS.sdoc"
+      >Acceptance test suites</div>
+    </a>
+
+    
+    
+    
+  </li>
+
+  <li>
+    <a
+      class="tree_item"
+      
+      data-testid="tree-document-fragment-link"
+      href="../../reqs/sss/REF.sdoc-TABLE.html"
+    ><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M 6,0 V 3"/>
+  <path d="m 6,13 v 3" />
+  <path d="M 12,7 H 9 V 4"/>
+  <path d="M 13,12 V 8 C 13,7.5 13,7 12.5,6.5 l -3,-3 C 9,3 8.5,3 8,3 H 4 C 3.5,3 3,3.5 3,4 v 8 c 0,0.471405 0.5285955,1 1,1 h 8 c 0.471405,0 1,-0.528595 1,-1 z"/>
+</svg><div
+        class="document_title"
+        title="Referenced documents"
+        data-file_name="REF.sdoc"
+      >Referenced documents</div>
+    </a>
+
+    
+    
+    
+  </li>
+
+  <li>
+    <a
+      class="tree_item"
+      
+      data-testid="tree-document-fragment-link"
+      href="../../reqs/sss/DEC.sdoc-TABLE.html"
+    ><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M 6,0 V 3"/>
+  <path d="m 6,13 v 3" />
+  <path d="M 12,7 H 9 V 4"/>
+  <path d="M 13,12 V 8 C 13,7.5 13,7 12.5,6.5 l -3,-3 C 9,3 8.5,3 8,3 H 4 C 3.5,3 3,3.5 3,4 v 8 c 0,0.471405 0.5285955,1 1,1 h 8 c 0.471405,0 1,-0.528595 1,-1 z"/>
+</svg><div
+        class="document_title"
+        title="Open decisions and acquisition blockers"
+        data-file_name="DEC.sdoc"
+      >Open decisions and acquisition blockers</div>
+    </a>
+
+    
+    
+    
+  </li>
+
+  <li>
+    <a
+      class="tree_item"
+      
+      data-testid="tree-document-fragment-link"
+      href="../../reqs/sss/GATE.sdoc-TABLE.html"
+    ><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M 6,0 V 3"/>
+  <path d="m 6,13 v 3" />
+  <path d="M 12,7 H 9 V 4"/>
+  <path d="M 13,12 V 8 C 13,7.5 13,7 12.5,6.5 l -3,-3 C 9,3 8.5,3 8,3 H 4 C 3.5,3 3,3.5 3,4 v 8 c 0,0.471405 0.5285955,1 1,1 h 8 c 0.471405,0 1,-0.528595 1,-1 z"/>
+</svg><div
+        class="document_title"
+        title="Release gates"
+        data-file_name="GATE.sdoc"
+      >Release gates</div>
+    </a>
+
+    
+    
+    
+  </li>
+
+  <li>
+    <a
+      class="tree_item"
+      
+      data-testid="tree-document-fragment-link"
+      href="../../reqs/sss/NAME.sdoc-TABLE.html"
+    ><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M 6,0 V 3"/>
+  <path d="m 6,13 v 3" />
+  <path d="M 12,7 H 9 V 4"/>
+  <path d="M 13,12 V 8 C 13,7.5 13,7 12.5,6.5 l -3,-3 C 9,3 8.5,3 8,3 H 4 C 3.5,3 3,3.5 3,4 v 8 c 0,0.471405 0.5285955,1 1,1 h 8 c 0.471405,0 1,-0.528595 1,-1 z"/>
+</svg><div
+        class="document_title"
+        title="Public naming contract"
+        data-file_name="NAME.sdoc"
+      >Public naming contract</div>
+    </a>
+
+    
+    
+    
+  </li>
+
+  <li>
+    <a
+      class="tree_item"
+      
+      data-testid="tree-document-fragment-link"
+      href="../../reqs/sss/DFAM.sdoc-TABLE.html"
+    ><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M 6,0 V 3"/>
+  <path d="m 6,13 v 3" />
+  <path d="M 12,7 H 9 V 4"/>
+  <path d="M 13,12 V 8 C 13,7.5 13,7 12.5,6.5 l -3,-3 C 9,3 8.5,3 8,3 H 4 C 3.5,3 3,3.5 3,4 v 8 c 0,0.471405 0.5285955,1 1,1 h 8 c 0.471405,0 1,-0.528595 1,-1 z"/>
+</svg><div
+        class="document_title"
+        title="Device family coverage"
+        data-file_name="DFAM.sdoc"
+      >Device family coverage</div>
+    </a>
+
+    
+    
+    
+  </li>
+
+  <li>
+    <a
+      class="tree_item"
+      
+      data-testid="tree-document-fragment-link"
+      href="../../reqs/sss/MX.sdoc-TABLE.html"
+    ><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M 6,0 V 3"/>
+  <path d="m 6,13 v 3" />
+  <path d="M 12,7 H 9 V 4"/>
+  <path d="M 13,12 V 8 C 13,7.5 13,7 12.5,6.5 l -3,-3 C 9,3 8.5,3 8,3 H 4 C 3.5,3 3,3.5 3,4 v 8 c 0,0.471405 0.5285955,1 1,1 h 8 c 0.471405,0 1,-0.528595 1,-1 z"/>
+</svg><div
+        class="document_title"
+        title="Required verification matrix"
+        data-file_name="MX.sdoc"
+      >Required verification matrix</div>
+    </a>
+
+    
+    
+    
+  </li>
+
+  <li>
+    <a
+      class="tree_item"
+      
+      data-testid="tree-document-fragment-link"
+      href="../../reqs/sss/MET.sdoc-TABLE.html"
+    ><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M 6,0 V 3"/>
+  <path d="m 6,13 v 3" />
+  <path d="M 12,7 H 9 V 4"/>
+  <path d="M 13,12 V 8 C 13,7.5 13,7 12.5,6.5 l -3,-3 C 9,3 8.5,3 8,3 H 4 C 3.5,3 3,3.5 3,4 v 8 c 0,0.471405 0.5285955,1 1,1 h 8 c 0.471405,0 1,-0.528595 1,-1 z"/>
+</svg><div
+        class="document_title"
+        title="Quantitative final acceptance factors"
+        data-file_name="MET.sdoc"
+      >Quantitative final acceptance factors</div>
+    </a>
+
+    
+    
+    
+  </li>
+
+  <li>
+    <a
+      class="tree_item"
+      
+      data-testid="tree-document-fragment-link"
+      href="../../reqs/sss/QLF.sdoc-TABLE.html"
+    ><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M 6,0 V 3"/>
+  <path d="m 6,13 v 3" />
+  <path d="M 12,7 H 9 V 4"/>
+  <path d="M 13,12 V 8 C 13,7.5 13,7 12.5,6.5 l -3,-3 C 9,3 8.5,3 8,3 H 4 C 3.5,3 3,3.5 3,4 v 8 c 0,0.471405 0.5285955,1 1,1 h 8 c 0.471405,0 1,-0.528595 1,-1 z"/>
+</svg><div
+        class="document_title"
+        title="Qualification provisions"
+        data-file_name="QLF.sdoc"
+      >Qualification provisions</div>
+    </a>
+
+    
+    
+    
+  </li>
+
+  <li>
+    <a
+      class="tree_item"
+      
+      data-testid="tree-document-fragment-link"
+      href="../../reqs/sss/NAR.sdoc-TABLE.html"
+    ><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M 6,0 V 3"/>
+  <path d="m 6,13 v 3" />
+  <path d="M 12,7 H 9 V 4"/>
+  <path d="M 13,12 V 8 C 13,7.5 13,7 12.5,6.5 l -3,-3 C 9,3 8.5,3 8,3 H 4 C 3.5,3 3,3.5 3,4 v 8 c 0,0.471405 0.5285955,1 1,1 h 8 c 0.471405,0 1,-0.528595 1,-1 z"/>
+</svg><div
+        class="document_title"
+        title="Narrative shall and must obligations"
+        data-file_name="NAR.sdoc"
+      >Narrative shall and must obligations</div>
+    </a>
+
+    
+    
+    
+  </li>
+
+  <li>
+    <a
+      class="tree_item"
+      
+      data-testid="tree-document-fragment-link"
+      href="../../reqs/sss/TC-SYS.sdoc-TABLE.html"
+    ><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M 6,0 V 3"/>
+  <path d="m 6,13 v 3" />
+  <path d="M 12,7 H 9 V 4"/>
+  <path d="M 13,12 V 8 C 13,7.5 13,7 12.5,6.5 l -3,-3 C 9,3 8.5,3 8,3 H 4 C 3.5,3 3,3.5 3,4 v 8 c 0,0.471405 0.5285955,1 1,1 h 8 c 0.471405,0 1,-0.528595 1,-1 z"/>
+</svg><div
+        class="document_title"
+        title="Required states and modes"
+        data-file_name="TC-SYS.sdoc"
+      >Required states and modes</div>
+    </a>
+
+    
+    
+    
+  </li>
+
+  <li>
+    <a
+      class="tree_item"
+      
+      active="true"
+      
+      data-testid="tree-document-fragment-link"
+      href="../../reqs/sss/TC-SEL.sdoc-TABLE.html"
+    ><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M 6,0 V 3"/>
+  <path d="m 6,13 v 3" />
+  <path d="M 12,7 H 9 V 4"/>
+  <path d="M 13,12 V 8 C 13,7.5 13,7 12.5,6.5 l -3,-3 C 9,3 8.5,3 8,3 H 4 C 3.5,3 3,3.5 3,4 v 8 c 0,0.471405 0.5285955,1 1,1 h 8 c 0.471405,0 1,-0.528595 1,-1 z"/>
+</svg><div
+        class="document_title"
+        title="Target naming, configuration and external interfaces"
+        data-file_name="TC-SEL.sdoc"
+      >Target naming, configuration and external interfaces</div>
+    </a>
+
+    
+    
+    
+  </li>
+
+  <li>
+    <a
+      class="tree_item"
+      
+      data-testid="tree-document-fragment-link"
+      href="../../reqs/sss/TC-DEV.sdoc-TABLE.html"
+    ><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M 6,0 V 3"/>
+  <path d="m 6,13 v 3" />
+  <path d="M 12,7 H 9 V 4"/>
+  <path d="M 13,12 V 8 C 13,7.5 13,7 12.5,6.5 l -3,-3 C 9,3 8.5,3 8,3 H 4 C 3.5,3 3,3.5 3,4 v 8 c 0,0.471405 0.5285955,1 1,1 h 8 c 0.471405,0 1,-0.528595 1,-1 z"/>
+</svg><div
+        class="document_title"
+        title="Device support inventory"
+        data-file_name="TC-DEV.sdoc"
+      >Device support inventory</div>
+    </a>
+
+    
+    
+    
+  </li>
+
+  <li>
+    <a
+      class="tree_item"
+      
+      data-testid="tree-document-fragment-link"
+      href="../../reqs/sss/TC-ISA.sdoc-TABLE.html"
+    ><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M 6,0 V 3"/>
+  <path d="m 6,13 v 3" />
+  <path d="M 12,7 H 9 V 4"/>
+  <path d="M 13,12 V 8 C 13,7.5 13,7 12.5,6.5 l -3,-3 C 9,3 8.5,3 8,3 H 4 C 3.5,3 3,3.5 3,4 v 8 c 0,0.471405 0.5285955,1 1,1 h 8 c 0.471405,0 1,-0.528595 1,-1 z"/>
+</svg><div
+        class="document_title"
+        title="Architectural model and instruction inventory"
+        data-file_name="TC-ISA.sdoc"
+      >Architectural model and instruction inventory</div>
+    </a>
+
+    
+    
+    
+  </li>
+
+  <li>
+    <a
+      class="tree_item"
+      
+      data-testid="tree-document-fragment-link"
+      href="../../reqs/sss/TC-MC.sdoc-TABLE.html"
+    ><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M 6,0 V 3"/>
+  <path d="m 6,13 v 3" />
+  <path d="M 12,7 H 9 V 4"/>
+  <path d="M 13,12 V 8 C 13,7.5 13,7 12.5,6.5 l -3,-3 C 9,3 8.5,3 8,3 H 4 C 3.5,3 3,3.5 3,4 v 8 c 0,0.471405 0.5285955,1 1,1 h 8 c 0.471405,0 1,-0.528595 1,-1 z"/>
+</svg><div
+        class="document_title"
+        title="Machine code layer, assembler and disassembler"
+        data-file_name="TC-MC.sdoc"
+      >Machine code layer, assembler and disassembler</div>
+    </a>
+
+    
+    
+    
+  </li>
+
+  <li>
+    <a
+      class="tree_item"
+      
+      data-testid="tree-document-fragment-link"
+      href="../../reqs/sss/TC-IR.sdoc-TABLE.html"
+    ><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M 6,0 V 3"/>
+  <path d="m 6,13 v 3" />
+  <path d="M 12,7 H 9 V 4"/>
+  <path d="M 13,12 V 8 C 13,7.5 13,7 12.5,6.5 l -3,-3 C 9,3 8.5,3 8,3 H 4 C 3.5,3 3,3.5 3,4 v 8 c 0,0.471405 0.5285955,1 1,1 h 8 c 0.471405,0 1,-0.528595 1,-1 z"/>
+</svg><div
+        class="document_title"
+        title="LLVM IR, Clang frontend and data layout"
+        data-file_name="TC-IR.sdoc"
+      >LLVM IR, Clang frontend and data layout</div>
+    </a>
+
+    
+    
+    
+  </li>
+
+  <li>
+    <a
+      class="tree_item"
+      
+      data-testid="tree-document-fragment-link"
+      href="../../reqs/sss/TC-ABI.sdoc-TABLE.html"
+    ><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M 6,0 V 3"/>
+  <path d="m 6,13 v 3" />
+  <path d="M 12,7 H 9 V 4"/>
+  <path d="M 13,12 V 8 C 13,7.5 13,7 12.5,6.5 l -3,-3 C 9,3 8.5,3 8,3 H 4 C 3.5,3 3,3.5 3,4 v 8 c 0,0.471405 0.5285955,1 1,1 h 8 c 0.471405,0 1,-0.528595 1,-1 z"/>
+</svg><div
+        class="document_title"
+        title="Calling convention, EABI and CSA management"
+        data-file_name="TC-ABI.sdoc"
+      >Calling convention, EABI and CSA management</div>
+    </a>
+
+    
+    
+    
+  </li>
+
+  <li>
+    <a
+      class="tree_item"
+      
+      data-testid="tree-document-fragment-link"
+      href="../../reqs/sss/TC-CG.sdoc-TABLE.html"
+    ><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M 6,0 V 3"/>
+  <path d="m 6,13 v 3" />
+  <path d="M 12,7 H 9 V 4"/>
+  <path d="M 13,12 V 8 C 13,7.5 13,7 12.5,6.5 l -3,-3 C 9,3 8.5,3 8,3 H 4 C 3.5,3 3,3.5 3,4 v 8 c 0,0.471405 0.5285955,1 1,1 h 8 c 0.471405,0 1,-0.528595 1,-1 z"/>
+</svg><div
+        class="document_title"
+        title="Code generation, arithmetic and register allocation"
+        data-file_name="TC-CG.sdoc"
+      >Code generation, arithmetic and register allocation</div>
+    </a>
+
+    
+    
+    
+  </li>
+
+  <li>
+    <a
+      class="tree_item"
+      
+      data-testid="tree-document-fragment-link"
+      href="../../reqs/sss/TC-EXT.sdoc-TABLE.html"
+    ><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M 6,0 V 3"/>
+  <path d="m 6,13 v 3" />
+  <path d="M 12,7 H 9 V 4"/>
+  <path d="M 13,12 V 8 C 13,7.5 13,7 12.5,6.5 l -3,-3 C 9,3 8.5,3 8,3 H 4 C 3.5,3 3,3.5 3,4 v 8 c 0,0.471405 0.5285955,1 1,1 h 8 c 0.471405,0 1,-0.528595 1,-1 z"/>
+</svg><div
+        class="document_title"
+        title="Floating point, DSP, atomic operations and system instructions"
+        data-file_name="TC-EXT.sdoc"
+      >Floating point, DSP, atomic operations and system instructions</div>
+    </a>
+
+    
+    
+    
+  </li>
+
+  <li>
+    <a
+      class="tree_item"
+      
+      data-testid="tree-document-fragment-link"
+      href="../../reqs/sss/TC-OPT.sdoc-TABLE.html"
+    ><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M 6,0 V 3"/>
+  <path d="m 6,13 v 3" />
+  <path d="M 12,7 H 9 V 4"/>
+  <path d="M 13,12 V 8 C 13,7.5 13,7 12.5,6.5 l -3,-3 C 9,3 8.5,3 8,3 H 4 C 3.5,3 3,3.5 3,4 v 8 c 0,0.471405 0.5285955,1 1,1 h 8 c 0.471405,0 1,-0.528595 1,-1 z"/>
+</svg><div
+        class="document_title"
+        title="Scheduling, code size and device errata"
+        data-file_name="TC-OPT.sdoc"
+      >Scheduling, code size and device errata</div>
+    </a>
+
+    
+    
+    
+  </li>
+
+  <li>
+    <a
+      class="tree_item"
+      
+      data-testid="tree-document-fragment-link"
+      href="../../reqs/sss/TC-ELF.sdoc-TABLE.html"
+    ><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M 6,0 V 3"/>
+  <path d="m 6,13 v 3" />
+  <path d="M 12,7 H 9 V 4"/>
+  <path d="M 13,12 V 8 C 13,7.5 13,7 12.5,6.5 l -3,-3 C 9,3 8.5,3 8,3 H 4 C 3.5,3 3,3.5 3,4 v 8 c 0,0.471405 0.5285955,1 1,1 h 8 c 0.471405,0 1,-0.528595 1,-1 z"/>
+</svg><div
+        class="document_title"
+        title="ELF object format and binary utilities"
+        data-file_name="TC-ELF.sdoc"
+      >ELF object format and binary utilities</div>
+    </a>
+
+    
+    
+    
+  </li>
+
+  <li>
+    <a
+      class="tree_item"
+      
+      data-testid="tree-document-fragment-link"
+      href="../../reqs/sss/TC-LD.sdoc-TABLE.html"
+    ><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M 6,0 V 3"/>
+  <path d="m 6,13 v 3" />
+  <path d="M 12,7 H 9 V 4"/>
+  <path d="M 13,12 V 8 C 13,7.5 13,7 12.5,6.5 l -3,-3 C 9,3 8.5,3 8,3 H 4 C 3.5,3 3,3.5 3,4 v 8 c 0,0.471405 0.5285955,1 1,1 h 8 c 0.471405,0 1,-0.528595 1,-1 z"/>
+</svg><div
+        class="document_title"
+        title="Native LLD linking"
+        data-file_name="TC-LD.sdoc"
+      >Native LLD linking</div>
+    </a>
+
+    
+    
+    
+  </li>
+
+  <li>
+    <a
+      class="tree_item"
+      
+      data-testid="tree-document-fragment-link"
+      href="../../reqs/sss/TC-RT.sdoc-TABLE.html"
+    ><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M 6,0 V 3"/>
+  <path d="m 6,13 v 3" />
+  <path d="M 12,7 H 9 V 4"/>
+  <path d="M 13,12 V 8 C 13,7.5 13,7 12.5,6.5 l -3,-3 C 9,3 8.5,3 8,3 H 4 C 3.5,3 3,3.5 3,4 v 8 c 0,0.471405 0.5285955,1 1,1 h 8 c 0.471405,0 1,-0.528595 1,-1 z"/>
+</svg><div
+        class="document_title"
+        title="Compiler runtime support"
+        data-file_name="TC-RT.sdoc"
+      >Compiler runtime support</div>
+    </a>
+
+    
+    
+    
+  </li>
+
+  <li>
+    <a
+      class="tree_item"
+      
+      data-testid="tree-document-fragment-link"
+      href="../../reqs/sss/TC-CXX.sdoc-TABLE.html"
+    ><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M 6,0 V 3"/>
+  <path d="m 6,13 v 3" />
+  <path d="M 12,7 H 9 V 4"/>
+  <path d="M 13,12 V 8 C 13,7.5 13,7 12.5,6.5 l -3,-3 C 9,3 8.5,3 8,3 H 4 C 3.5,3 3,3.5 3,4 v 8 c 0,0.471405 0.5285955,1 1,1 h 8 c 0.471405,0 1,-0.528595 1,-1 z"/>
+</svg><div
+        class="document_title"
+        title="Freestanding C++ support"
+        data-file_name="TC-CXX.sdoc"
+      >Freestanding C++ support</div>
+    </a>
+
+    
+    
+    
+  </li>
+
+  <li>
+    <a
+      class="tree_item"
+      
+      data-testid="tree-document-fragment-link"
+      href="../../reqs/sss/TC-DBG.sdoc-TABLE.html"
+    ><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M 6,0 V 3"/>
+  <path d="m 6,13 v 3" />
+  <path d="M 12,7 H 9 V 4"/>
+  <path d="M 13,12 V 8 C 13,7.5 13,7 12.5,6.5 l -3,-3 C 9,3 8.5,3 8,3 H 4 C 3.5,3 3,3.5 3,4 v 8 c 0,0.471405 0.5285955,1 1,1 h 8 c 0.471405,0 1,-0.528595 1,-1 z"/>
+</svg><div
+        class="document_title"
+        title="Debug information, diagnostics and tooling"
+        data-file_name="TC-DBG.sdoc"
+      >Debug information, diagnostics and tooling</div>
+    </a>
+
+    
+    
+    
+  </li>
+
+  <li>
+    <a
+      class="tree_item"
+      
+      data-testid="tree-document-fragment-link"
+      href="../../reqs/sss/TC-QA.sdoc-TABLE.html"
+    ><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M 6,0 V 3"/>
+  <path d="m 6,13 v 3" />
+  <path d="M 12,7 H 9 V 4"/>
+  <path d="M 13,12 V 8 C 13,7.5 13,7 12.5,6.5 l -3,-3 C 9,3 8.5,3 8,3 H 4 C 3.5,3 3,3.5 3,4 v 8 c 0,0.471405 0.5285955,1 1,1 h 8 c 0.471405,0 1,-0.528595 1,-1 z"/>
+</svg><div
+        class="document_title"
+        title="Computer resource, portability and quality requirements"
+        data-file_name="TC-QA.sdoc"
+      >Computer resource, portability and quality requirements</div>
+    </a>
+
+    
+    
+    
+  </li>
+
+  <li>
+    <a
+      class="tree_item"
+      
+      data-testid="tree-document-fragment-link"
+      href="../../reqs/sss/TC-HW.sdoc-TABLE.html"
+    ><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M 6,0 V 3"/>
+  <path d="m 6,13 v 3" />
+  <path d="M 12,7 H 9 V 4"/>
+  <path d="M 13,12 V 8 C 13,7.5 13,7 12.5,6.5 l -3,-3 C 9,3 8.5,3 8,3 H 4 C 3.5,3 3,3.5 3,4 v 8 c 0,0.471405 0.5285955,1 1,1 h 8 c 0.471405,0 1,-0.528595 1,-1 z"/>
+</svg><div
+        class="document_title"
+        title="Hardware verification and integration"
+        data-file_name="TC-HW.sdoc"
+      >Hardware verification and integration</div>
+    </a>
+
+    
+    
+    
+  </li>
+
+  <li>
+    <a
+      class="tree_item"
+      
+      data-testid="tree-document-fragment-link"
+      href="../../reqs/sss/TC-CM.sdoc-TABLE.html"
+    ><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M 6,0 V 3"/>
+  <path d="m 6,13 v 3" />
+  <path d="M 12,7 H 9 V 4"/>
+  <path d="M 13,12 V 8 C 13,7.5 13,7 12.5,6.5 l -3,-3 C 9,3 8.5,3 8,3 H 4 C 3.5,3 3,3.5 3,4 v 8 c 0,0.471405 0.5285955,1 1,1 h 8 c 0.471405,0 1,-0.528595 1,-1 z"/>
+</svg><div
+        class="document_title"
+        title="Documentation, provenance, configuration management and qualification boundary"
+        data-file_name="TC-CM.sdoc"
+      >Documentation, provenance, configuration management and qualification boundary</div>
+    </a>
+
+    
+    
+    
+  </li>
+
+</ul>
+
+        
+        
+      </div>
+</turbo-frame>
+  
+  <div id="ethical-ad-placement"></div>
+</div>
+</div>
+
+    </aside><aside
+        data-position="right"
+        class="layout_toc"
+      >
+        
+  
+
+
+
+<div
+  js-resizable_bar="toc"
+  data-state="open"
+  data-position="right"
+>
+<turbo-frame
+  id="frame-toc"
+  style="display: contents"
+>
+      <ul
+      data-testid="toc-list"
+      js-collapsible_list="list"
+      class="toc"
+      id="toc"
+      data-js-draggable-list><li data-nodeid="5a17ede8f0b5472ea1ed6bef9158412e">
+        <a
+          href="#TC-SEL-001"
+          anchor="TC-SEL-001"
+          data-turbo="false"
+        >
+          <span class="toc-section-number">
+            1
+          </span>Register a distinct `tricore` LLVM triple architecture and ELF object format.
+            </a></li><li data-nodeid="67a0e68d6b294562a07d973bc1645c20">
+        <a
+          href="#TC-SEL-002"
+          anchor="TC-SEL-002"
+          data-turbo="false"
+        >
+          <span class="toc-section-number">
+            2
+          </span>Accept the canonical and abbreviated triples in the naming table.
+            </a></li><li data-nodeid="5b2404aa40a24abbb2f515d8695e18aa">
+        <a
+          href="#TC-SEL-003"
+          anchor="TC-SEL-003"
+          data-turbo="false"
+        >
+          <span class="toc-section-number">
+            3
+          </span>Require explicit ISA or CPU selection for code generation and assembly, except where a supported ELF input establishes the ISA unambiguously for inspection.
+            </a></li><li data-nodeid="6a37b57db4b842aeb2b0f4f214617184">
+        <a
+          href="#TC-SEL-004"
+          anchor="TC-SEL-004"
+          data-turbo="false"
+        >
+          <span class="toc-section-number">
+            4
+          </span>Implement Clang `-march=tc162` and `-mcpu=tc162p` with a common resolved TC3xx application-core profile.
+            </a></li><li data-nodeid="a421578e89534551a6631f072b151619">
+        <a
+          href="#TC-SEL-005"
+          anchor="TC-SEL-005"
+          data-turbo="false"
+        >
+          <span class="toc-section-number">
+            5
+          </span>Resolve approved chip aliases to a single explicit ISA and CPU feature profile.
+            </a></li><li data-nodeid="b37de1f11d8b495288161b116696cda2">
+        <a
+          href="#TC-SEL-006"
+          anchor="TC-SEL-006"
+          data-turbo="false"
+        >
+          <span class="toc-section-number">
+            6
+          </span>Reject conflicting `-march` and `-mcpu` combinations irrespective of argument order.
+            </a></li><li data-nodeid="e0bb33b0f5564e50b9e04a6ad875f513">
+        <a
+          href="#TC-SEL-007"
+          anchor="TC-SEL-007"
+          data-turbo="false"
+        >
+          <span class="toc-section-number">
+            7
+          </span>Keep `-mtune` independent of ISA legality and ABI.
+            </a></li><li data-nodeid="72cccce0f36f40728da1a982e4baeb18">
+        <a
+          href="#TC-SEL-008"
+          anchor="TC-SEL-008"
+          data-turbo="false"
+        >
+          <span class="toc-section-number">
+            8
+          </span>Use a shared target-parser database for driver, backend and MC CPU/feature lookup.
+            </a></li><li data-nodeid="2024563b980745e58e073c96717fa35c">
+        <a
+          href="#TC-SEL-009"
+          anchor="TC-SEL-009"
+          data-turbo="false"
+        >
+          <span class="toc-section-number">
+            9
+          </span>Reject unsupported CPUs, ISA versions, misspellings and unavailable feature combinations without silent fallback.
+            </a></li><li data-nodeid="0267d3f37689433db2377bfb404656ff">
+        <a
+          href="#TC-SEL-010"
+          anchor="TC-SEL-010"
+          data-turbo="false"
+        >
+          <span class="toc-section-number">
+            10
+          </span>Preserve effective ISA, CPU and feature attributes in LLVM IR and bitcode.
+            </a></li><li data-nodeid="177eacdd25654438b5fc89372019d384">
+        <a
+          href="#TC-SEL-011"
+          anchor="TC-SEL-011"
+          data-turbo="false"
+        >
+          <span class="toc-section-number">
+            11
+          </span>Validate per-function target attributes against the module ABI and selected device.
+            </a></li><li data-nodeid="323844e85bcf479884921cc7af2e82e3">
+        <a
+          href="#TC-SEL-012"
+          anchor="TC-SEL-012"
+          data-turbo="false"
+        >
+          <span class="toc-section-number">
+            12
+          </span>Supply target-specific predefined macros for architecture, selected CPU, and approved exact device alias with documented names and values.
+            </a></li><li data-nodeid="cd593f085d7e419e838362e992213312">
+        <a
+          href="#TC-SEL-013"
+          anchor="TC-SEL-013"
+          data-turbo="false"
+        >
+          <span class="toc-section-number">
+            13
+          </span>Support `-mabi=eabi`; diagnose non-implemented ABI profiles explicitly.
+            </a></li><li data-nodeid="1cd7b80e774941b2a46d8cc31f87e2a7">
+        <a
+          href="#TC-SEL-014"
+          anchor="TC-SEL-014"
+          data-turbo="false"
+        >
+          <span class="toc-section-number">
+            14
+          </span>Separate chip selection from physical CPU index and board configuration.
+            </a></li><li data-nodeid="956e19630c094411900dd625b319f3b6">
+        <a
+          href="#TC-SEL-015"
+          anchor="TC-SEL-015"
+          data-turbo="false"
+        >
+          <span class="toc-section-number">
+            15
+          </span>Provide target help and discoverable supported CPUs, features and aliases.
+            </a></li><li data-nodeid="d79e23094fc04676b58f2ec586969c0c">
+        <a
+          href="#TC-SEL-016"
+          anchor="TC-SEL-016"
+          data-turbo="false"
+        >
+          <span class="toc-section-number">
+            16
+          </span>Normalize approved GCC-compatible legacy options only where semantics are identical and documented.
+            </a></li><li data-nodeid="1d4fc5b987df407cba7bffa56a0b697a">
+        <a
+          href="#TC-SEL-017"
+          anchor="TC-SEL-017"
+          data-turbo="false"
+        >
+          <span class="toc-section-number">
+            17
+          </span>Apply an explicit silicon stepping/errata policy independent of the CPU ISA.
+            </a></li><li data-nodeid="fea05b35680848b8978baae7b932ae36">
+        <a
+          href="#TC-SEL-018"
+          anchor="TC-SEL-018"
+          data-turbo="false"
+        >
+          <span class="toc-section-number">
+            18
+          </span>Enforce consistent target and ABI metadata in LTO and ThinLTO.
+            </a></li></ul>
+</turbo-frame>
+</div>
+
+      </aside><header class="layout_header">
+      <div class="header">
+
+  
+  <div
+    class="header__project_name"
+    id="header-project-name"
+    title="llvm-project-tricore"
+  >llvm-project-tricore
+  </div>
+
+  
+      <svg
+  class="svg_icon"
+  viewBox="0 0 20 20"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  >
+  <path d="M12.5 4.5l-5 11"></path>
+</svg>
+      <turbo-frame id="header_document_title">
+  <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d=" M13,13 L13,8 C13,7.5 12.6,7 12,7 L9,7 C8.5,7 8,6.5 8,6 L8,3 C8,2.5 7.5,2 7,2 L4,2 C3.5,2 3,2.5 3,3 L3,13 C3,13.5 3.5,14 4,14 L12,14 C12.6,14 13,13.5 13,13 Z M13,9 L13,8 C13,7.5 13,7 12.5,6.5 L8.5,2.5 C8,2 7.5,2 7,2 L6,2"></path>
+</svg>
+  <div
+    class="header__document_title"
+    title="Target naming, configuration and external interfaces"
+  >
+    Target naming, configuration and external interfaces
+  </div>
+</turbo-frame>
+    
+      <svg
+  class="svg_icon"
+  viewBox="0 0 20 20"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  >
+  <path d="M12.5 4.5l-5 11"></path>
+</svg>
+      <turbo-frame
+  id="frame-viewtype-menu"
+  style="display: contents"
+>
+  <div class="viewtype">
+  <div
+    id="viewtype_handler"
+    class="viewtype__handler"
+    data-dropdown-handler
+    aria-expanded="false"
+    aria-controls="viewtype_menu"
+  >
+    <span>Table</span>
+    <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 10l3 3 3-3M5 6l3-3 3 3"></path>
+</svg>
+  </div>
+  <menu
+    id="viewtype_menu"
+    class="dropdown_menu"
+    aria-hidden="true"
+    aria-labelledby="viewtype_handler"
+  >
+    <li class="dropdown_menu_header">VIEWS</li>
+    <li>
+      <a
+        data-viewtype_link="document"
+        class="dropdown_menu_item"
+        title="Go to Document view"
+        href="../../reqs/sss/TC-SEL.sdoc.html">
+      Document</a>
+    </li><li>
+      <a
+        data-viewtype_link="table"
+        class="dropdown_menu_item"
+        title="Go to Table view"
+        href="../../reqs/sss/TC-SEL.sdoc-TABLE.html">
+      Table</a>
+    </li><li>
+      <a
+        data-viewtype_link="traceability"
+        class="dropdown_menu_item"
+        title="Go to Traceability view"
+        href="../../reqs/sss/TC-SEL.sdoc-TRACE.html">
+      Traceability</a>
+    </li><li>
+      <a
+        data-viewtype_link="deep_traceability"
+        class="dropdown_menu_item"
+        title="Go to Deep Traceability view"
+        href="../../reqs/sss/TC-SEL.sdoc-DEEP-TRACE.html">
+      Deep Traceability</a>
+    </li></menu>
+</div>
+</turbo-frame>
+    
+  <div class="header__placeholder" data-testid="header-placeholder" id="header-placeholder"></div>
+
+  <div class="table-toolbar" data-testid="table-toolbar">
+  <div class="table-toolbar__dock">
+  <div class="table-toolbar__sort-reset" hidden>
+    <button class="table-toolbar__btn action_button"
+            data-testid="table-toolbar-sort-reset">
+            <span class="table-toolbar__btn-text">Reset sort</span></button>
+  </div><div class="table-toolbar__columns">
+    <button class="table-toolbar__btn action_button"
+            aria-haspopup="true"
+            aria-expanded="false"
+            data-label="Columns"
+            data-testid="table-toolbar-columns-btn"><svg
+  class="svg_icon icon_collapse_expand"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <polyline class="collapsed" points="12 6 8 10 4 6"></polyline>
+  <line class="expanded" x1="4" y1="8" x2="12" y2="8"></line>
+</svg><span class="table-toolbar__btn-text">Columns<span class="table-toolbar__btn-info"></span></span>
+    </button>
+    <div class="table-toolbar__dropdown dropdown_menu"
+          hidden
+          aria-hidden="true"
+          role="dialog"
+          aria-label="Column visibility"
+          data-testid="table-toolbar-columns-panel">
+      <div class="table-toolbar__dropdown-header">
+        <span class="table-toolbar__dropdown-title">Visible:</span>
+        <button class="table-toolbar__reset compact action_button"
+                data-testid="table-toolbar-columns-reset">Show all</button>
+      </div>
+      <ul class="table-toolbar__list" data-testid="table-toolbar-columns-list"></ul>
+    </div>
+  </div>
+  <div class="table-toolbar__rows">
+    <button class="table-toolbar__btn action_button"
+            aria-haspopup="true"
+            aria-expanded="false"
+            data-testid="table-toolbar-rows-btn"><svg
+  class="svg_icon icon_collapse_expand"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <polyline class="collapsed" points="12 6 8 10 4 6"></polyline>
+  <line class="expanded" x1="4" y1="8" x2="12" y2="8"></line>
+</svg><span class="table-toolbar__btn-text">Nodes<span class="table-toolbar__btn-info"></span></span>
+    </button>
+    <div class="table-toolbar__dropdown dropdown_menu"
+          hidden
+          aria-hidden="true"
+          role="dialog"
+          aria-label="Row visibility"
+          data-testid="table-toolbar-rows-panel">
+      <div class="table-toolbar__dropdown-header">
+        <span class="table-toolbar__dropdown-title">Visible:</span>
+        <button class="table-toolbar__reset compact action_button"
+                data-testid="table-toolbar-rows-reset">Show all</button>
+      </div>
+      <ul class="table-toolbar__list" data-testid="table-toolbar-rows-list"></ul>
+    </div>
+    </div>
+    <div class="table-toolbar__tips">
+      <button class="table-toolbar__btn action_button"
+              data-testid="table-toolbar-tips-btn"
+              data-js-modal-template-trigger="table-tips-modal-template">
+              <span class="table-toolbar__btn-text">?</span></button>
+    </div>
+  </div>
+</div>
+<template id="template-icon-checkbox">
+  
+    <label class="icon-checkbox">
+      <input type="checkbox"><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <g class="svg_icon__opened">
+    <path d="M 8,4 C 5,4 2,7 2,8 2,9 5,12 8,12 11,12 14,9 14,8 14,7 11,4 8,4 Z" />
+    <path d="M 8,4 V 2"/>
+    <path d="M 13,4 12,5"/>
+    <path d="M 3,4 4,5"/>
+    <circle cy="8" cx="8" r="1" />
+  </g>
+  <g class="svg_icon__closed">
+    <path d="m 2,6 c 0,1 3,4 6,4 3,0 6,-3 6,-4" />
+    <path d="M 8,12 V 10" />
+    <path d="M 13,10 12,9" />
+    <path d="M 3,10 4,9" />
+  </g>
+</svg><span></span>
+    </label>
+  
+</template><template id="table-tips-modal-template"><turbo-frame data-js-modal>
+  <sdoc-backdrop>
+    <sdoc-modal>
+      <sdoc-modal-container data-testid="table-tips-content">
+        <h3>TABLE screen tips</h3>
+        <p><b>Filter view</b></p>
+        <ul>
+          <li>Use the <strong>Columns</strong> panel to show or hide individual fields in the table.</li>
+          <li>Use the <strong>Nodes</strong> panel to filter which node types are displayed in the table.</li>
+        </ul>
+        <p><b>Edit mode</b></p>
+        <ul>
+          <li>Enable <b>Edit mode</b> to edit document content directly in the table.</li>
+          <li>Click a field to edit it. Save with <code>Ctrl/Cmd+Enter</code> or by <i>leaving the field</i>. Press <code>Escape</code> to cancel without changes.</li>
+          <li>Use <b>Add</b> separators between rows to create new nodes.</li>
+          <li>Use the <b>Delete</b> action in the <code>Type</code> column to remove nodes.</li>
+          <li><b>Add Node</b> is unavailable while sorting or row filtering is active.</li>
+        </ul>
+        <p><b>Pan the page</b></p>
+        <ul>
+          <li>Hold <code>Space</code> and drag to move around the table.</li>
+          <li>While editing a text field, <code>Space</code> inserts a space character instead of activating pan mode.</li>
+        </ul>
+
+      </sdoc-modal-container><button
+    data-js-modal-cancel-button
+    type="button"
+    class="action_button"
+    data-action-type="cancel"
+    data-testid="form-cancel-action"
+  >Close</button></sdoc-modal>
+  </sdoc-backdrop>
+</turbo-frame></template></div>
+    </header>
+
+    <main class="layout_main">
+      
+  
+  <div class="main"
+       js-pan_with_space="true"
+       js-table_view_edit
+  >
+    
+
+<div class="tags"></div>
+      <div class="content" js-toc_highlighting-content_root>
+        <div id="table-add-node-feedback" hidden></div>
+
+        
+        
+        
+        
+        
+
+
+<sdoc-node>
+  <h1 data-testid="document-title"><div
+     data-testid="document-title-field"
+     data-field-name="TITLE"
+>
+  <div id="doc-field-19325372aa5a4a47adf6673e9fc90764-TITLE" wrapper-field-type="contenteditable"><sdoc-autogen>Target naming, configuration and external interfaces</sdoc-autogen></div>
+</div><span style="position: absolute; left: 0;" id="DOC-TC-SEL" data-uid="DOC-TC-SEL" data-anchor="DOC-TC-SEL"></span>
+  </h1>
+
+  
+
+  <sdoc-meta>
+    <sdoc-meta-label
+  data-testid="document-config-uid-label">UID:</sdoc-meta-label>
+<sdoc-meta-field
+  data-testid="document-config-uid-field"
+  data-field-name="UID"
+>
+  <div
+    id="doc-field-19325372aa5a4a47adf6673e9fc90764-UID"
+  ><sdoc-autogen>DOC-TC-SEL</sdoc-autogen></div>
+</sdoc-meta-field><sdoc-meta-label
+  data-testid="document-config-version-label">VERSION:</sdoc-meta-label>
+<sdoc-meta-field
+  data-testid="document-config-version-field"
+  data-field-name="VERSION"
+>
+  <div
+    id="doc-field-19325372aa5a4a47adf6673e9fc90764-VERSION"
+  ><sdoc-autogen>0.1.0</sdoc-autogen></div>
+</sdoc-meta-field><sdoc-meta-label data-testid="document-config-date-label">DATE:</sdoc-meta-label>
+<sdoc-meta-field data-testid="document-config-date-field"><sdoc-autogen>2027-01-01</sdoc-autogen></sdoc-meta-field><sdoc-meta-label
+  data-testid="document-config-classification-label">CLASSIFICATION:</sdoc-meta-label>
+<sdoc-meta-field
+  data-testid="document-config-classification-field"
+  data-field-name="CLASSIFICATION"
+>
+  <div
+    id="doc-field-19325372aa5a4a47adf6673e9fc90764-CLASSIFICATION"
+  ></div>
+</sdoc-meta-field><sdoc-meta-label
+  data-testid="document-config-prefix-label">PREFIX:</sdoc-meta-label>
+<sdoc-meta-field
+  data-testid="document-config-prefix-field"
+  data-field-name="PREFIX"
+>
+  <div
+    id="doc-field-19325372aa5a4a47adf6673e9fc90764-PREFIX"
+  ></div>
+</sdoc-meta-field></sdoc-meta>
+
+</sdoc-node>
+
+        
+        
+        
+        <table class="content-view-table" js-table_view_edit-table>
+
+          
+          <thead class="content-view-table_sticky-header">
+            <tr>
+              <th class="content-view-th" data-testid="col-header-Type">
+                <div class="content-view-th__content">
+                  <span class="content-view-th__label">Type</span>
+                  <button class="content-view-th__sort-btn" aria-label="Sort by Type"><svg
+  class="svg_icon icon_sort"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <g class="sort-none">
+    <polyline points="5 10 8 13 11 10"></polyline>
+    <polyline points="5 6 8 3 11 6"></polyline>
+  </g>
+  <g class="sort-desc">
+    <polyline points="5 10 8 13 11 10"></polyline>
+    <line x1="8" y1="5" x2="8" y2="13"></line>
+  </g>
+  <g class="sort-asc">
+    <line x1="8" y1="11" x2="8" y2="3"></line>
+    <polyline points="5 6 8 3 11 6"></polyline>
+  </g>
+</svg></button>
+                </div>
+              </th>
+              <th class="content-view-th" data-testid="col-header-Level">
+                <div class="content-view-th__content">
+                  <span class="content-view-th__label">Level</span>
+                  <button class="content-view-th__sort-btn" aria-label="Sort by Level"><svg
+  class="svg_icon icon_sort"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <g class="sort-none">
+    <polyline points="5 10 8 13 11 10"></polyline>
+    <polyline points="5 6 8 3 11 6"></polyline>
+  </g>
+  <g class="sort-desc">
+    <polyline points="5 10 8 13 11 10"></polyline>
+    <line x1="8" y1="5" x2="8" y2="13"></line>
+  </g>
+  <g class="sort-asc">
+    <line x1="8" y1="11" x2="8" y2="3"></line>
+    <polyline points="5 6 8 3 11 6"></polyline>
+  </g>
+</svg></button>
+                </div>
+              </th><th class="content-view-th" data-testid="col-header-UID">
+                  <div class="content-view-th__content">
+                    <span class="content-view-th__label">UID</span>
+                    <button class="content-view-th__sort-btn" aria-label="Sort by UID"><svg
+  class="svg_icon icon_sort"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <g class="sort-none">
+    <polyline points="5 10 8 13 11 10"></polyline>
+    <polyline points="5 6 8 3 11 6"></polyline>
+  </g>
+  <g class="sort-desc">
+    <polyline points="5 10 8 13 11 10"></polyline>
+    <line x1="8" y1="5" x2="8" y2="13"></line>
+  </g>
+  <g class="sort-asc">
+    <line x1="8" y1="11" x2="8" y2="3"></line>
+    <polyline points="5 6 8 3 11 6"></polyline>
+  </g>
+</svg></button>
+                  </div>
+                </th><th class="content-view-th" data-testid="col-header-STATUS">
+                  <div class="content-view-th__content">
+                    <span class="content-view-th__label">STATUS</span>
+                    <button class="content-view-th__sort-btn" aria-label="Sort by STATUS"><svg
+  class="svg_icon icon_sort"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <g class="sort-none">
+    <polyline points="5 10 8 13 11 10"></polyline>
+    <polyline points="5 6 8 3 11 6"></polyline>
+  </g>
+  <g class="sort-desc">
+    <polyline points="5 10 8 13 11 10"></polyline>
+    <line x1="8" y1="5" x2="8" y2="13"></line>
+  </g>
+  <g class="sort-asc">
+    <line x1="8" y1="11" x2="8" y2="3"></line>
+    <polyline points="5 6 8 3 11 6"></polyline>
+  </g>
+</svg></button>
+                  </div>
+                </th><th class="content-view-th" data-testid="col-header-REFS">
+                  <div class="content-view-th__content">
+                    <span class="content-view-th__label">REFS</span>
+                    <button class="content-view-th__sort-btn" aria-label="Sort by REFS"><svg
+  class="svg_icon icon_sort"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <g class="sort-none">
+    <polyline points="5 10 8 13 11 10"></polyline>
+    <polyline points="5 6 8 3 11 6"></polyline>
+  </g>
+  <g class="sort-desc">
+    <polyline points="5 10 8 13 11 10"></polyline>
+    <line x1="8" y1="5" x2="8" y2="13"></line>
+  </g>
+  <g class="sort-asc">
+    <line x1="8" y1="11" x2="8" y2="3"></line>
+    <polyline points="5 6 8 3 11 6"></polyline>
+  </g>
+</svg></button>
+                  </div>
+                </th><th class="content-view-th" data-testid="col-header-Title">
+                  <div class="content-view-th__content">
+                    <span class="content-view-th__label">Title</span>
+                    <button class="content-view-th__sort-btn" aria-label="Sort by Title"><svg
+  class="svg_icon icon_sort"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <g class="sort-none">
+    <polyline points="5 10 8 13 11 10"></polyline>
+    <polyline points="5 6 8 3 11 6"></polyline>
+  </g>
+  <g class="sort-desc">
+    <polyline points="5 10 8 13 11 10"></polyline>
+    <line x1="8" y1="5" x2="8" y2="13"></line>
+  </g>
+  <g class="sort-asc">
+    <line x1="8" y1="11" x2="8" y2="3"></line>
+    <polyline points="5 6 8 3 11 6"></polyline>
+  </g>
+</svg></button>
+                  </div>
+                </th><th class="content-view-th" data-testid="col-header-Statement">
+                  <div class="content-view-th__content">
+                    <span class="content-view-th__label">Statement</span>
+                    <button class="content-view-th__sort-btn" aria-label="Sort by Statement"><svg
+  class="svg_icon icon_sort"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <g class="sort-none">
+    <polyline points="5 10 8 13 11 10"></polyline>
+    <polyline points="5 6 8 3 11 6"></polyline>
+  </g>
+  <g class="sort-desc">
+    <polyline points="5 10 8 13 11 10"></polyline>
+    <line x1="8" y1="5" x2="8" y2="13"></line>
+  </g>
+  <g class="sort-asc">
+    <line x1="8" y1="11" x2="8" y2="3"></line>
+    <polyline points="5 6 8 3 11 6"></polyline>
+  </g>
+</svg></button>
+                  </div>
+                </th><th class="content-view-th" data-testid="col-header-Rationale">
+                  <div class="content-view-th__content">
+                    <span class="content-view-th__label">Rationale</span>
+                    <button class="content-view-th__sort-btn" aria-label="Sort by Rationale"><svg
+  class="svg_icon icon_sort"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <g class="sort-none">
+    <polyline points="5 10 8 13 11 10"></polyline>
+    <polyline points="5 6 8 3 11 6"></polyline>
+  </g>
+  <g class="sort-desc">
+    <polyline points="5 10 8 13 11 10"></polyline>
+    <line x1="8" y1="5" x2="8" y2="13"></line>
+  </g>
+  <g class="sort-asc">
+    <line x1="8" y1="11" x2="8" y2="3"></line>
+    <polyline points="5 6 8 3 11 6"></polyline>
+  </g>
+</svg></button>
+                  </div>
+                </th><th class="content-view-th" data-testid="col-header-Comment">
+                  <div class="content-view-th__content">
+                    <span class="content-view-th__label">Comment</span>
+                    <button class="content-view-th__sort-btn" aria-label="Sort by Comment"><svg
+  class="svg_icon icon_sort"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <g class="sort-none">
+    <polyline points="5 10 8 13 11 10"></polyline>
+    <polyline points="5 6 8 3 11 6"></polyline>
+  </g>
+  <g class="sort-desc">
+    <polyline points="5 10 8 13 11 10"></polyline>
+    <line x1="8" y1="5" x2="8" y2="13"></line>
+  </g>
+  <g class="sort-asc">
+    <line x1="8" y1="11" x2="8" y2="3"></line>
+    <polyline points="5 6 8 3 11 6"></polyline>
+  </g>
+</svg></button>
+                  </div>
+                </th><th class="content-view-th" data-testid="col-header-GATE">
+                  <div class="content-view-th__content">
+                    <span class="content-view-th__label">GATE</span>
+                    <button class="content-view-th__sort-btn" aria-label="Sort by GATE"><svg
+  class="svg_icon icon_sort"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <g class="sort-none">
+    <polyline points="5 10 8 13 11 10"></polyline>
+    <polyline points="5 6 8 3 11 6"></polyline>
+  </g>
+  <g class="sort-desc">
+    <polyline points="5 10 8 13 11 10"></polyline>
+    <line x1="8" y1="5" x2="8" y2="13"></line>
+  </g>
+  <g class="sort-asc">
+    <line x1="8" y1="11" x2="8" y2="3"></line>
+    <polyline points="5 6 8 3 11 6"></polyline>
+  </g>
+</svg></button>
+                  </div>
+                </th><th class="content-view-th" data-testid="col-header-METHOD">
+                  <div class="content-view-th__content">
+                    <span class="content-view-th__label">METHOD</span>
+                    <button class="content-view-th__sort-btn" aria-label="Sort by METHOD"><svg
+  class="svg_icon icon_sort"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <g class="sort-none">
+    <polyline points="5 10 8 13 11 10"></polyline>
+    <polyline points="5 6 8 3 11 6"></polyline>
+  </g>
+  <g class="sort-desc">
+    <polyline points="5 10 8 13 11 10"></polyline>
+    <line x1="8" y1="5" x2="8" y2="13"></line>
+  </g>
+  <g class="sort-asc">
+    <line x1="8" y1="11" x2="8" y2="3"></line>
+    <polyline points="5 6 8 3 11 6"></polyline>
+  </g>
+</svg></button>
+                  </div>
+                </th><th class="content-view-th" data-testid="col-header-ACCEPTANCE_FACTOR">
+                  <div class="content-view-th__content">
+                    <span class="content-view-th__label">ACCEPTANCE_FACTOR</span>
+                    <button class="content-view-th__sort-btn" aria-label="Sort by ACCEPTANCE_FACTOR"><svg
+  class="svg_icon icon_sort"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <g class="sort-none">
+    <polyline points="5 10 8 13 11 10"></polyline>
+    <polyline points="5 6 8 3 11 6"></polyline>
+  </g>
+  <g class="sort-desc">
+    <polyline points="5 10 8 13 11 10"></polyline>
+    <line x1="8" y1="5" x2="8" y2="13"></line>
+  </g>
+  <g class="sort-asc">
+    <line x1="8" y1="11" x2="8" y2="3"></line>
+    <polyline points="5 6 8 3 11 6"></polyline>
+  </g>
+</svg></button>
+                  </div>
+                </th><th class="content-view-th" data-testid="col-header-AF_UID">
+                  <div class="content-view-th__content">
+                    <span class="content-view-th__label">AF_UID</span>
+                    <button class="content-view-th__sort-btn" aria-label="Sort by AF_UID"><svg
+  class="svg_icon icon_sort"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <g class="sort-none">
+    <polyline points="5 10 8 13 11 10"></polyline>
+    <polyline points="5 6 8 3 11 6"></polyline>
+  </g>
+  <g class="sort-desc">
+    <polyline points="5 10 8 13 11 10"></polyline>
+    <line x1="8" y1="5" x2="8" y2="13"></line>
+  </g>
+  <g class="sort-asc">
+    <line x1="8" y1="11" x2="8" y2="3"></line>
+    <polyline points="5 6 8 3 11 6"></polyline>
+  </g>
+</svg></button>
+                  </div>
+                </th><th class="content-view-th" data-testid="col-header-REFERENCE">
+                  <div class="content-view-th__content">
+                    <span class="content-view-th__label">REFERENCE</span>
+                    <button class="content-view-th__sort-btn" aria-label="Sort by REFERENCE"><svg
+  class="svg_icon icon_sort"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <g class="sort-none">
+    <polyline points="5 10 8 13 11 10"></polyline>
+    <polyline points="5 6 8 3 11 6"></polyline>
+  </g>
+  <g class="sort-desc">
+    <polyline points="5 10 8 13 11 10"></polyline>
+    <line x1="8" y1="5" x2="8" y2="13"></line>
+  </g>
+  <g class="sort-asc">
+    <line x1="8" y1="11" x2="8" y2="3"></line>
+    <polyline points="5 6 8 3 11 6"></polyline>
+  </g>
+</svg></button>
+                  </div>
+                </th><th class="content-view-th" data-testid="col-header-SOURCE">
+                  <div class="content-view-th__content">
+                    <span class="content-view-th__label">SOURCE</span>
+                    <button class="content-view-th__sort-btn" aria-label="Sort by SOURCE"><svg
+  class="svg_icon icon_sort"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <g class="sort-none">
+    <polyline points="5 10 8 13 11 10"></polyline>
+    <polyline points="5 6 8 3 11 6"></polyline>
+  </g>
+  <g class="sort-desc">
+    <polyline points="5 10 8 13 11 10"></polyline>
+    <line x1="8" y1="5" x2="8" y2="13"></line>
+  </g>
+  <g class="sort-asc">
+    <line x1="8" y1="11" x2="8" y2="3"></line>
+    <polyline points="5 6 8 3 11 6"></polyline>
+  </g>
+</svg></button>
+                  </div>
+                </th></tr>
+          </thead>
+
+          
+          <tbody id="table-content-body" data-testid="table-content-body">
+
+  
+  
+  
+    <tr data-row-type="REQUIREMENT" data-node-mid="5a17ede8f0b5472ea1ed6bef9158412e"><td class="content-view-td content-view-td-type">
+  <div class="content-view-td-type__content">
+    <span>REQUIREMENT</span>
+    <div class="content-view-td-type__actions">
+      
+    </div>
+  </div>
+</td>
+  <td id="cell-5a17ede8f0b5472ea1ed6bef9158412e-LEVEL" class="content-view-td content-view-td-level">
+    1
+  </td>
+<td class="content-view-td content-view-td-meta"
+    data-field-name="UID"
+>
+  <div id="cell-5a17ede8f0b5472ea1ed6bef9158412e-UID" wrapper-field-type="contenteditable"><sdoc-autogen>TC-SEL-001</sdoc-autogen>
+  </div>
+</td>
+
+<td class="content-view-td content-view-td-meta"
+    data-field-name="STATUS"
+>
+  <div id="cell-5a17ede8f0b5472ea1ed6bef9158412e-STATUS" wrapper-field-type="autocomplete"><sdoc-autogen>Proposed</sdoc-autogen>
+  </div>
+</td>
+          <td class="content-view-td content-view-td-meta content-view-td-related"
+              data-field-name="RELATIONS"
+          >
+            <div id="cell-5a17ede8f0b5472ea1ed6bef9158412e-RELATIONS" wrapper-field-type="contenteditable">
+  Parents:
+  <ul class="requirement__link">
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#TC-FAM-SEL"
+        >
+            <span class="requirement__parent-uid">TC-FAM-SEL</span>
+          Target naming, configuration and external interfaces
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#TC-GATE-G1"
+        >
+            <span class="requirement__parent-uid">TC-GATE-G1</span>
+          G1: MC/object
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#ATS-01"
+        >
+            <span class="requirement__parent-uid">ATS-01</span>
+          Triple, parser, CPU, device and feature selection
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#ATS-07"
+        >
+            <span class="requirement__parent-uid">ATS-07</span>
+          LLD, scripts, overflow, archives and LTO
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#R11"
+        >
+            <span class="requirement__parent-uid">R11</span>
+          Clang cross-compilation documentation
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#R19"
+        >
+            <span class="requirement__parent-uid">R19</span>
+          LLVM project source
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#R20"
+        >
+            <span class="requirement__parent-uid">R20</span>
+          This SRS, approved design decisions and change records
+        </a>
+      </li>
+  </ul>
+  Children:
+  <ul class="requirement__link">
+      <li>
+        <a class="requirement__link-child"
+           href="../../reqs/sss/index.sdoc-TABLE.html#TC-NAME-001"
+        >
+            <span class="requirement__child-uid">TC-NAME-001</span>
+          `--target=tricore-unknown-none-eabi`
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-child"
+           href="../../reqs/sss/index.sdoc-TABLE.html#TC-NAR-005"
+        >
+            <span class="requirement__child-uid">TC-NAR-005</span>
+          LLVM&#39;s triple parser, ELF object-format detection and Clang driver shall agree on normalization.
+        </a>
+      </li>
+  </ul>
+            </div>
+          </td>
+          <td class="content-view-td content-view-td-title"
+              data-field-name="TITLE"
+          >
+            <div id="cell-5a17ede8f0b5472ea1ed6bef9158412e-TITLE" wrapper-field-type="contenteditable"><sdoc-anchor
+  id="TC-SEL-001"
+  data-anchor="TC-SEL-001"
+  node-role="requirement"
+  data-uid="TC-SEL-001"
+  
+  
+>
+  
+  <div class="anchor_block" data-testid="anchor_hover_button">
+    
+      
+<div
+  class="anchor_button"
+  title="Click to copy"
+  data-testid="section-anchor-button"
+  data-copy-clipboard-target="button"
+  data-anchor-id="TC-SEL-001"
+>
+  <span class="anchor_base_icon" data-copy-clipboard-target="copyIcon">
+    <span class="svg_icon_not_hover_visible"><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="8" cy="3" r="1"></circle>
+  <line x1="8" y1="4" x2="8" y2="14.5"></line>
+  <path d="M5.5,6 C5.5,6 7,6 10.5,6 C10.5,6 5.5,6 5.5,6 Z"/>
+  <path d="M2,11 C3,10 3.5,9.5 3.5,9.5 C3.5,12 5,13 8,13 C11,13 12.5,12 12.5,9.5 C12.5,9.5 13,10 14,11"/>
+</svg></span>
+    <span class="svg_icon_hover_visible"><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg></span>
+  </span>
+  <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover"></div>
+  <span class="anchor_button_text">TC-SEL-001</span>
+</div>
+    </div></sdoc-anchor>
+<sdoc-autogen>Register a distinct `tricore` LLVM triple architecture and ELF object format.</sdoc-autogen></div>
+          </td>
+          <td class="content-view-td content-view-td-content"
+              data-field-name="STATEMENT"
+          >
+            <div id="cell-5a17ede8f0b5472ea1ed6bef9158412e-STATEMENT" wrapper-field-type="contenteditable"><sdoc-autogen><p>The toolchain shall register a distinct <code>tricore</code> LLVM triple architecture and ELF object format.</p>
+</sdoc-autogen></div>
+          </td>
+          <td class="content-view-td content-view-td-content"
+              data-field-name="RATIONALE"
+          >
+            <div id="cell-5a17ede8f0b5472ea1ed6bef9158412e-RATIONALE" wrapper-field-type="contenteditable"></div>
+          </td>
+          <td class="content-view-td content-view-td-content"
+              data-field-name="COMMENT"
+          >
+            <div id="cell-5a17ede8f0b5472ea1ed6bef9158412e-COMMENT" wrapper-field-type="comments"></div>
+          </td>
+<td class="content-view-td"
+    data-field-name="GATE"
+>
+  <div id="cell-5a17ede8f0b5472ea1ed6bef9158412e-GATE" wrapper-field-type="contenteditable"><sdoc-autogen><p>G1</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="METHOD"
+>
+  <div id="cell-5a17ede8f0b5472ea1ed6bef9158412e-METHOD" wrapper-field-type="contenteditable"><sdoc-autogen><p>T</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="ACCEPTANCE_FACTOR"
+>
+  <div id="cell-5a17ede8f0b5472ea1ed6bef9158412e-ACCEPTANCE_FACTOR" wrapper-field-type="contenteditable"><sdoc-autogen><p>Triple normalization, target lookup and ELF output tests pass for every documented spelling.</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="AF_UID"
+>
+  <div id="cell-5a17ede8f0b5472ea1ed6bef9158412e-AF_UID" wrapper-field-type="contenteditable"><sdoc-autogen><p>AF-TC-SEL-001</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="REFERENCE"
+>
+  <div id="cell-5a17ede8f0b5472ea1ed6bef9158412e-REFERENCE" wrapper-field-type="contenteditable"><sdoc-autogen><p>R11,R19,R20</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="SOURCE"
+>
+  <div id="cell-5a17ede8f0b5472ea1ed6bef9158412e-SOURCE" wrapper-field-type="contenteditable"><sdoc-autogen><p>plans/00_LLVM_TriCore_TC162_SRS.md:144</p>
+</sdoc-autogen>
+  </div>
+</td>
+
+    </tr>
+
+  
+  
+  
+
+  
+  
+  
+    <tr data-row-type="REQUIREMENT" data-node-mid="67a0e68d6b294562a07d973bc1645c20"><td class="content-view-td content-view-td-type">
+  <div class="content-view-td-type__content">
+    <span>REQUIREMENT</span>
+    <div class="content-view-td-type__actions">
+      
+    </div>
+  </div>
+</td>
+  <td id="cell-67a0e68d6b294562a07d973bc1645c20-LEVEL" class="content-view-td content-view-td-level">
+    2
+  </td>
+<td class="content-view-td content-view-td-meta"
+    data-field-name="UID"
+>
+  <div id="cell-67a0e68d6b294562a07d973bc1645c20-UID" wrapper-field-type="contenteditable"><sdoc-autogen>TC-SEL-002</sdoc-autogen>
+  </div>
+</td>
+
+<td class="content-view-td content-view-td-meta"
+    data-field-name="STATUS"
+>
+  <div id="cell-67a0e68d6b294562a07d973bc1645c20-STATUS" wrapper-field-type="autocomplete"><sdoc-autogen>Proposed</sdoc-autogen>
+  </div>
+</td>
+          <td class="content-view-td content-view-td-meta content-view-td-related"
+              data-field-name="RELATIONS"
+          >
+            <div id="cell-67a0e68d6b294562a07d973bc1645c20-RELATIONS" wrapper-field-type="contenteditable">
+  Parents:
+  <ul class="requirement__link">
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#TC-FAM-SEL"
+        >
+            <span class="requirement__parent-uid">TC-FAM-SEL</span>
+          Target naming, configuration and external interfaces
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#TC-GATE-G1"
+        >
+            <span class="requirement__parent-uid">TC-GATE-G1</span>
+          G1: MC/object
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#ATS-01"
+        >
+            <span class="requirement__parent-uid">ATS-01</span>
+          Triple, parser, CPU, device and feature selection
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#ATS-07"
+        >
+            <span class="requirement__parent-uid">ATS-07</span>
+          LLD, scripts, overflow, archives and LTO
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#R11"
+        >
+            <span class="requirement__parent-uid">R11</span>
+          Clang cross-compilation documentation
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#R20"
+        >
+            <span class="requirement__parent-uid">R20</span>
+          This SRS, approved design decisions and change records
+        </a>
+      </li>
+  </ul>
+  Children:
+  <ul class="requirement__link">
+      <li>
+        <a class="requirement__link-child"
+           href="../../reqs/sss/index.sdoc-TABLE.html#TC-NAME-001"
+        >
+            <span class="requirement__child-uid">TC-NAME-001</span>
+          `--target=tricore-unknown-none-eabi`
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-child"
+           href="../../reqs/sss/index.sdoc-TABLE.html#TC-NAME-002"
+        >
+            <span class="requirement__child-uid">TC-NAME-002</span>
+          `--target=tricore-none-eabi`, `--target=tricore-elf`, `--target=tricore-none-elf`
+        </a>
+      </li>
+  </ul>
+            </div>
+          </td>
+          <td class="content-view-td content-view-td-title"
+              data-field-name="TITLE"
+          >
+            <div id="cell-67a0e68d6b294562a07d973bc1645c20-TITLE" wrapper-field-type="contenteditable"><sdoc-anchor
+  id="TC-SEL-002"
+  data-anchor="TC-SEL-002"
+  node-role="requirement"
+  data-uid="TC-SEL-002"
+  
+  
+>
+  
+  <div class="anchor_block" data-testid="anchor_hover_button">
+    
+      
+<div
+  class="anchor_button"
+  title="Click to copy"
+  data-testid="section-anchor-button"
+  data-copy-clipboard-target="button"
+  data-anchor-id="TC-SEL-002"
+>
+  <span class="anchor_base_icon" data-copy-clipboard-target="copyIcon">
+    <span class="svg_icon_not_hover_visible"><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="8" cy="3" r="1"></circle>
+  <line x1="8" y1="4" x2="8" y2="14.5"></line>
+  <path d="M5.5,6 C5.5,6 7,6 10.5,6 C10.5,6 5.5,6 5.5,6 Z"/>
+  <path d="M2,11 C3,10 3.5,9.5 3.5,9.5 C3.5,12 5,13 8,13 C11,13 12.5,12 12.5,9.5 C12.5,9.5 13,10 14,11"/>
+</svg></span>
+    <span class="svg_icon_hover_visible"><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg></span>
+  </span>
+  <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover"></div>
+  <span class="anchor_button_text">TC-SEL-002</span>
+</div>
+    </div></sdoc-anchor>
+<sdoc-autogen>Accept the canonical and abbreviated triples in the naming table.</sdoc-autogen></div>
+          </td>
+          <td class="content-view-td content-view-td-content"
+              data-field-name="STATEMENT"
+          >
+            <div id="cell-67a0e68d6b294562a07d973bc1645c20-STATEMENT" wrapper-field-type="contenteditable"><sdoc-autogen><p>The toolchain shall accept the canonical and abbreviated triples in the naming table.</p>
+</sdoc-autogen></div>
+          </td>
+          <td class="content-view-td content-view-td-content"
+              data-field-name="RATIONALE"
+          >
+            <div id="cell-67a0e68d6b294562a07d973bc1645c20-RATIONALE" wrapper-field-type="contenteditable"></div>
+          </td>
+          <td class="content-view-td content-view-td-content"
+              data-field-name="COMMENT"
+          >
+            <div id="cell-67a0e68d6b294562a07d973bc1645c20-COMMENT" wrapper-field-type="comments"></div>
+          </td>
+<td class="content-view-td"
+    data-field-name="GATE"
+>
+  <div id="cell-67a0e68d6b294562a07d973bc1645c20-GATE" wrapper-field-type="contenteditable"><sdoc-autogen><p>G1</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="METHOD"
+>
+  <div id="cell-67a0e68d6b294562a07d973bc1645c20-METHOD" wrapper-field-type="contenteditable"><sdoc-autogen><p>T</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="ACCEPTANCE_FACTOR"
+>
+  <div id="cell-67a0e68d6b294562a07d973bc1645c20-ACCEPTANCE_FACTOR" wrapper-field-type="contenteditable"><sdoc-autogen><p>Each input normalizes identically; malformed or unsupported OS/ABI triples are rejected.</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="AF_UID"
+>
+  <div id="cell-67a0e68d6b294562a07d973bc1645c20-AF_UID" wrapper-field-type="contenteditable"><sdoc-autogen><p>AF-TC-SEL-002</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="REFERENCE"
+>
+  <div id="cell-67a0e68d6b294562a07d973bc1645c20-REFERENCE" wrapper-field-type="contenteditable"><sdoc-autogen><p>R11,R20</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="SOURCE"
+>
+  <div id="cell-67a0e68d6b294562a07d973bc1645c20-SOURCE" wrapper-field-type="contenteditable"><sdoc-autogen><p>plans/00_LLVM_TriCore_TC162_SRS.md:145</p>
+</sdoc-autogen>
+  </div>
+</td>
+
+    </tr>
+
+  
+  
+  
+
+  
+  
+  
+    <tr data-row-type="REQUIREMENT" data-node-mid="5b2404aa40a24abbb2f515d8695e18aa"><td class="content-view-td content-view-td-type">
+  <div class="content-view-td-type__content">
+    <span>REQUIREMENT</span>
+    <div class="content-view-td-type__actions">
+      
+    </div>
+  </div>
+</td>
+  <td id="cell-5b2404aa40a24abbb2f515d8695e18aa-LEVEL" class="content-view-td content-view-td-level">
+    3
+  </td>
+<td class="content-view-td content-view-td-meta"
+    data-field-name="UID"
+>
+  <div id="cell-5b2404aa40a24abbb2f515d8695e18aa-UID" wrapper-field-type="contenteditable"><sdoc-autogen>TC-SEL-003</sdoc-autogen>
+  </div>
+</td>
+
+<td class="content-view-td content-view-td-meta"
+    data-field-name="STATUS"
+>
+  <div id="cell-5b2404aa40a24abbb2f515d8695e18aa-STATUS" wrapper-field-type="autocomplete"><sdoc-autogen>Proposed</sdoc-autogen>
+  </div>
+</td>
+          <td class="content-view-td content-view-td-meta content-view-td-related"
+              data-field-name="RELATIONS"
+          >
+            <div id="cell-5b2404aa40a24abbb2f515d8695e18aa-RELATIONS" wrapper-field-type="contenteditable">
+  Parents:
+  <ul class="requirement__link">
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#TC-FAM-SEL"
+        >
+            <span class="requirement__parent-uid">TC-FAM-SEL</span>
+          Target naming, configuration and external interfaces
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#TC-GATE-G1"
+        >
+            <span class="requirement__parent-uid">TC-GATE-G1</span>
+          G1: MC/object
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#ATS-01"
+        >
+            <span class="requirement__parent-uid">ATS-01</span>
+          Triple, parser, CPU, device and feature selection
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#ATS-07"
+        >
+            <span class="requirement__parent-uid">ATS-07</span>
+          LLD, scripts, overflow, archives and LTO
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#R20"
+        >
+            <span class="requirement__parent-uid">R20</span>
+          This SRS, approved design decisions and change records
+        </a>
+      </li>
+  </ul>
+            </div>
+          </td>
+          <td class="content-view-td content-view-td-title"
+              data-field-name="TITLE"
+          >
+            <div id="cell-5b2404aa40a24abbb2f515d8695e18aa-TITLE" wrapper-field-type="contenteditable"><sdoc-anchor
+  id="TC-SEL-003"
+  data-anchor="TC-SEL-003"
+  node-role="requirement"
+  data-uid="TC-SEL-003"
+  
+  
+>
+  
+  <div class="anchor_block" data-testid="anchor_hover_button">
+    
+      
+<div
+  class="anchor_button"
+  title="Click to copy"
+  data-testid="section-anchor-button"
+  data-copy-clipboard-target="button"
+  data-anchor-id="TC-SEL-003"
+>
+  <span class="anchor_base_icon" data-copy-clipboard-target="copyIcon">
+    <span class="svg_icon_not_hover_visible"><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="8" cy="3" r="1"></circle>
+  <line x1="8" y1="4" x2="8" y2="14.5"></line>
+  <path d="M5.5,6 C5.5,6 7,6 10.5,6 C10.5,6 5.5,6 5.5,6 Z"/>
+  <path d="M2,11 C3,10 3.5,9.5 3.5,9.5 C3.5,12 5,13 8,13 C11,13 12.5,12 12.5,9.5 C12.5,9.5 13,10 14,11"/>
+</svg></span>
+    <span class="svg_icon_hover_visible"><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg></span>
+  </span>
+  <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover"></div>
+  <span class="anchor_button_text">TC-SEL-003</span>
+</div>
+    </div></sdoc-anchor>
+<sdoc-autogen>Require explicit ISA or CPU selection for code generation and assembly, except where a supported ELF input establishes the ISA unambiguously for inspection.</sdoc-autogen></div>
+          </td>
+          <td class="content-view-td content-view-td-content"
+              data-field-name="STATEMENT"
+          >
+            <div id="cell-5b2404aa40a24abbb2f515d8695e18aa-STATEMENT" wrapper-field-type="contenteditable"><sdoc-autogen><p>The toolchain shall require explicit ISA or CPU selection for code generation and assembly, except where a supported ELF input establishes the ISA unambiguously for inspection.</p>
+</sdoc-autogen></div>
+          </td>
+          <td class="content-view-td content-view-td-content"
+              data-field-name="RATIONALE"
+          >
+            <div id="cell-5b2404aa40a24abbb2f515d8695e18aa-RATIONALE" wrapper-field-type="contenteditable"></div>
+          </td>
+          <td class="content-view-td content-view-td-content"
+              data-field-name="COMMENT"
+          >
+            <div id="cell-5b2404aa40a24abbb2f515d8695e18aa-COMMENT" wrapper-field-type="comments"></div>
+          </td>
+<td class="content-view-td"
+    data-field-name="GATE"
+>
+  <div id="cell-5b2404aa40a24abbb2f515d8695e18aa-GATE" wrapper-field-type="contenteditable"><sdoc-autogen><p>G1</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="METHOD"
+>
+  <div id="cell-5b2404aa40a24abbb2f515d8695e18aa-METHOD" wrapper-field-type="contenteditable"><sdoc-autogen><p>T</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="ACCEPTANCE_FACTOR"
+>
+  <div id="cell-5b2404aa40a24abbb2f515d8695e18aa-ACCEPTANCE_FACTOR" wrapper-field-type="contenteditable"><sdoc-autogen><p>Missing selection causes a nonzero exit and explanatory diagnostic; raw disassembly requires explicit selection; ELF inspection tests distinguish metadata present/absent.</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="AF_UID"
+>
+  <div id="cell-5b2404aa40a24abbb2f515d8695e18aa-AF_UID" wrapper-field-type="contenteditable"><sdoc-autogen><p>AF-TC-SEL-003</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="REFERENCE"
+>
+  <div id="cell-5b2404aa40a24abbb2f515d8695e18aa-REFERENCE" wrapper-field-type="contenteditable"><sdoc-autogen><p>R20</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="SOURCE"
+>
+  <div id="cell-5b2404aa40a24abbb2f515d8695e18aa-SOURCE" wrapper-field-type="contenteditable"><sdoc-autogen><p>plans/00_LLVM_TriCore_TC162_SRS.md:146</p>
+</sdoc-autogen>
+  </div>
+</td>
+
+    </tr>
+
+  
+  
+  
+
+  
+  
+  
+    <tr data-row-type="REQUIREMENT" data-node-mid="6a37b57db4b842aeb2b0f4f214617184"><td class="content-view-td content-view-td-type">
+  <div class="content-view-td-type__content">
+    <span>REQUIREMENT</span>
+    <div class="content-view-td-type__actions">
+      
+    </div>
+  </div>
+</td>
+  <td id="cell-6a37b57db4b842aeb2b0f4f214617184-LEVEL" class="content-view-td content-view-td-level">
+    4
+  </td>
+<td class="content-view-td content-view-td-meta"
+    data-field-name="UID"
+>
+  <div id="cell-6a37b57db4b842aeb2b0f4f214617184-UID" wrapper-field-type="contenteditable"><sdoc-autogen>TC-SEL-004</sdoc-autogen>
+  </div>
+</td>
+
+<td class="content-view-td content-view-td-meta"
+    data-field-name="STATUS"
+>
+  <div id="cell-6a37b57db4b842aeb2b0f4f214617184-STATUS" wrapper-field-type="autocomplete"><sdoc-autogen>Proposed</sdoc-autogen>
+  </div>
+</td>
+          <td class="content-view-td content-view-td-meta content-view-td-related"
+              data-field-name="RELATIONS"
+          >
+            <div id="cell-6a37b57db4b842aeb2b0f4f214617184-RELATIONS" wrapper-field-type="contenteditable">
+  Parents:
+  <ul class="requirement__link">
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#TC-FAM-SEL"
+        >
+            <span class="requirement__parent-uid">TC-FAM-SEL</span>
+          Target naming, configuration and external interfaces
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#TC-GATE-G2"
+        >
+            <span class="requirement__parent-uid">TC-GATE-G2</span>
+          G2: codegen/EABI
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#ATS-01"
+        >
+            <span class="requirement__parent-uid">ATS-01</span>
+          Triple, parser, CPU, device and feature selection
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#ATS-07"
+        >
+            <span class="requirement__parent-uid">ATS-07</span>
+          LLD, scripts, overflow, archives and LTO
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#R01"
+        >
+            <span class="requirement__parent-uid">R01</span>
+          Infineon TriCore TC1.6.2 Core Architecture Manual, Volume 1, V1.2.2, 2020-01-15
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#R04"
+        >
+            <span class="requirement__parent-uid">R04</span>
+          TC3xx CPU subsystem
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#R11"
+        >
+            <span class="requirement__parent-uid">R11</span>
+          Clang cross-compilation documentation
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#R20"
+        >
+            <span class="requirement__parent-uid">R20</span>
+          This SRS, approved design decisions and change records
+        </a>
+      </li>
+  </ul>
+  Children:
+  <ul class="requirement__link">
+      <li>
+        <a class="requirement__link-child"
+           href="../../reqs/sss/index.sdoc-TABLE.html#TC-NAME-003"
+        >
+            <span class="requirement__child-uid">TC-NAME-003</span>
+          `-march=tc162`
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-child"
+           href="../../reqs/sss/index.sdoc-TABLE.html#TC-NAME-004"
+        >
+            <span class="requirement__child-uid">TC-NAME-004</span>
+          `-mcpu=tc162p`
+        </a>
+      </li>
+  </ul>
+            </div>
+          </td>
+          <td class="content-view-td content-view-td-title"
+              data-field-name="TITLE"
+          >
+            <div id="cell-6a37b57db4b842aeb2b0f4f214617184-TITLE" wrapper-field-type="contenteditable"><sdoc-anchor
+  id="TC-SEL-004"
+  data-anchor="TC-SEL-004"
+  node-role="requirement"
+  data-uid="TC-SEL-004"
+  
+  
+>
+  
+  <div class="anchor_block" data-testid="anchor_hover_button">
+    
+      
+<div
+  class="anchor_button"
+  title="Click to copy"
+  data-testid="section-anchor-button"
+  data-copy-clipboard-target="button"
+  data-anchor-id="TC-SEL-004"
+>
+  <span class="anchor_base_icon" data-copy-clipboard-target="copyIcon">
+    <span class="svg_icon_not_hover_visible"><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="8" cy="3" r="1"></circle>
+  <line x1="8" y1="4" x2="8" y2="14.5"></line>
+  <path d="M5.5,6 C5.5,6 7,6 10.5,6 C10.5,6 5.5,6 5.5,6 Z"/>
+  <path d="M2,11 C3,10 3.5,9.5 3.5,9.5 C3.5,12 5,13 8,13 C11,13 12.5,12 12.5,9.5 C12.5,9.5 13,10 14,11"/>
+</svg></span>
+    <span class="svg_icon_hover_visible"><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg></span>
+  </span>
+  <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover"></div>
+  <span class="anchor_button_text">TC-SEL-004</span>
+</div>
+    </div></sdoc-anchor>
+<sdoc-autogen>Implement Clang `-march=tc162` and `-mcpu=tc162p` with a common resolved TC3xx application-core profile.</sdoc-autogen></div>
+          </td>
+          <td class="content-view-td content-view-td-content"
+              data-field-name="STATEMENT"
+          >
+            <div id="cell-6a37b57db4b842aeb2b0f4f214617184-STATEMENT" wrapper-field-type="contenteditable"><sdoc-autogen><p>The toolchain shall implement Clang <code>-march=tc162</code> and <code>-mcpu=tc162p</code> with a common resolved TC3xx application-core profile.</p>
+</sdoc-autogen></div>
+          </td>
+          <td class="content-view-td content-view-td-content"
+              data-field-name="RATIONALE"
+          >
+            <div id="cell-6a37b57db4b842aeb2b0f4f214617184-RATIONALE" wrapper-field-type="contenteditable"></div>
+          </td>
+          <td class="content-view-td content-view-td-content"
+              data-field-name="COMMENT"
+          >
+            <div id="cell-6a37b57db4b842aeb2b0f4f214617184-COMMENT" wrapper-field-type="comments"></div>
+          </td>
+<td class="content-view-td"
+    data-field-name="GATE"
+>
+  <div id="cell-6a37b57db4b842aeb2b0f4f214617184-GATE" wrapper-field-type="contenteditable"><sdoc-autogen><p>G2</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="METHOD"
+>
+  <div id="cell-6a37b57db4b842aeb2b0f4f214617184-METHOD" wrapper-field-type="contenteditable"><sdoc-autogen><p>T</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="ACCEPTANCE_FACTOR"
+>
+  <div id="cell-6a37b57db4b842aeb2b0f4f214617184-ACCEPTANCE_FACTOR" wrapper-field-type="contenteditable"><sdoc-autogen><p>Driver <code>-###</code>, emitted IR attributes, assembly and MC encoding tests agree; no claim of optional MMU support.</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="AF_UID"
+>
+  <div id="cell-6a37b57db4b842aeb2b0f4f214617184-AF_UID" wrapper-field-type="contenteditable"><sdoc-autogen><p>AF-TC-SEL-004</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="REFERENCE"
+>
+  <div id="cell-6a37b57db4b842aeb2b0f4f214617184-REFERENCE" wrapper-field-type="contenteditable"><sdoc-autogen><p>R01,R04,R11,R20</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="SOURCE"
+>
+  <div id="cell-6a37b57db4b842aeb2b0f4f214617184-SOURCE" wrapper-field-type="contenteditable"><sdoc-autogen><p>plans/00_LLVM_TriCore_TC162_SRS.md:147</p>
+</sdoc-autogen>
+  </div>
+</td>
+
+    </tr>
+
+  
+  
+  
+
+  
+  
+  
+    <tr data-row-type="REQUIREMENT" data-node-mid="a421578e89534551a6631f072b151619"><td class="content-view-td content-view-td-type">
+  <div class="content-view-td-type__content">
+    <span>REQUIREMENT</span>
+    <div class="content-view-td-type__actions">
+      
+    </div>
+  </div>
+</td>
+  <td id="cell-a421578e89534551a6631f072b151619-LEVEL" class="content-view-td content-view-td-level">
+    5
+  </td>
+<td class="content-view-td content-view-td-meta"
+    data-field-name="UID"
+>
+  <div id="cell-a421578e89534551a6631f072b151619-UID" wrapper-field-type="contenteditable"><sdoc-autogen>TC-SEL-005</sdoc-autogen>
+  </div>
+</td>
+
+<td class="content-view-td content-view-td-meta"
+    data-field-name="STATUS"
+>
+  <div id="cell-a421578e89534551a6631f072b151619-STATUS" wrapper-field-type="autocomplete"><sdoc-autogen>Proposed</sdoc-autogen>
+  </div>
+</td>
+          <td class="content-view-td content-view-td-meta content-view-td-related"
+              data-field-name="RELATIONS"
+          >
+            <div id="cell-a421578e89534551a6631f072b151619-RELATIONS" wrapper-field-type="contenteditable">
+  Parents:
+  <ul class="requirement__link">
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#TC-FAM-SEL"
+        >
+            <span class="requirement__parent-uid">TC-FAM-SEL</span>
+          Target naming, configuration and external interfaces
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#TC-GATE-G2"
+        >
+            <span class="requirement__parent-uid">TC-GATE-G2</span>
+          G2: codegen/EABI
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#ATS-01"
+        >
+            <span class="requirement__parent-uid">ATS-01</span>
+          Triple, parser, CPU, device and feature selection
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#ATS-07"
+        >
+            <span class="requirement__parent-uid">ATS-07</span>
+          LLD, scripts, overflow, archives and LTO
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#R04"
+        >
+            <span class="requirement__parent-uid">R04</span>
+          TC3xx CPU subsystem
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#R05"
+        >
+            <span class="requirement__parent-uid">R05</span>
+          TC3xx device manual and appendices index
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#R06"
+        >
+            <span class="requirement__parent-uid">R06</span>
+          TC3xx datasheets and product portfolio
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#R20"
+        >
+            <span class="requirement__parent-uid">R20</span>
+          This SRS, approved design decisions and change records
+        </a>
+      </li>
+  </ul>
+  Children:
+  <ul class="requirement__link">
+      <li>
+        <a class="requirement__link-child"
+           href="../../reqs/sss/index.sdoc-TABLE.html#TC-NAME-005"
+        >
+            <span class="requirement__child-uid">TC-NAME-005</span>
+          `-mcpu=tc334`
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-child"
+           href="../../reqs/sss/index.sdoc-TABLE.html#TC-NAME-006"
+        >
+            <span class="requirement__child-uid">TC-NAME-006</span>
+          `-mcpu=tc375`
+        </a>
+      </li>
+  </ul>
+            </div>
+          </td>
+          <td class="content-view-td content-view-td-title"
+              data-field-name="TITLE"
+          >
+            <div id="cell-a421578e89534551a6631f072b151619-TITLE" wrapper-field-type="contenteditable"><sdoc-anchor
+  id="TC-SEL-005"
+  data-anchor="TC-SEL-005"
+  node-role="requirement"
+  data-uid="TC-SEL-005"
+  
+  
+>
+  
+  <div class="anchor_block" data-testid="anchor_hover_button">
+    
+      
+<div
+  class="anchor_button"
+  title="Click to copy"
+  data-testid="section-anchor-button"
+  data-copy-clipboard-target="button"
+  data-anchor-id="TC-SEL-005"
+>
+  <span class="anchor_base_icon" data-copy-clipboard-target="copyIcon">
+    <span class="svg_icon_not_hover_visible"><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="8" cy="3" r="1"></circle>
+  <line x1="8" y1="4" x2="8" y2="14.5"></line>
+  <path d="M5.5,6 C5.5,6 7,6 10.5,6 C10.5,6 5.5,6 5.5,6 Z"/>
+  <path d="M2,11 C3,10 3.5,9.5 3.5,9.5 C3.5,12 5,13 8,13 C11,13 12.5,12 12.5,9.5 C12.5,9.5 13,10 14,11"/>
+</svg></span>
+    <span class="svg_icon_hover_visible"><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg></span>
+  </span>
+  <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover"></div>
+  <span class="anchor_button_text">TC-SEL-005</span>
+</div>
+    </div></sdoc-anchor>
+<sdoc-autogen>Resolve approved chip aliases to a single explicit ISA and CPU feature profile.</sdoc-autogen></div>
+          </td>
+          <td class="content-view-td content-view-td-content"
+              data-field-name="STATEMENT"
+          >
+            <div id="cell-a421578e89534551a6631f072b151619-STATEMENT" wrapper-field-type="contenteditable"><sdoc-autogen><p>The toolchain shall resolve approved chip aliases to a single explicit ISA and CPU feature profile.</p>
+</sdoc-autogen></div>
+          </td>
+          <td class="content-view-td content-view-td-content"
+              data-field-name="RATIONALE"
+          >
+            <div id="cell-a421578e89534551a6631f072b151619-RATIONALE" wrapper-field-type="contenteditable"></div>
+          </td>
+          <td class="content-view-td content-view-td-content"
+              data-field-name="COMMENT"
+          >
+            <div id="cell-a421578e89534551a6631f072b151619-COMMENT" wrapper-field-type="comments"></div>
+          </td>
+<td class="content-view-td"
+    data-field-name="GATE"
+>
+  <div id="cell-a421578e89534551a6631f072b151619-GATE" wrapper-field-type="contenteditable"><sdoc-autogen><p>G2</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="METHOD"
+>
+  <div id="cell-a421578e89534551a6631f072b151619-METHOD" wrapper-field-type="contenteditable"><sdoc-autogen><p>T,I</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="ACCEPTANCE_FACTOR"
+>
+  <div id="cell-a421578e89534551a6631f072b151619-ACCEPTANCE_FACTOR" wrapper-field-type="contenteditable"><sdoc-autogen><p><code>tc334</code> and <code>tc375</code> resolve to the approved profile; generated objects match the core-only profile for identical errata/tuning settings.</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="AF_UID"
+>
+  <div id="cell-a421578e89534551a6631f072b151619-AF_UID" wrapper-field-type="contenteditable"><sdoc-autogen><p>AF-TC-SEL-005</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="REFERENCE"
+>
+  <div id="cell-a421578e89534551a6631f072b151619-REFERENCE" wrapper-field-type="contenteditable"><sdoc-autogen><p>R04-R06,R20</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="SOURCE"
+>
+  <div id="cell-a421578e89534551a6631f072b151619-SOURCE" wrapper-field-type="contenteditable"><sdoc-autogen><p>plans/00_LLVM_TriCore_TC162_SRS.md:148</p>
+</sdoc-autogen>
+  </div>
+</td>
+
+    </tr>
+
+  
+  
+  
+
+  
+  
+  
+    <tr data-row-type="REQUIREMENT" data-node-mid="b37de1f11d8b495288161b116696cda2"><td class="content-view-td content-view-td-type">
+  <div class="content-view-td-type__content">
+    <span>REQUIREMENT</span>
+    <div class="content-view-td-type__actions">
+      
+    </div>
+  </div>
+</td>
+  <td id="cell-b37de1f11d8b495288161b116696cda2-LEVEL" class="content-view-td content-view-td-level">
+    6
+  </td>
+<td class="content-view-td content-view-td-meta"
+    data-field-name="UID"
+>
+  <div id="cell-b37de1f11d8b495288161b116696cda2-UID" wrapper-field-type="contenteditable"><sdoc-autogen>TC-SEL-006</sdoc-autogen>
+  </div>
+</td>
+
+<td class="content-view-td content-view-td-meta"
+    data-field-name="STATUS"
+>
+  <div id="cell-b37de1f11d8b495288161b116696cda2-STATUS" wrapper-field-type="autocomplete"><sdoc-autogen>Proposed</sdoc-autogen>
+  </div>
+</td>
+          <td class="content-view-td content-view-td-meta content-view-td-related"
+              data-field-name="RELATIONS"
+          >
+            <div id="cell-b37de1f11d8b495288161b116696cda2-RELATIONS" wrapper-field-type="contenteditable">
+  Parents:
+  <ul class="requirement__link">
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#TC-FAM-SEL"
+        >
+            <span class="requirement__parent-uid">TC-FAM-SEL</span>
+          Target naming, configuration and external interfaces
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#TC-GATE-G2"
+        >
+            <span class="requirement__parent-uid">TC-GATE-G2</span>
+          G2: codegen/EABI
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#ATS-01"
+        >
+            <span class="requirement__parent-uid">ATS-01</span>
+          Triple, parser, CPU, device and feature selection
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#ATS-07"
+        >
+            <span class="requirement__parent-uid">ATS-07</span>
+          LLD, scripts, overflow, archives and LTO
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#R20"
+        >
+            <span class="requirement__parent-uid">R20</span>
+          This SRS, approved design decisions and change records
+        </a>
+      </li>
+  </ul>
+            </div>
+          </td>
+          <td class="content-view-td content-view-td-title"
+              data-field-name="TITLE"
+          >
+            <div id="cell-b37de1f11d8b495288161b116696cda2-TITLE" wrapper-field-type="contenteditable"><sdoc-anchor
+  id="TC-SEL-006"
+  data-anchor="TC-SEL-006"
+  node-role="requirement"
+  data-uid="TC-SEL-006"
+  
+  
+>
+  
+  <div class="anchor_block" data-testid="anchor_hover_button">
+    
+      
+<div
+  class="anchor_button"
+  title="Click to copy"
+  data-testid="section-anchor-button"
+  data-copy-clipboard-target="button"
+  data-anchor-id="TC-SEL-006"
+>
+  <span class="anchor_base_icon" data-copy-clipboard-target="copyIcon">
+    <span class="svg_icon_not_hover_visible"><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="8" cy="3" r="1"></circle>
+  <line x1="8" y1="4" x2="8" y2="14.5"></line>
+  <path d="M5.5,6 C5.5,6 7,6 10.5,6 C10.5,6 5.5,6 5.5,6 Z"/>
+  <path d="M2,11 C3,10 3.5,9.5 3.5,9.5 C3.5,12 5,13 8,13 C11,13 12.5,12 12.5,9.5 C12.5,9.5 13,10 14,11"/>
+</svg></span>
+    <span class="svg_icon_hover_visible"><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg></span>
+  </span>
+  <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover"></div>
+  <span class="anchor_button_text">TC-SEL-006</span>
+</div>
+    </div></sdoc-anchor>
+<sdoc-autogen>Reject conflicting `-march` and `-mcpu` combinations irrespective of argument order.</sdoc-autogen></div>
+          </td>
+          <td class="content-view-td content-view-td-content"
+              data-field-name="STATEMENT"
+          >
+            <div id="cell-b37de1f11d8b495288161b116696cda2-STATEMENT" wrapper-field-type="contenteditable"><sdoc-autogen><p>The toolchain shall reject conflicting <code>-march</code> and <code>-mcpu</code> combinations irrespective of argument order.</p>
+</sdoc-autogen></div>
+          </td>
+          <td class="content-view-td content-view-td-content"
+              data-field-name="RATIONALE"
+          >
+            <div id="cell-b37de1f11d8b495288161b116696cda2-RATIONALE" wrapper-field-type="contenteditable"></div>
+          </td>
+          <td class="content-view-td content-view-td-content"
+              data-field-name="COMMENT"
+          >
+            <div id="cell-b37de1f11d8b495288161b116696cda2-COMMENT" wrapper-field-type="comments"></div>
+          </td>
+<td class="content-view-td"
+    data-field-name="GATE"
+>
+  <div id="cell-b37de1f11d8b495288161b116696cda2-GATE" wrapper-field-type="contenteditable"><sdoc-autogen><p>G2</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="METHOD"
+>
+  <div id="cell-b37de1f11d8b495288161b116696cda2-METHOD" wrapper-field-type="contenteditable"><sdoc-autogen><p>T</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="ACCEPTANCE_FACTOR"
+>
+  <div id="cell-b37de1f11d8b495288161b116696cda2-ACCEPTANCE_FACTOR" wrapper-field-type="contenteditable"><sdoc-autogen><p>Consistent pairs pass; incompatible pairs fail in both orders; no object is produced.</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="AF_UID"
+>
+  <div id="cell-b37de1f11d8b495288161b116696cda2-AF_UID" wrapper-field-type="contenteditable"><sdoc-autogen><p>AF-TC-SEL-006</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="REFERENCE"
+>
+  <div id="cell-b37de1f11d8b495288161b116696cda2-REFERENCE" wrapper-field-type="contenteditable"><sdoc-autogen><p>R20</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="SOURCE"
+>
+  <div id="cell-b37de1f11d8b495288161b116696cda2-SOURCE" wrapper-field-type="contenteditable"><sdoc-autogen><p>plans/00_LLVM_TriCore_TC162_SRS.md:149</p>
+</sdoc-autogen>
+  </div>
+</td>
+
+    </tr>
+
+  
+  
+  
+
+  
+  
+  
+    <tr data-row-type="REQUIREMENT" data-node-mid="e0bb33b0f5564e50b9e04a6ad875f513"><td class="content-view-td content-view-td-type">
+  <div class="content-view-td-type__content">
+    <span>REQUIREMENT</span>
+    <div class="content-view-td-type__actions">
+      
+    </div>
+  </div>
+</td>
+  <td id="cell-e0bb33b0f5564e50b9e04a6ad875f513-LEVEL" class="content-view-td content-view-td-level">
+    7
+  </td>
+<td class="content-view-td content-view-td-meta"
+    data-field-name="UID"
+>
+  <div id="cell-e0bb33b0f5564e50b9e04a6ad875f513-UID" wrapper-field-type="contenteditable"><sdoc-autogen>TC-SEL-007</sdoc-autogen>
+  </div>
+</td>
+
+<td class="content-view-td content-view-td-meta"
+    data-field-name="STATUS"
+>
+  <div id="cell-e0bb33b0f5564e50b9e04a6ad875f513-STATUS" wrapper-field-type="autocomplete"><sdoc-autogen>Proposed</sdoc-autogen>
+  </div>
+</td>
+          <td class="content-view-td content-view-td-meta content-view-td-related"
+              data-field-name="RELATIONS"
+          >
+            <div id="cell-e0bb33b0f5564e50b9e04a6ad875f513-RELATIONS" wrapper-field-type="contenteditable">
+  Parents:
+  <ul class="requirement__link">
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#TC-FAM-SEL"
+        >
+            <span class="requirement__parent-uid">TC-FAM-SEL</span>
+          Target naming, configuration and external interfaces
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#TC-GATE-G2"
+        >
+            <span class="requirement__parent-uid">TC-GATE-G2</span>
+          G2: codegen/EABI
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#ATS-01"
+        >
+            <span class="requirement__parent-uid">ATS-01</span>
+          Triple, parser, CPU, device and feature selection
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#ATS-07"
+        >
+            <span class="requirement__parent-uid">ATS-07</span>
+          LLD, scripts, overflow, archives and LTO
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#R09"
+        >
+            <span class="requirement__parent-uid">R09</span>
+          Writing an LLVM Backend, LLVM Language Reference, Code Generator
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#R20"
+        >
+            <span class="requirement__parent-uid">R20</span>
+          This SRS, approved design decisions and change records
+        </a>
+      </li>
+  </ul>
+  Children:
+  <ul class="requirement__link">
+      <li>
+        <a class="requirement__link-child"
+           href="../../reqs/sss/index.sdoc-TABLE.html#TC-NAME-008"
+        >
+            <span class="requirement__child-uid">TC-NAME-008</span>
+          `-mtune=tc162p`
+        </a>
+      </li>
+  </ul>
+            </div>
+          </td>
+          <td class="content-view-td content-view-td-title"
+              data-field-name="TITLE"
+          >
+            <div id="cell-e0bb33b0f5564e50b9e04a6ad875f513-TITLE" wrapper-field-type="contenteditable"><sdoc-anchor
+  id="TC-SEL-007"
+  data-anchor="TC-SEL-007"
+  node-role="requirement"
+  data-uid="TC-SEL-007"
+  
+  
+>
+  
+  <div class="anchor_block" data-testid="anchor_hover_button">
+    
+      
+<div
+  class="anchor_button"
+  title="Click to copy"
+  data-testid="section-anchor-button"
+  data-copy-clipboard-target="button"
+  data-anchor-id="TC-SEL-007"
+>
+  <span class="anchor_base_icon" data-copy-clipboard-target="copyIcon">
+    <span class="svg_icon_not_hover_visible"><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="8" cy="3" r="1"></circle>
+  <line x1="8" y1="4" x2="8" y2="14.5"></line>
+  <path d="M5.5,6 C5.5,6 7,6 10.5,6 C10.5,6 5.5,6 5.5,6 Z"/>
+  <path d="M2,11 C3,10 3.5,9.5 3.5,9.5 C3.5,12 5,13 8,13 C11,13 12.5,12 12.5,9.5 C12.5,9.5 13,10 14,11"/>
+</svg></span>
+    <span class="svg_icon_hover_visible"><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg></span>
+  </span>
+  <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover"></div>
+  <span class="anchor_button_text">TC-SEL-007</span>
+</div>
+    </div></sdoc-anchor>
+<sdoc-autogen>Keep `-mtune` independent of ISA legality and ABI.</sdoc-autogen></div>
+          </td>
+          <td class="content-view-td content-view-td-content"
+              data-field-name="STATEMENT"
+          >
+            <div id="cell-e0bb33b0f5564e50b9e04a6ad875f513-STATEMENT" wrapper-field-type="contenteditable"><sdoc-autogen><p>The toolchain shall keep <code>-mtune</code> independent of ISA legality and ABI.</p>
+</sdoc-autogen></div>
+          </td>
+          <td class="content-view-td content-view-td-content"
+              data-field-name="RATIONALE"
+          >
+            <div id="cell-e0bb33b0f5564e50b9e04a6ad875f513-RATIONALE" wrapper-field-type="contenteditable"></div>
+          </td>
+          <td class="content-view-td content-view-td-content"
+              data-field-name="COMMENT"
+          >
+            <div id="cell-e0bb33b0f5564e50b9e04a6ad875f513-COMMENT" wrapper-field-type="comments"></div>
+          </td>
+<td class="content-view-td"
+    data-field-name="GATE"
+>
+  <div id="cell-e0bb33b0f5564e50b9e04a6ad875f513-GATE" wrapper-field-type="contenteditable"><sdoc-autogen><p>G2</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="METHOD"
+>
+  <div id="cell-e0bb33b0f5564e50b9e04a6ad875f513-METHOD" wrapper-field-type="contenteditable"><sdoc-autogen><p>T</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="ACCEPTANCE_FACTOR"
+>
+  <div id="cell-e0bb33b0f5564e50b9e04a6ad875f513-ACCEPTANCE_FACTOR" wrapper-field-type="contenteditable"><sdoc-autogen><p>Compared tuned/untuned builds have identical feature and ABI metadata and equivalent execution; invalid tune names fail.</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="AF_UID"
+>
+  <div id="cell-e0bb33b0f5564e50b9e04a6ad875f513-AF_UID" wrapper-field-type="contenteditable"><sdoc-autogen><p>AF-TC-SEL-007</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="REFERENCE"
+>
+  <div id="cell-e0bb33b0f5564e50b9e04a6ad875f513-REFERENCE" wrapper-field-type="contenteditable"><sdoc-autogen><p>R09,R20</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="SOURCE"
+>
+  <div id="cell-e0bb33b0f5564e50b9e04a6ad875f513-SOURCE" wrapper-field-type="contenteditable"><sdoc-autogen><p>plans/00_LLVM_TriCore_TC162_SRS.md:150</p>
+</sdoc-autogen>
+  </div>
+</td>
+
+    </tr>
+
+  
+  
+  
+
+  
+  
+  
+    <tr data-row-type="REQUIREMENT" data-node-mid="72cccce0f36f40728da1a982e4baeb18"><td class="content-view-td content-view-td-type">
+  <div class="content-view-td-type__content">
+    <span>REQUIREMENT</span>
+    <div class="content-view-td-type__actions">
+      
+    </div>
+  </div>
+</td>
+  <td id="cell-72cccce0f36f40728da1a982e4baeb18-LEVEL" class="content-view-td content-view-td-level">
+    8
+  </td>
+<td class="content-view-td content-view-td-meta"
+    data-field-name="UID"
+>
+  <div id="cell-72cccce0f36f40728da1a982e4baeb18-UID" wrapper-field-type="contenteditable"><sdoc-autogen>TC-SEL-008</sdoc-autogen>
+  </div>
+</td>
+
+<td class="content-view-td content-view-td-meta"
+    data-field-name="STATUS"
+>
+  <div id="cell-72cccce0f36f40728da1a982e4baeb18-STATUS" wrapper-field-type="autocomplete"><sdoc-autogen>Proposed</sdoc-autogen>
+  </div>
+</td>
+          <td class="content-view-td content-view-td-meta content-view-td-related"
+              data-field-name="RELATIONS"
+          >
+            <div id="cell-72cccce0f36f40728da1a982e4baeb18-RELATIONS" wrapper-field-type="contenteditable">
+  Parents:
+  <ul class="requirement__link">
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#TC-FAM-SEL"
+        >
+            <span class="requirement__parent-uid">TC-FAM-SEL</span>
+          Target naming, configuration and external interfaces
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#TC-GATE-G1"
+        >
+            <span class="requirement__parent-uid">TC-GATE-G1</span>
+          G1: MC/object
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#ATS-01"
+        >
+            <span class="requirement__parent-uid">ATS-01</span>
+          Triple, parser, CPU, device and feature selection
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#ATS-07"
+        >
+            <span class="requirement__parent-uid">ATS-07</span>
+          LLD, scripts, overflow, archives and LTO
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#R19"
+        >
+            <span class="requirement__parent-uid">R19</span>
+          LLVM project source
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#R20"
+        >
+            <span class="requirement__parent-uid">R20</span>
+          This SRS, approved design decisions and change records
+        </a>
+      </li>
+  </ul>
+            </div>
+          </td>
+          <td class="content-view-td content-view-td-title"
+              data-field-name="TITLE"
+          >
+            <div id="cell-72cccce0f36f40728da1a982e4baeb18-TITLE" wrapper-field-type="contenteditable"><sdoc-anchor
+  id="TC-SEL-008"
+  data-anchor="TC-SEL-008"
+  node-role="requirement"
+  data-uid="TC-SEL-008"
+  
+  
+>
+  
+  <div class="anchor_block" data-testid="anchor_hover_button">
+    
+      
+<div
+  class="anchor_button"
+  title="Click to copy"
+  data-testid="section-anchor-button"
+  data-copy-clipboard-target="button"
+  data-anchor-id="TC-SEL-008"
+>
+  <span class="anchor_base_icon" data-copy-clipboard-target="copyIcon">
+    <span class="svg_icon_not_hover_visible"><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="8" cy="3" r="1"></circle>
+  <line x1="8" y1="4" x2="8" y2="14.5"></line>
+  <path d="M5.5,6 C5.5,6 7,6 10.5,6 C10.5,6 5.5,6 5.5,6 Z"/>
+  <path d="M2,11 C3,10 3.5,9.5 3.5,9.5 C3.5,12 5,13 8,13 C11,13 12.5,12 12.5,9.5 C12.5,9.5 13,10 14,11"/>
+</svg></span>
+    <span class="svg_icon_hover_visible"><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg></span>
+  </span>
+  <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover"></div>
+  <span class="anchor_button_text">TC-SEL-008</span>
+</div>
+    </div></sdoc-anchor>
+<sdoc-autogen>Use a shared target-parser database for driver, backend and MC CPU/feature lookup.</sdoc-autogen></div>
+          </td>
+          <td class="content-view-td content-view-td-content"
+              data-field-name="STATEMENT"
+          >
+            <div id="cell-72cccce0f36f40728da1a982e4baeb18-STATEMENT" wrapper-field-type="contenteditable"><sdoc-autogen><p>The toolchain shall use a shared target-parser database for driver, backend and MC CPU/feature lookup.</p>
+</sdoc-autogen></div>
+          </td>
+          <td class="content-view-td content-view-td-content"
+              data-field-name="RATIONALE"
+          >
+            <div id="cell-72cccce0f36f40728da1a982e4baeb18-RATIONALE" wrapper-field-type="contenteditable"></div>
+          </td>
+          <td class="content-view-td content-view-td-content"
+              data-field-name="COMMENT"
+          >
+            <div id="cell-72cccce0f36f40728da1a982e4baeb18-COMMENT" wrapper-field-type="comments"></div>
+          </td>
+<td class="content-view-td"
+    data-field-name="GATE"
+>
+  <div id="cell-72cccce0f36f40728da1a982e4baeb18-GATE" wrapper-field-type="contenteditable"><sdoc-autogen><p>G1</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="METHOD"
+>
+  <div id="cell-72cccce0f36f40728da1a982e4baeb18-METHOD" wrapper-field-type="contenteditable"><sdoc-autogen><p>T,I</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="ACCEPTANCE_FACTOR"
+>
+  <div id="cell-72cccce0f36f40728da1a982e4baeb18-ACCEPTANCE_FACTOR" wrapper-field-type="contenteditable"><sdoc-autogen><p>Enumerated supported names agree across components; adding a registry entry cannot create a driver-only alias.</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="AF_UID"
+>
+  <div id="cell-72cccce0f36f40728da1a982e4baeb18-AF_UID" wrapper-field-type="contenteditable"><sdoc-autogen><p>AF-TC-SEL-008</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="REFERENCE"
+>
+  <div id="cell-72cccce0f36f40728da1a982e4baeb18-REFERENCE" wrapper-field-type="contenteditable"><sdoc-autogen><p>R19,R20</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="SOURCE"
+>
+  <div id="cell-72cccce0f36f40728da1a982e4baeb18-SOURCE" wrapper-field-type="contenteditable"><sdoc-autogen><p>plans/00_LLVM_TriCore_TC162_SRS.md:151</p>
+</sdoc-autogen>
+  </div>
+</td>
+
+    </tr>
+
+  
+  
+  
+
+  
+  
+  
+    <tr data-row-type="REQUIREMENT" data-node-mid="2024563b980745e58e073c96717fa35c"><td class="content-view-td content-view-td-type">
+  <div class="content-view-td-type__content">
+    <span>REQUIREMENT</span>
+    <div class="content-view-td-type__actions">
+      
+    </div>
+  </div>
+</td>
+  <td id="cell-2024563b980745e58e073c96717fa35c-LEVEL" class="content-view-td content-view-td-level">
+    9
+  </td>
+<td class="content-view-td content-view-td-meta"
+    data-field-name="UID"
+>
+  <div id="cell-2024563b980745e58e073c96717fa35c-UID" wrapper-field-type="contenteditable"><sdoc-autogen>TC-SEL-009</sdoc-autogen>
+  </div>
+</td>
+
+<td class="content-view-td content-view-td-meta"
+    data-field-name="STATUS"
+>
+  <div id="cell-2024563b980745e58e073c96717fa35c-STATUS" wrapper-field-type="autocomplete"><sdoc-autogen>Proposed</sdoc-autogen>
+  </div>
+</td>
+          <td class="content-view-td content-view-td-meta content-view-td-related"
+              data-field-name="RELATIONS"
+          >
+            <div id="cell-2024563b980745e58e073c96717fa35c-RELATIONS" wrapper-field-type="contenteditable">
+  Parents:
+  <ul class="requirement__link">
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#TC-FAM-SEL"
+        >
+            <span class="requirement__parent-uid">TC-FAM-SEL</span>
+          Target naming, configuration and external interfaces
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#TC-GATE-G1"
+        >
+            <span class="requirement__parent-uid">TC-GATE-G1</span>
+          G1: MC/object
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#ATS-01"
+        >
+            <span class="requirement__parent-uid">ATS-01</span>
+          Triple, parser, CPU, device and feature selection
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#ATS-07"
+        >
+            <span class="requirement__parent-uid">ATS-07</span>
+          LLD, scripts, overflow, archives and LTO
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#R20"
+        >
+            <span class="requirement__parent-uid">R20</span>
+          This SRS, approved design decisions and change records
+        </a>
+      </li>
+  </ul>
+  Children:
+  <ul class="requirement__link">
+      <li>
+        <a class="requirement__link-child"
+           href="../../reqs/sss/index.sdoc-TABLE.html#TC-NAME-007"
+        >
+            <span class="requirement__child-uid">TC-NAME-007</span>
+          `-mcpu=tc3xx`
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-child"
+           href="../../reqs/sss/index.sdoc-TABLE.html#TC-NAME-010"
+        >
+            <span class="requirement__child-uid">TC-NAME-010</span>
+          `-march=tc161` / `-march=tc18`
+        </a>
+      </li>
+  </ul>
+            </div>
+          </td>
+          <td class="content-view-td content-view-td-title"
+              data-field-name="TITLE"
+          >
+            <div id="cell-2024563b980745e58e073c96717fa35c-TITLE" wrapper-field-type="contenteditable"><sdoc-anchor
+  id="TC-SEL-009"
+  data-anchor="TC-SEL-009"
+  node-role="requirement"
+  data-uid="TC-SEL-009"
+  
+  
+>
+  
+  <div class="anchor_block" data-testid="anchor_hover_button">
+    
+      
+<div
+  class="anchor_button"
+  title="Click to copy"
+  data-testid="section-anchor-button"
+  data-copy-clipboard-target="button"
+  data-anchor-id="TC-SEL-009"
+>
+  <span class="anchor_base_icon" data-copy-clipboard-target="copyIcon">
+    <span class="svg_icon_not_hover_visible"><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="8" cy="3" r="1"></circle>
+  <line x1="8" y1="4" x2="8" y2="14.5"></line>
+  <path d="M5.5,6 C5.5,6 7,6 10.5,6 C10.5,6 5.5,6 5.5,6 Z"/>
+  <path d="M2,11 C3,10 3.5,9.5 3.5,9.5 C3.5,12 5,13 8,13 C11,13 12.5,12 12.5,9.5 C12.5,9.5 13,10 14,11"/>
+</svg></span>
+    <span class="svg_icon_hover_visible"><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg></span>
+  </span>
+  <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover"></div>
+  <span class="anchor_button_text">TC-SEL-009</span>
+</div>
+    </div></sdoc-anchor>
+<sdoc-autogen>Reject unsupported CPUs, ISA versions, misspellings and unavailable feature combinations without silent fallback.</sdoc-autogen></div>
+          </td>
+          <td class="content-view-td content-view-td-content"
+              data-field-name="STATEMENT"
+          >
+            <div id="cell-2024563b980745e58e073c96717fa35c-STATEMENT" wrapper-field-type="contenteditable"><sdoc-autogen><p>The toolchain shall reject unsupported CPUs, ISA versions, misspellings and unavailable feature combinations without silent fallback.</p>
+</sdoc-autogen></div>
+          </td>
+          <td class="content-view-td content-view-td-content"
+              data-field-name="RATIONALE"
+          >
+            <div id="cell-2024563b980745e58e073c96717fa35c-RATIONALE" wrapper-field-type="contenteditable"></div>
+          </td>
+          <td class="content-view-td content-view-td-content"
+              data-field-name="COMMENT"
+          >
+            <div id="cell-2024563b980745e58e073c96717fa35c-COMMENT" wrapper-field-type="comments"></div>
+          </td>
+<td class="content-view-td"
+    data-field-name="GATE"
+>
+  <div id="cell-2024563b980745e58e073c96717fa35c-GATE" wrapper-field-type="contenteditable"><sdoc-autogen><p>G1</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="METHOD"
+>
+  <div id="cell-2024563b980745e58e073c96717fa35c-METHOD" wrapper-field-type="contenteditable"><sdoc-autogen><p>T</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="ACCEPTANCE_FACTOR"
+>
+  <div id="cell-2024563b980745e58e073c96717fa35c-ACCEPTANCE_FACTOR" wrapper-field-type="contenteditable"><sdoc-autogen><p>Negative tests cover unknown chip, <code>tc161</code>, <code>tc18</code>, <code>tc3xx</code>, contradictory features and unsupported endianness.</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="AF_UID"
+>
+  <div id="cell-2024563b980745e58e073c96717fa35c-AF_UID" wrapper-field-type="contenteditable"><sdoc-autogen><p>AF-TC-SEL-009</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="REFERENCE"
+>
+  <div id="cell-2024563b980745e58e073c96717fa35c-REFERENCE" wrapper-field-type="contenteditable"><sdoc-autogen><p>R20</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="SOURCE"
+>
+  <div id="cell-2024563b980745e58e073c96717fa35c-SOURCE" wrapper-field-type="contenteditable"><sdoc-autogen><p>plans/00_LLVM_TriCore_TC162_SRS.md:152</p>
+</sdoc-autogen>
+  </div>
+</td>
+
+    </tr>
+
+  
+  
+  
+
+  
+  
+  
+    <tr data-row-type="REQUIREMENT" data-node-mid="0267d3f37689433db2377bfb404656ff"><td class="content-view-td content-view-td-type">
+  <div class="content-view-td-type__content">
+    <span>REQUIREMENT</span>
+    <div class="content-view-td-type__actions">
+      
+    </div>
+  </div>
+</td>
+  <td id="cell-0267d3f37689433db2377bfb404656ff-LEVEL" class="content-view-td content-view-td-level">
+    10
+  </td>
+<td class="content-view-td content-view-td-meta"
+    data-field-name="UID"
+>
+  <div id="cell-0267d3f37689433db2377bfb404656ff-UID" wrapper-field-type="contenteditable"><sdoc-autogen>TC-SEL-010</sdoc-autogen>
+  </div>
+</td>
+
+<td class="content-view-td content-view-td-meta"
+    data-field-name="STATUS"
+>
+  <div id="cell-0267d3f37689433db2377bfb404656ff-STATUS" wrapper-field-type="autocomplete"><sdoc-autogen>Proposed</sdoc-autogen>
+  </div>
+</td>
+          <td class="content-view-td content-view-td-meta content-view-td-related"
+              data-field-name="RELATIONS"
+          >
+            <div id="cell-0267d3f37689433db2377bfb404656ff-RELATIONS" wrapper-field-type="contenteditable">
+  Parents:
+  <ul class="requirement__link">
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#TC-FAM-SEL"
+        >
+            <span class="requirement__parent-uid">TC-FAM-SEL</span>
+          Target naming, configuration and external interfaces
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#TC-GATE-G2"
+        >
+            <span class="requirement__parent-uid">TC-GATE-G2</span>
+          G2: codegen/EABI
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#ATS-01"
+        >
+            <span class="requirement__parent-uid">ATS-01</span>
+          Triple, parser, CPU, device and feature selection
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#ATS-07"
+        >
+            <span class="requirement__parent-uid">ATS-07</span>
+          LLD, scripts, overflow, archives and LTO
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#R09"
+        >
+            <span class="requirement__parent-uid">R09</span>
+          Writing an LLVM Backend, LLVM Language Reference, Code Generator
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#R19"
+        >
+            <span class="requirement__parent-uid">R19</span>
+          LLVM project source
+        </a>
+      </li>
+  </ul>
+            </div>
+          </td>
+          <td class="content-view-td content-view-td-title"
+              data-field-name="TITLE"
+          >
+            <div id="cell-0267d3f37689433db2377bfb404656ff-TITLE" wrapper-field-type="contenteditable"><sdoc-anchor
+  id="TC-SEL-010"
+  data-anchor="TC-SEL-010"
+  node-role="requirement"
+  data-uid="TC-SEL-010"
+  
+  
+>
+  
+  <div class="anchor_block" data-testid="anchor_hover_button">
+    
+      
+<div
+  class="anchor_button"
+  title="Click to copy"
+  data-testid="section-anchor-button"
+  data-copy-clipboard-target="button"
+  data-anchor-id="TC-SEL-010"
+>
+  <span class="anchor_base_icon" data-copy-clipboard-target="copyIcon">
+    <span class="svg_icon_not_hover_visible"><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="8" cy="3" r="1"></circle>
+  <line x1="8" y1="4" x2="8" y2="14.5"></line>
+  <path d="M5.5,6 C5.5,6 7,6 10.5,6 C10.5,6 5.5,6 5.5,6 Z"/>
+  <path d="M2,11 C3,10 3.5,9.5 3.5,9.5 C3.5,12 5,13 8,13 C11,13 12.5,12 12.5,9.5 C12.5,9.5 13,10 14,11"/>
+</svg></span>
+    <span class="svg_icon_hover_visible"><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg></span>
+  </span>
+  <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover"></div>
+  <span class="anchor_button_text">TC-SEL-010</span>
+</div>
+    </div></sdoc-anchor>
+<sdoc-autogen>Preserve effective ISA, CPU and feature attributes in LLVM IR and bitcode.</sdoc-autogen></div>
+          </td>
+          <td class="content-view-td content-view-td-content"
+              data-field-name="STATEMENT"
+          >
+            <div id="cell-0267d3f37689433db2377bfb404656ff-STATEMENT" wrapper-field-type="contenteditable"><sdoc-autogen><p>The toolchain shall preserve effective ISA, CPU and feature attributes in LLVM IR and bitcode.</p>
+</sdoc-autogen></div>
+          </td>
+          <td class="content-view-td content-view-td-content"
+              data-field-name="RATIONALE"
+          >
+            <div id="cell-0267d3f37689433db2377bfb404656ff-RATIONALE" wrapper-field-type="contenteditable"></div>
+          </td>
+          <td class="content-view-td content-view-td-content"
+              data-field-name="COMMENT"
+          >
+            <div id="cell-0267d3f37689433db2377bfb404656ff-COMMENT" wrapper-field-type="comments"></div>
+          </td>
+<td class="content-view-td"
+    data-field-name="GATE"
+>
+  <div id="cell-0267d3f37689433db2377bfb404656ff-GATE" wrapper-field-type="contenteditable"><sdoc-autogen><p>G2</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="METHOD"
+>
+  <div id="cell-0267d3f37689433db2377bfb404656ff-METHOD" wrapper-field-type="contenteditable"><sdoc-autogen><p>T</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="ACCEPTANCE_FACTOR"
+>
+  <div id="cell-0267d3f37689433db2377bfb404656ff-ACCEPTANCE_FACTOR" wrapper-field-type="contenteditable"><sdoc-autogen><p><code>clang -emit-llvm</code>, <code>llvm-dis</code>, <code>opt</code> and <code>llc</code> round-trip attributes; conflicts at backend entry fail.</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="AF_UID"
+>
+  <div id="cell-0267d3f37689433db2377bfb404656ff-AF_UID" wrapper-field-type="contenteditable"><sdoc-autogen><p>AF-TC-SEL-010</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="REFERENCE"
+>
+  <div id="cell-0267d3f37689433db2377bfb404656ff-REFERENCE" wrapper-field-type="contenteditable"><sdoc-autogen><p>R09,R19</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="SOURCE"
+>
+  <div id="cell-0267d3f37689433db2377bfb404656ff-SOURCE" wrapper-field-type="contenteditable"><sdoc-autogen><p>plans/00_LLVM_TriCore_TC162_SRS.md:153</p>
+</sdoc-autogen>
+  </div>
+</td>
+
+    </tr>
+
+  
+  
+  
+
+  
+  
+  
+    <tr data-row-type="REQUIREMENT" data-node-mid="177eacdd25654438b5fc89372019d384"><td class="content-view-td content-view-td-type">
+  <div class="content-view-td-type__content">
+    <span>REQUIREMENT</span>
+    <div class="content-view-td-type__actions">
+      
+    </div>
+  </div>
+</td>
+  <td id="cell-177eacdd25654438b5fc89372019d384-LEVEL" class="content-view-td content-view-td-level">
+    11
+  </td>
+<td class="content-view-td content-view-td-meta"
+    data-field-name="UID"
+>
+  <div id="cell-177eacdd25654438b5fc89372019d384-UID" wrapper-field-type="contenteditable"><sdoc-autogen>TC-SEL-011</sdoc-autogen>
+  </div>
+</td>
+
+<td class="content-view-td content-view-td-meta"
+    data-field-name="STATUS"
+>
+  <div id="cell-177eacdd25654438b5fc89372019d384-STATUS" wrapper-field-type="autocomplete"><sdoc-autogen>Proposed</sdoc-autogen>
+  </div>
+</td>
+          <td class="content-view-td content-view-td-meta content-view-td-related"
+              data-field-name="RELATIONS"
+          >
+            <div id="cell-177eacdd25654438b5fc89372019d384-RELATIONS" wrapper-field-type="contenteditable">
+  Parents:
+  <ul class="requirement__link">
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#TC-FAM-SEL"
+        >
+            <span class="requirement__parent-uid">TC-FAM-SEL</span>
+          Target naming, configuration and external interfaces
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#TC-GATE-G2"
+        >
+            <span class="requirement__parent-uid">TC-GATE-G2</span>
+          G2: codegen/EABI
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#ATS-01"
+        >
+            <span class="requirement__parent-uid">ATS-01</span>
+          Triple, parser, CPU, device and feature selection
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#ATS-07"
+        >
+            <span class="requirement__parent-uid">ATS-07</span>
+          LLD, scripts, overflow, archives and LTO
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#R09"
+        >
+            <span class="requirement__parent-uid">R09</span>
+          Writing an LLVM Backend, LLVM Language Reference, Code Generator
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#R20"
+        >
+            <span class="requirement__parent-uid">R20</span>
+          This SRS, approved design decisions and change records
+        </a>
+      </li>
+  </ul>
+            </div>
+          </td>
+          <td class="content-view-td content-view-td-title"
+              data-field-name="TITLE"
+          >
+            <div id="cell-177eacdd25654438b5fc89372019d384-TITLE" wrapper-field-type="contenteditable"><sdoc-anchor
+  id="TC-SEL-011"
+  data-anchor="TC-SEL-011"
+  node-role="requirement"
+  data-uid="TC-SEL-011"
+  
+  
+>
+  
+  <div class="anchor_block" data-testid="anchor_hover_button">
+    
+      
+<div
+  class="anchor_button"
+  title="Click to copy"
+  data-testid="section-anchor-button"
+  data-copy-clipboard-target="button"
+  data-anchor-id="TC-SEL-011"
+>
+  <span class="anchor_base_icon" data-copy-clipboard-target="copyIcon">
+    <span class="svg_icon_not_hover_visible"><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="8" cy="3" r="1"></circle>
+  <line x1="8" y1="4" x2="8" y2="14.5"></line>
+  <path d="M5.5,6 C5.5,6 7,6 10.5,6 C10.5,6 5.5,6 5.5,6 Z"/>
+  <path d="M2,11 C3,10 3.5,9.5 3.5,9.5 C3.5,12 5,13 8,13 C11,13 12.5,12 12.5,9.5 C12.5,9.5 13,10 14,11"/>
+</svg></span>
+    <span class="svg_icon_hover_visible"><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg></span>
+  </span>
+  <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover"></div>
+  <span class="anchor_button_text">TC-SEL-011</span>
+</div>
+    </div></sdoc-anchor>
+<sdoc-autogen>Validate per-function target attributes against the module ABI and selected device.</sdoc-autogen></div>
+          </td>
+          <td class="content-view-td content-view-td-content"
+              data-field-name="STATEMENT"
+          >
+            <div id="cell-177eacdd25654438b5fc89372019d384-STATEMENT" wrapper-field-type="contenteditable"><sdoc-autogen><p>The toolchain shall validate per-function target attributes against the module ABI and selected device.</p>
+</sdoc-autogen></div>
+          </td>
+          <td class="content-view-td content-view-td-content"
+              data-field-name="RATIONALE"
+          >
+            <div id="cell-177eacdd25654438b5fc89372019d384-RATIONALE" wrapper-field-type="contenteditable"></div>
+          </td>
+          <td class="content-view-td content-view-td-content"
+              data-field-name="COMMENT"
+          >
+            <div id="cell-177eacdd25654438b5fc89372019d384-COMMENT" wrapper-field-type="comments"></div>
+          </td>
+<td class="content-view-td"
+    data-field-name="GATE"
+>
+  <div id="cell-177eacdd25654438b5fc89372019d384-GATE" wrapper-field-type="contenteditable"><sdoc-autogen><p>G2</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="METHOD"
+>
+  <div id="cell-177eacdd25654438b5fc89372019d384-METHOD" wrapper-field-type="contenteditable"><sdoc-autogen><p>T</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="ACCEPTANCE_FACTOR"
+>
+  <div id="cell-177eacdd25654438b5fc89372019d384-ACCEPTANCE_FACTOR" wrapper-field-type="contenteditable"><sdoc-autogen><p>Legal tuning changes pass; higher ISA, incompatible ABI and device-incompatible features are rejected.</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="AF_UID"
+>
+  <div id="cell-177eacdd25654438b5fc89372019d384-AF_UID" wrapper-field-type="contenteditable"><sdoc-autogen><p>AF-TC-SEL-011</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="REFERENCE"
+>
+  <div id="cell-177eacdd25654438b5fc89372019d384-REFERENCE" wrapper-field-type="contenteditable"><sdoc-autogen><p>R09,R20</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="SOURCE"
+>
+  <div id="cell-177eacdd25654438b5fc89372019d384-SOURCE" wrapper-field-type="contenteditable"><sdoc-autogen><p>plans/00_LLVM_TriCore_TC162_SRS.md:154</p>
+</sdoc-autogen>
+  </div>
+</td>
+
+    </tr>
+
+  
+  
+  
+
+  
+  
+  
+    <tr data-row-type="REQUIREMENT" data-node-mid="323844e85bcf479884921cc7af2e82e3"><td class="content-view-td content-view-td-type">
+  <div class="content-view-td-type__content">
+    <span>REQUIREMENT</span>
+    <div class="content-view-td-type__actions">
+      
+    </div>
+  </div>
+</td>
+  <td id="cell-323844e85bcf479884921cc7af2e82e3-LEVEL" class="content-view-td content-view-td-level">
+    12
+  </td>
+<td class="content-view-td content-view-td-meta"
+    data-field-name="UID"
+>
+  <div id="cell-323844e85bcf479884921cc7af2e82e3-UID" wrapper-field-type="contenteditable"><sdoc-autogen>TC-SEL-012</sdoc-autogen>
+  </div>
+</td>
+
+<td class="content-view-td content-view-td-meta"
+    data-field-name="STATUS"
+>
+  <div id="cell-323844e85bcf479884921cc7af2e82e3-STATUS" wrapper-field-type="autocomplete"><sdoc-autogen>Proposed</sdoc-autogen>
+  </div>
+</td>
+          <td class="content-view-td content-view-td-meta content-view-td-related"
+              data-field-name="RELATIONS"
+          >
+            <div id="cell-323844e85bcf479884921cc7af2e82e3-RELATIONS" wrapper-field-type="contenteditable">
+  Parents:
+  <ul class="requirement__link">
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#TC-FAM-SEL"
+        >
+            <span class="requirement__parent-uid">TC-FAM-SEL</span>
+          Target naming, configuration and external interfaces
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#TC-GATE-G2"
+        >
+            <span class="requirement__parent-uid">TC-GATE-G2</span>
+          G2: codegen/EABI
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#ATS-01"
+        >
+            <span class="requirement__parent-uid">ATS-01</span>
+          Triple, parser, CPU, device and feature selection
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#ATS-07"
+        >
+            <span class="requirement__parent-uid">ATS-07</span>
+          LLD, scripts, overflow, archives and LTO
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#R11"
+        >
+            <span class="requirement__parent-uid">R11</span>
+          Clang cross-compilation documentation
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#R13"
+        >
+            <span class="requirement__parent-uid">R13</span>
+          NoMore201 TriCore GCC toolchain
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#R20"
+        >
+            <span class="requirement__parent-uid">R20</span>
+          This SRS, approved design decisions and change records
+        </a>
+      </li>
+  </ul>
+            </div>
+          </td>
+          <td class="content-view-td content-view-td-title"
+              data-field-name="TITLE"
+          >
+            <div id="cell-323844e85bcf479884921cc7af2e82e3-TITLE" wrapper-field-type="contenteditable"><sdoc-anchor
+  id="TC-SEL-012"
+  data-anchor="TC-SEL-012"
+  node-role="requirement"
+  data-uid="TC-SEL-012"
+  
+  
+>
+  
+  <div class="anchor_block" data-testid="anchor_hover_button">
+    
+      
+<div
+  class="anchor_button"
+  title="Click to copy"
+  data-testid="section-anchor-button"
+  data-copy-clipboard-target="button"
+  data-anchor-id="TC-SEL-012"
+>
+  <span class="anchor_base_icon" data-copy-clipboard-target="copyIcon">
+    <span class="svg_icon_not_hover_visible"><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="8" cy="3" r="1"></circle>
+  <line x1="8" y1="4" x2="8" y2="14.5"></line>
+  <path d="M5.5,6 C5.5,6 7,6 10.5,6 C10.5,6 5.5,6 5.5,6 Z"/>
+  <path d="M2,11 C3,10 3.5,9.5 3.5,9.5 C3.5,12 5,13 8,13 C11,13 12.5,12 12.5,9.5 C12.5,9.5 13,10 14,11"/>
+</svg></span>
+    <span class="svg_icon_hover_visible"><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg></span>
+  </span>
+  <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover"></div>
+  <span class="anchor_button_text">TC-SEL-012</span>
+</div>
+    </div></sdoc-anchor>
+<sdoc-autogen>Supply target-specific predefined macros for architecture, selected CPU, and approved exact device alias with documented names and values.</sdoc-autogen></div>
+          </td>
+          <td class="content-view-td content-view-td-content"
+              data-field-name="STATEMENT"
+          >
+            <div id="cell-323844e85bcf479884921cc7af2e82e3-STATEMENT" wrapper-field-type="contenteditable"><sdoc-autogen><p>The toolchain shall supply target-specific predefined macros for architecture, selected CPU, and approved exact device alias with documented names and values.</p>
+</sdoc-autogen></div>
+          </td>
+          <td class="content-view-td content-view-td-content"
+              data-field-name="RATIONALE"
+          >
+            <div id="cell-323844e85bcf479884921cc7af2e82e3-RATIONALE" wrapper-field-type="contenteditable"></div>
+          </td>
+          <td class="content-view-td content-view-td-content"
+              data-field-name="COMMENT"
+          >
+            <div id="cell-323844e85bcf479884921cc7af2e82e3-COMMENT" wrapper-field-type="comments"></div>
+          </td>
+<td class="content-view-td"
+    data-field-name="GATE"
+>
+  <div id="cell-323844e85bcf479884921cc7af2e82e3-GATE" wrapper-field-type="contenteditable"><sdoc-autogen><p>G2</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="METHOD"
+>
+  <div id="cell-323844e85bcf479884921cc7af2e82e3-METHOD" wrapper-field-type="contenteditable"><sdoc-autogen><p>T</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="ACCEPTANCE_FACTOR"
+>
+  <div id="cell-323844e85bcf479884921cc7af2e82e3-ACCEPTANCE_FACTOR" wrapper-field-type="contenteditable"><sdoc-autogen><p><code>clang -dM -E</code> snapshots verify the documented macro set and absence of a chip macro for core-only selection.</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="AF_UID"
+>
+  <div id="cell-323844e85bcf479884921cc7af2e82e3-AF_UID" wrapper-field-type="contenteditable"><sdoc-autogen><p>AF-TC-SEL-012</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="REFERENCE"
+>
+  <div id="cell-323844e85bcf479884921cc7af2e82e3-REFERENCE" wrapper-field-type="contenteditable"><sdoc-autogen><p>R11,R13,R20</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="SOURCE"
+>
+  <div id="cell-323844e85bcf479884921cc7af2e82e3-SOURCE" wrapper-field-type="contenteditable"><sdoc-autogen><p>plans/00_LLVM_TriCore_TC162_SRS.md:155</p>
+</sdoc-autogen>
+  </div>
+</td>
+
+    </tr>
+
+  
+  
+  
+
+  
+  
+  
+    <tr data-row-type="REQUIREMENT" data-node-mid="cd593f085d7e419e838362e992213312"><td class="content-view-td content-view-td-type">
+  <div class="content-view-td-type__content">
+    <span>REQUIREMENT</span>
+    <div class="content-view-td-type__actions">
+      
+    </div>
+  </div>
+</td>
+  <td id="cell-cd593f085d7e419e838362e992213312-LEVEL" class="content-view-td content-view-td-level">
+    13
+  </td>
+<td class="content-view-td content-view-td-meta"
+    data-field-name="UID"
+>
+  <div id="cell-cd593f085d7e419e838362e992213312-UID" wrapper-field-type="contenteditable"><sdoc-autogen>TC-SEL-013</sdoc-autogen>
+  </div>
+</td>
+
+<td class="content-view-td content-view-td-meta"
+    data-field-name="STATUS"
+>
+  <div id="cell-cd593f085d7e419e838362e992213312-STATUS" wrapper-field-type="autocomplete"><sdoc-autogen>Proposed</sdoc-autogen>
+  </div>
+</td>
+          <td class="content-view-td content-view-td-meta content-view-td-related"
+              data-field-name="RELATIONS"
+          >
+            <div id="cell-cd593f085d7e419e838362e992213312-RELATIONS" wrapper-field-type="contenteditable">
+  Parents:
+  <ul class="requirement__link">
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#TC-FAM-SEL"
+        >
+            <span class="requirement__parent-uid">TC-FAM-SEL</span>
+          Target naming, configuration and external interfaces
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#TC-GATE-G2"
+        >
+            <span class="requirement__parent-uid">TC-GATE-G2</span>
+          G2: codegen/EABI
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#ATS-01"
+        >
+            <span class="requirement__parent-uid">ATS-01</span>
+          Triple, parser, CPU, device and feature selection
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#ATS-07"
+        >
+            <span class="requirement__parent-uid">ATS-07</span>
+          LLD, scripts, overflow, archives and LTO
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#R03"
+        >
+            <span class="requirement__parent-uid">R03</span>
+          TriCore Embedded Applications Binary Interface (EABI), v2.3, February 2007
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#R20"
+        >
+            <span class="requirement__parent-uid">R20</span>
+          This SRS, approved design decisions and change records
+        </a>
+      </li>
+  </ul>
+  Children:
+  <ul class="requirement__link">
+      <li>
+        <a class="requirement__link-child"
+           href="../../reqs/sss/index.sdoc-TABLE.html#TC-NAME-009"
+        >
+            <span class="requirement__child-uid">TC-NAME-009</span>
+          `-mabi=eabi`
+        </a>
+      </li>
+  </ul>
+            </div>
+          </td>
+          <td class="content-view-td content-view-td-title"
+              data-field-name="TITLE"
+          >
+            <div id="cell-cd593f085d7e419e838362e992213312-TITLE" wrapper-field-type="contenteditable"><sdoc-anchor
+  id="TC-SEL-013"
+  data-anchor="TC-SEL-013"
+  node-role="requirement"
+  data-uid="TC-SEL-013"
+  
+  
+>
+  
+  <div class="anchor_block" data-testid="anchor_hover_button">
+    
+      
+<div
+  class="anchor_button"
+  title="Click to copy"
+  data-testid="section-anchor-button"
+  data-copy-clipboard-target="button"
+  data-anchor-id="TC-SEL-013"
+>
+  <span class="anchor_base_icon" data-copy-clipboard-target="copyIcon">
+    <span class="svg_icon_not_hover_visible"><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="8" cy="3" r="1"></circle>
+  <line x1="8" y1="4" x2="8" y2="14.5"></line>
+  <path d="M5.5,6 C5.5,6 7,6 10.5,6 C10.5,6 5.5,6 5.5,6 Z"/>
+  <path d="M2,11 C3,10 3.5,9.5 3.5,9.5 C3.5,12 5,13 8,13 C11,13 12.5,12 12.5,9.5 C12.5,9.5 13,10 14,11"/>
+</svg></span>
+    <span class="svg_icon_hover_visible"><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg></span>
+  </span>
+  <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover"></div>
+  <span class="anchor_button_text">TC-SEL-013</span>
+</div>
+    </div></sdoc-anchor>
+<sdoc-autogen>Support `-mabi=eabi`; diagnose non-implemented ABI profiles explicitly.</sdoc-autogen></div>
+          </td>
+          <td class="content-view-td content-view-td-content"
+              data-field-name="STATEMENT"
+          >
+            <div id="cell-cd593f085d7e419e838362e992213312-STATEMENT" wrapper-field-type="contenteditable"><sdoc-autogen><p>The toolchain shall support <code>-mabi=eabi</code>; diagnose non-implemented ABI profiles explicitly.</p>
+</sdoc-autogen></div>
+          </td>
+          <td class="content-view-td content-view-td-content"
+              data-field-name="RATIONALE"
+          >
+            <div id="cell-cd593f085d7e419e838362e992213312-RATIONALE" wrapper-field-type="contenteditable"></div>
+          </td>
+          <td class="content-view-td content-view-td-content"
+              data-field-name="COMMENT"
+          >
+            <div id="cell-cd593f085d7e419e838362e992213312-COMMENT" wrapper-field-type="comments"></div>
+          </td>
+<td class="content-view-td"
+    data-field-name="GATE"
+>
+  <div id="cell-cd593f085d7e419e838362e992213312-GATE" wrapper-field-type="contenteditable"><sdoc-autogen><p>G2</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="METHOD"
+>
+  <div id="cell-cd593f085d7e419e838362e992213312-METHOD" wrapper-field-type="contenteditable"><sdoc-autogen><p>T</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="ACCEPTANCE_FACTOR"
+>
+  <div id="cell-cd593f085d7e419e838362e992213312-ACCEPTANCE_FACTOR" wrapper-field-type="contenteditable"><sdoc-autogen><p>Default and explicit EABI compile identically; unsupported ABI options fail.</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="AF_UID"
+>
+  <div id="cell-cd593f085d7e419e838362e992213312-AF_UID" wrapper-field-type="contenteditable"><sdoc-autogen><p>AF-TC-SEL-013</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="REFERENCE"
+>
+  <div id="cell-cd593f085d7e419e838362e992213312-REFERENCE" wrapper-field-type="contenteditable"><sdoc-autogen><p>R03,R20</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="SOURCE"
+>
+  <div id="cell-cd593f085d7e419e838362e992213312-SOURCE" wrapper-field-type="contenteditable"><sdoc-autogen><p>plans/00_LLVM_TriCore_TC162_SRS.md:156</p>
+</sdoc-autogen>
+  </div>
+</td>
+
+    </tr>
+
+  
+  
+  
+
+  
+  
+  
+    <tr data-row-type="REQUIREMENT" data-node-mid="1cd7b80e774941b2a46d8cc31f87e2a7"><td class="content-view-td content-view-td-type">
+  <div class="content-view-td-type__content">
+    <span>REQUIREMENT</span>
+    <div class="content-view-td-type__actions">
+      
+    </div>
+  </div>
+</td>
+  <td id="cell-1cd7b80e774941b2a46d8cc31f87e2a7-LEVEL" class="content-view-td content-view-td-level">
+    14
+  </td>
+<td class="content-view-td content-view-td-meta"
+    data-field-name="UID"
+>
+  <div id="cell-1cd7b80e774941b2a46d8cc31f87e2a7-UID" wrapper-field-type="contenteditable"><sdoc-autogen>TC-SEL-014</sdoc-autogen>
+  </div>
+</td>
+
+<td class="content-view-td content-view-td-meta"
+    data-field-name="STATUS"
+>
+  <div id="cell-1cd7b80e774941b2a46d8cc31f87e2a7-STATUS" wrapper-field-type="autocomplete"><sdoc-autogen>Proposed</sdoc-autogen>
+  </div>
+</td>
+          <td class="content-view-td content-view-td-meta content-view-td-related"
+              data-field-name="RELATIONS"
+          >
+            <div id="cell-1cd7b80e774941b2a46d8cc31f87e2a7-RELATIONS" wrapper-field-type="contenteditable">
+  Parents:
+  <ul class="requirement__link">
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#TC-FAM-SEL"
+        >
+            <span class="requirement__parent-uid">TC-FAM-SEL</span>
+          Target naming, configuration and external interfaces
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#TC-GATE-G2"
+        >
+            <span class="requirement__parent-uid">TC-GATE-G2</span>
+          G2: codegen/EABI
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#ATS-01"
+        >
+            <span class="requirement__parent-uid">ATS-01</span>
+          Triple, parser, CPU, device and feature selection
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#ATS-07"
+        >
+            <span class="requirement__parent-uid">ATS-07</span>
+          LLD, scripts, overflow, archives and LTO
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#R04"
+        >
+            <span class="requirement__parent-uid">R04</span>
+          TC3xx CPU subsystem
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#R05"
+        >
+            <span class="requirement__parent-uid">R05</span>
+          TC3xx device manual and appendices index
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#R20"
+        >
+            <span class="requirement__parent-uid">R20</span>
+          This SRS, approved design decisions and change records
+        </a>
+      </li>
+  </ul>
+            </div>
+          </td>
+          <td class="content-view-td content-view-td-title"
+              data-field-name="TITLE"
+          >
+            <div id="cell-1cd7b80e774941b2a46d8cc31f87e2a7-TITLE" wrapper-field-type="contenteditable"><sdoc-anchor
+  id="TC-SEL-014"
+  data-anchor="TC-SEL-014"
+  node-role="requirement"
+  data-uid="TC-SEL-014"
+  
+  
+>
+  
+  <div class="anchor_block" data-testid="anchor_hover_button">
+    
+      
+<div
+  class="anchor_button"
+  title="Click to copy"
+  data-testid="section-anchor-button"
+  data-copy-clipboard-target="button"
+  data-anchor-id="TC-SEL-014"
+>
+  <span class="anchor_base_icon" data-copy-clipboard-target="copyIcon">
+    <span class="svg_icon_not_hover_visible"><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="8" cy="3" r="1"></circle>
+  <line x1="8" y1="4" x2="8" y2="14.5"></line>
+  <path d="M5.5,6 C5.5,6 7,6 10.5,6 C10.5,6 5.5,6 5.5,6 Z"/>
+  <path d="M2,11 C3,10 3.5,9.5 3.5,9.5 C3.5,12 5,13 8,13 C11,13 12.5,12 12.5,9.5 C12.5,9.5 13,10 14,11"/>
+</svg></span>
+    <span class="svg_icon_hover_visible"><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg></span>
+  </span>
+  <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover"></div>
+  <span class="anchor_button_text">TC-SEL-014</span>
+</div>
+    </div></sdoc-anchor>
+<sdoc-autogen>Separate chip selection from physical CPU index and board configuration.</sdoc-autogen></div>
+          </td>
+          <td class="content-view-td content-view-td-content"
+              data-field-name="STATEMENT"
+          >
+            <div id="cell-1cd7b80e774941b2a46d8cc31f87e2a7-STATEMENT" wrapper-field-type="contenteditable"><sdoc-autogen><p>The toolchain shall separate chip selection from physical CPU index and board configuration.</p>
+</sdoc-autogen></div>
+          </td>
+          <td class="content-view-td content-view-td-content"
+              data-field-name="RATIONALE"
+          >
+            <div id="cell-1cd7b80e774941b2a46d8cc31f87e2a7-RATIONALE" wrapper-field-type="contenteditable"></div>
+          </td>
+          <td class="content-view-td content-view-td-content"
+              data-field-name="COMMENT"
+          >
+            <div id="cell-1cd7b80e774941b2a46d8cc31f87e2a7-COMMENT" wrapper-field-type="comments"></div>
+          </td>
+<td class="content-view-td"
+    data-field-name="GATE"
+>
+  <div id="cell-1cd7b80e774941b2a46d8cc31f87e2a7-GATE" wrapper-field-type="contenteditable"><sdoc-autogen><p>G2</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="METHOD"
+>
+  <div id="cell-1cd7b80e774941b2a46d8cc31f87e2a7-METHOD" wrapper-field-type="contenteditable"><sdoc-autogen><p>T</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="ACCEPTANCE_FACTOR"
+>
+  <div id="cell-1cd7b80e774941b2a46d8cc31f87e2a7-ACCEPTANCE_FACTOR" wrapper-field-type="contenteditable"><sdoc-autogen><p><code>-mcpu=tc375</code> does not choose a core number, memory map, startup routine or linker script; driver test confirms no implicit board files.</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="AF_UID"
+>
+  <div id="cell-1cd7b80e774941b2a46d8cc31f87e2a7-AF_UID" wrapper-field-type="contenteditable"><sdoc-autogen><p>AF-TC-SEL-014</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="REFERENCE"
+>
+  <div id="cell-1cd7b80e774941b2a46d8cc31f87e2a7-REFERENCE" wrapper-field-type="contenteditable"><sdoc-autogen><p>R04,R05,R20</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="SOURCE"
+>
+  <div id="cell-1cd7b80e774941b2a46d8cc31f87e2a7-SOURCE" wrapper-field-type="contenteditable"><sdoc-autogen><p>plans/00_LLVM_TriCore_TC162_SRS.md:157</p>
+</sdoc-autogen>
+  </div>
+</td>
+
+    </tr>
+
+  
+  
+  
+
+  
+  
+  
+    <tr data-row-type="REQUIREMENT" data-node-mid="956e19630c094411900dd625b319f3b6"><td class="content-view-td content-view-td-type">
+  <div class="content-view-td-type__content">
+    <span>REQUIREMENT</span>
+    <div class="content-view-td-type__actions">
+      
+    </div>
+  </div>
+</td>
+  <td id="cell-956e19630c094411900dd625b319f3b6-LEVEL" class="content-view-td content-view-td-level">
+    15
+  </td>
+<td class="content-view-td content-view-td-meta"
+    data-field-name="UID"
+>
+  <div id="cell-956e19630c094411900dd625b319f3b6-UID" wrapper-field-type="contenteditable"><sdoc-autogen>TC-SEL-015</sdoc-autogen>
+  </div>
+</td>
+
+<td class="content-view-td content-view-td-meta"
+    data-field-name="STATUS"
+>
+  <div id="cell-956e19630c094411900dd625b319f3b6-STATUS" wrapper-field-type="autocomplete"><sdoc-autogen>Proposed</sdoc-autogen>
+  </div>
+</td>
+          <td class="content-view-td content-view-td-meta content-view-td-related"
+              data-field-name="RELATIONS"
+          >
+            <div id="cell-956e19630c094411900dd625b319f3b6-RELATIONS" wrapper-field-type="contenteditable">
+  Parents:
+  <ul class="requirement__link">
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#TC-FAM-SEL"
+        >
+            <span class="requirement__parent-uid">TC-FAM-SEL</span>
+          Target naming, configuration and external interfaces
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#TC-GATE-G2"
+        >
+            <span class="requirement__parent-uid">TC-GATE-G2</span>
+          G2: codegen/EABI
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#ATS-01"
+        >
+            <span class="requirement__parent-uid">ATS-01</span>
+          Triple, parser, CPU, device and feature selection
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#ATS-07"
+        >
+            <span class="requirement__parent-uid">ATS-07</span>
+          LLD, scripts, overflow, archives and LTO
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#R19"
+        >
+            <span class="requirement__parent-uid">R19</span>
+          LLVM project source
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#R20"
+        >
+            <span class="requirement__parent-uid">R20</span>
+          This SRS, approved design decisions and change records
+        </a>
+      </li>
+  </ul>
+            </div>
+          </td>
+          <td class="content-view-td content-view-td-title"
+              data-field-name="TITLE"
+          >
+            <div id="cell-956e19630c094411900dd625b319f3b6-TITLE" wrapper-field-type="contenteditable"><sdoc-anchor
+  id="TC-SEL-015"
+  data-anchor="TC-SEL-015"
+  node-role="requirement"
+  data-uid="TC-SEL-015"
+  
+  
+>
+  
+  <div class="anchor_block" data-testid="anchor_hover_button">
+    
+      
+<div
+  class="anchor_button"
+  title="Click to copy"
+  data-testid="section-anchor-button"
+  data-copy-clipboard-target="button"
+  data-anchor-id="TC-SEL-015"
+>
+  <span class="anchor_base_icon" data-copy-clipboard-target="copyIcon">
+    <span class="svg_icon_not_hover_visible"><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="8" cy="3" r="1"></circle>
+  <line x1="8" y1="4" x2="8" y2="14.5"></line>
+  <path d="M5.5,6 C5.5,6 7,6 10.5,6 C10.5,6 5.5,6 5.5,6 Z"/>
+  <path d="M2,11 C3,10 3.5,9.5 3.5,9.5 C3.5,12 5,13 8,13 C11,13 12.5,12 12.5,9.5 C12.5,9.5 13,10 14,11"/>
+</svg></span>
+    <span class="svg_icon_hover_visible"><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg></span>
+  </span>
+  <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover"></div>
+  <span class="anchor_button_text">TC-SEL-015</span>
+</div>
+    </div></sdoc-anchor>
+<sdoc-autogen>Provide target help and discoverable supported CPUs, features and aliases.</sdoc-autogen></div>
+          </td>
+          <td class="content-view-td content-view-td-content"
+              data-field-name="STATEMENT"
+          >
+            <div id="cell-956e19630c094411900dd625b319f3b6-STATEMENT" wrapper-field-type="contenteditable"><sdoc-autogen><p>The toolchain shall provide target help and discoverable supported CPUs, features and aliases.</p>
+</sdoc-autogen></div>
+          </td>
+          <td class="content-view-td content-view-td-content"
+              data-field-name="RATIONALE"
+          >
+            <div id="cell-956e19630c094411900dd625b319f3b6-RATIONALE" wrapper-field-type="contenteditable"></div>
+          </td>
+          <td class="content-view-td content-view-td-content"
+              data-field-name="COMMENT"
+          >
+            <div id="cell-956e19630c094411900dd625b319f3b6-COMMENT" wrapper-field-type="comments"></div>
+          </td>
+<td class="content-view-td"
+    data-field-name="GATE"
+>
+  <div id="cell-956e19630c094411900dd625b319f3b6-GATE" wrapper-field-type="contenteditable"><sdoc-autogen><p>G2</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="METHOD"
+>
+  <div id="cell-956e19630c094411900dd625b319f3b6-METHOD" wrapper-field-type="contenteditable"><sdoc-autogen><p>T</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="ACCEPTANCE_FACTOR"
+>
+  <div id="cell-956e19630c094411900dd625b319f3b6-ACCEPTANCE_FACTOR" wrapper-field-type="contenteditable"><sdoc-autogen><p>CLI help matches the registry; help works without supplying a CPU and exits successfully.</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="AF_UID"
+>
+  <div id="cell-956e19630c094411900dd625b319f3b6-AF_UID" wrapper-field-type="contenteditable"><sdoc-autogen><p>AF-TC-SEL-015</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="REFERENCE"
+>
+  <div id="cell-956e19630c094411900dd625b319f3b6-REFERENCE" wrapper-field-type="contenteditable"><sdoc-autogen><p>R19,R20</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="SOURCE"
+>
+  <div id="cell-956e19630c094411900dd625b319f3b6-SOURCE" wrapper-field-type="contenteditable"><sdoc-autogen><p>plans/00_LLVM_TriCore_TC162_SRS.md:158</p>
+</sdoc-autogen>
+  </div>
+</td>
+
+    </tr>
+
+  
+  
+  
+
+  
+  
+  
+    <tr data-row-type="REQUIREMENT" data-node-mid="d79e23094fc04676b58f2ec586969c0c"><td class="content-view-td content-view-td-type">
+  <div class="content-view-td-type__content">
+    <span>REQUIREMENT</span>
+    <div class="content-view-td-type__actions">
+      
+    </div>
+  </div>
+</td>
+  <td id="cell-d79e23094fc04676b58f2ec586969c0c-LEVEL" class="content-view-td content-view-td-level">
+    16
+  </td>
+<td class="content-view-td content-view-td-meta"
+    data-field-name="UID"
+>
+  <div id="cell-d79e23094fc04676b58f2ec586969c0c-UID" wrapper-field-type="contenteditable"><sdoc-autogen>TC-SEL-016</sdoc-autogen>
+  </div>
+</td>
+
+<td class="content-view-td content-view-td-meta"
+    data-field-name="STATUS"
+>
+  <div id="cell-d79e23094fc04676b58f2ec586969c0c-STATUS" wrapper-field-type="autocomplete"><sdoc-autogen>Proposed</sdoc-autogen>
+  </div>
+</td>
+          <td class="content-view-td content-view-td-meta content-view-td-related"
+              data-field-name="RELATIONS"
+          >
+            <div id="cell-d79e23094fc04676b58f2ec586969c0c-RELATIONS" wrapper-field-type="contenteditable">
+  Parents:
+  <ul class="requirement__link">
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#TC-FAM-SEL"
+        >
+            <span class="requirement__parent-uid">TC-FAM-SEL</span>
+          Target naming, configuration and external interfaces
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#TC-GATE-G2"
+        >
+            <span class="requirement__parent-uid">TC-GATE-G2</span>
+          G2: codegen/EABI
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#ATS-01"
+        >
+            <span class="requirement__parent-uid">ATS-01</span>
+          Triple, parser, CPU, device and feature selection
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#ATS-07"
+        >
+            <span class="requirement__parent-uid">ATS-07</span>
+          LLD, scripts, overflow, archives and LTO
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#R13"
+        >
+            <span class="requirement__parent-uid">R13</span>
+          NoMore201 TriCore GCC toolchain
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#R20"
+        >
+            <span class="requirement__parent-uid">R20</span>
+          This SRS, approved design decisions and change records
+        </a>
+      </li>
+  </ul>
+            </div>
+          </td>
+          <td class="content-view-td content-view-td-title"
+              data-field-name="TITLE"
+          >
+            <div id="cell-d79e23094fc04676b58f2ec586969c0c-TITLE" wrapper-field-type="contenteditable"><sdoc-anchor
+  id="TC-SEL-016"
+  data-anchor="TC-SEL-016"
+  node-role="requirement"
+  data-uid="TC-SEL-016"
+  
+  
+>
+  
+  <div class="anchor_block" data-testid="anchor_hover_button">
+    
+      
+<div
+  class="anchor_button"
+  title="Click to copy"
+  data-testid="section-anchor-button"
+  data-copy-clipboard-target="button"
+  data-anchor-id="TC-SEL-016"
+>
+  <span class="anchor_base_icon" data-copy-clipboard-target="copyIcon">
+    <span class="svg_icon_not_hover_visible"><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="8" cy="3" r="1"></circle>
+  <line x1="8" y1="4" x2="8" y2="14.5"></line>
+  <path d="M5.5,6 C5.5,6 7,6 10.5,6 C10.5,6 5.5,6 5.5,6 Z"/>
+  <path d="M2,11 C3,10 3.5,9.5 3.5,9.5 C3.5,12 5,13 8,13 C11,13 12.5,12 12.5,9.5 C12.5,9.5 13,10 14,11"/>
+</svg></span>
+    <span class="svg_icon_hover_visible"><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg></span>
+  </span>
+  <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover"></div>
+  <span class="anchor_button_text">TC-SEL-016</span>
+</div>
+    </div></sdoc-anchor>
+<sdoc-autogen>Normalize approved GCC-compatible legacy options only where semantics are identical and documented.</sdoc-autogen></div>
+          </td>
+          <td class="content-view-td content-view-td-content"
+              data-field-name="STATEMENT"
+          >
+            <div id="cell-d79e23094fc04676b58f2ec586969c0c-STATEMENT" wrapper-field-type="contenteditable"><sdoc-autogen><p>The toolchain shall normalize approved GCC-compatible legacy options only where semantics are identical and documented.</p>
+</sdoc-autogen></div>
+          </td>
+          <td class="content-view-td content-view-td-content"
+              data-field-name="RATIONALE"
+          >
+            <div id="cell-d79e23094fc04676b58f2ec586969c0c-RATIONALE" wrapper-field-type="contenteditable"></div>
+          </td>
+          <td class="content-view-td content-view-td-content"
+              data-field-name="COMMENT"
+          >
+            <div id="cell-d79e23094fc04676b58f2ec586969c0c-COMMENT" wrapper-field-type="comments"></div>
+          </td>
+<td class="content-view-td"
+    data-field-name="GATE"
+>
+  <div id="cell-d79e23094fc04676b58f2ec586969c0c-GATE" wrapper-field-type="contenteditable"><sdoc-autogen><p>G2</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="METHOD"
+>
+  <div id="cell-d79e23094fc04676b58f2ec586969c0c-METHOD" wrapper-field-type="contenteditable"><sdoc-autogen><p>T</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="ACCEPTANCE_FACTOR"
+>
+  <div id="cell-d79e23094fc04676b58f2ec586969c0c-ACCEPTANCE_FACTOR" wrapper-field-type="contenteditable"><sdoc-autogen><p>For any supported compatibility option (candidate <code>-mtc162</code>), equivalence tests pass; unapproved options are rejected.</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="AF_UID"
+>
+  <div id="cell-d79e23094fc04676b58f2ec586969c0c-AF_UID" wrapper-field-type="contenteditable"><sdoc-autogen><p>AF-TC-SEL-016</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="REFERENCE"
+>
+  <div id="cell-d79e23094fc04676b58f2ec586969c0c-REFERENCE" wrapper-field-type="contenteditable"><sdoc-autogen><p>R13,R20</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="SOURCE"
+>
+  <div id="cell-d79e23094fc04676b58f2ec586969c0c-SOURCE" wrapper-field-type="contenteditable"><sdoc-autogen><p>plans/00_LLVM_TriCore_TC162_SRS.md:159</p>
+</sdoc-autogen>
+  </div>
+</td>
+
+    </tr>
+
+  
+  
+  
+
+  
+  
+  
+    <tr data-row-type="REQUIREMENT" data-node-mid="1d4fc5b987df407cba7bffa56a0b697a"><td class="content-view-td content-view-td-type">
+  <div class="content-view-td-type__content">
+    <span>REQUIREMENT</span>
+    <div class="content-view-td-type__actions">
+      
+    </div>
+  </div>
+</td>
+  <td id="cell-1d4fc5b987df407cba7bffa56a0b697a-LEVEL" class="content-view-td content-view-td-level">
+    17
+  </td>
+<td class="content-view-td content-view-td-meta"
+    data-field-name="UID"
+>
+  <div id="cell-1d4fc5b987df407cba7bffa56a0b697a-UID" wrapper-field-type="contenteditable"><sdoc-autogen>TC-SEL-017</sdoc-autogen>
+  </div>
+</td>
+
+<td class="content-view-td content-view-td-meta"
+    data-field-name="STATUS"
+>
+  <div id="cell-1d4fc5b987df407cba7bffa56a0b697a-STATUS" wrapper-field-type="autocomplete"><sdoc-autogen>Proposed</sdoc-autogen>
+  </div>
+</td>
+          <td class="content-view-td content-view-td-meta content-view-td-related"
+              data-field-name="RELATIONS"
+          >
+            <div id="cell-1d4fc5b987df407cba7bffa56a0b697a-RELATIONS" wrapper-field-type="contenteditable">
+  Parents:
+  <ul class="requirement__link">
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#TC-FAM-SEL"
+        >
+            <span class="requirement__parent-uid">TC-FAM-SEL</span>
+          Target naming, configuration and external interfaces
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#TC-GATE-G2"
+        >
+            <span class="requirement__parent-uid">TC-GATE-G2</span>
+          G2: codegen/EABI
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#ATS-01"
+        >
+            <span class="requirement__parent-uid">ATS-01</span>
+          Triple, parser, CPU, device and feature selection
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#ATS-07"
+        >
+            <span class="requirement__parent-uid">ATS-07</span>
+          LLD, scripts, overflow, archives and LTO
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#R07"
+        >
+            <span class="requirement__parent-uid">R07</span>
+          TC3xx device errata
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#R20"
+        >
+            <span class="requirement__parent-uid">R20</span>
+          This SRS, approved design decisions and change records
+        </a>
+      </li>
+  </ul>
+            </div>
+          </td>
+          <td class="content-view-td content-view-td-title"
+              data-field-name="TITLE"
+          >
+            <div id="cell-1d4fc5b987df407cba7bffa56a0b697a-TITLE" wrapper-field-type="contenteditable"><sdoc-anchor
+  id="TC-SEL-017"
+  data-anchor="TC-SEL-017"
+  node-role="requirement"
+  data-uid="TC-SEL-017"
+  
+  
+>
+  
+  <div class="anchor_block" data-testid="anchor_hover_button">
+    
+      
+<div
+  class="anchor_button"
+  title="Click to copy"
+  data-testid="section-anchor-button"
+  data-copy-clipboard-target="button"
+  data-anchor-id="TC-SEL-017"
+>
+  <span class="anchor_base_icon" data-copy-clipboard-target="copyIcon">
+    <span class="svg_icon_not_hover_visible"><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="8" cy="3" r="1"></circle>
+  <line x1="8" y1="4" x2="8" y2="14.5"></line>
+  <path d="M5.5,6 C5.5,6 7,6 10.5,6 C10.5,6 5.5,6 5.5,6 Z"/>
+  <path d="M2,11 C3,10 3.5,9.5 3.5,9.5 C3.5,12 5,13 8,13 C11,13 12.5,12 12.5,9.5 C12.5,9.5 13,10 14,11"/>
+</svg></span>
+    <span class="svg_icon_hover_visible"><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg></span>
+  </span>
+  <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover"></div>
+  <span class="anchor_button_text">TC-SEL-017</span>
+</div>
+    </div></sdoc-anchor>
+<sdoc-autogen>Apply an explicit silicon stepping/errata policy independent of the CPU ISA.</sdoc-autogen></div>
+          </td>
+          <td class="content-view-td content-view-td-content"
+              data-field-name="STATEMENT"
+          >
+            <div id="cell-1d4fc5b987df407cba7bffa56a0b697a-STATEMENT" wrapper-field-type="contenteditable"><sdoc-autogen><p>The toolchain shall apply an explicit silicon stepping/errata policy independent of the CPU ISA.</p>
+</sdoc-autogen></div>
+          </td>
+          <td class="content-view-td content-view-td-content"
+              data-field-name="RATIONALE"
+          >
+            <div id="cell-1d4fc5b987df407cba7bffa56a0b697a-RATIONALE" wrapper-field-type="contenteditable"></div>
+          </td>
+          <td class="content-view-td content-view-td-content"
+              data-field-name="COMMENT"
+          >
+            <div id="cell-1d4fc5b987df407cba7bffa56a0b697a-COMMENT" wrapper-field-type="comments"></div>
+          </td>
+<td class="content-view-td"
+    data-field-name="GATE"
+>
+  <div id="cell-1d4fc5b987df407cba7bffa56a0b697a-GATE" wrapper-field-type="contenteditable"><sdoc-autogen><p>G2</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="METHOD"
+>
+  <div id="cell-1d4fc5b987df407cba7bffa56a0b697a-METHOD" wrapper-field-type="contenteditable"><sdoc-autogen><p>T,I</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="ACCEPTANCE_FACTOR"
+>
+  <div id="cell-1d4fc5b987df407cba7bffa56a0b697a-ACCEPTANCE_FACTOR" wrapper-field-type="contenteditable"><sdoc-autogen><p>Approved stepping option or configuration selects a versioned errata profile; unknown stepping is rejected when a stepping-specific guarantee is requested.</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="AF_UID"
+>
+  <div id="cell-1d4fc5b987df407cba7bffa56a0b697a-AF_UID" wrapper-field-type="contenteditable"><sdoc-autogen><p>AF-TC-SEL-017</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="REFERENCE"
+>
+  <div id="cell-1d4fc5b987df407cba7bffa56a0b697a-REFERENCE" wrapper-field-type="contenteditable"><sdoc-autogen><p>R07,R20</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="SOURCE"
+>
+  <div id="cell-1d4fc5b987df407cba7bffa56a0b697a-SOURCE" wrapper-field-type="contenteditable"><sdoc-autogen><p>plans/00_LLVM_TriCore_TC162_SRS.md:160</p>
+</sdoc-autogen>
+  </div>
+</td>
+
+    </tr>
+
+  
+  
+  
+
+  
+  
+  
+    <tr data-row-type="REQUIREMENT" data-node-mid="fea05b35680848b8978baae7b932ae36"><td class="content-view-td content-view-td-type">
+  <div class="content-view-td-type__content">
+    <span>REQUIREMENT</span>
+    <div class="content-view-td-type__actions">
+      
+    </div>
+  </div>
+</td>
+  <td id="cell-fea05b35680848b8978baae7b932ae36-LEVEL" class="content-view-td content-view-td-level">
+    18
+  </td>
+<td class="content-view-td content-view-td-meta"
+    data-field-name="UID"
+>
+  <div id="cell-fea05b35680848b8978baae7b932ae36-UID" wrapper-field-type="contenteditable"><sdoc-autogen>TC-SEL-018</sdoc-autogen>
+  </div>
+</td>
+
+<td class="content-view-td content-view-td-meta"
+    data-field-name="STATUS"
+>
+  <div id="cell-fea05b35680848b8978baae7b932ae36-STATUS" wrapper-field-type="autocomplete"><sdoc-autogen>Proposed</sdoc-autogen>
+  </div>
+</td>
+          <td class="content-view-td content-view-td-meta content-view-td-related"
+              data-field-name="RELATIONS"
+          >
+            <div id="cell-fea05b35680848b8978baae7b932ae36-RELATIONS" wrapper-field-type="contenteditable">
+  Parents:
+  <ul class="requirement__link">
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#TC-FAM-SEL"
+        >
+            <span class="requirement__parent-uid">TC-FAM-SEL</span>
+          Target naming, configuration and external interfaces
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#TC-GATE-G4"
+        >
+            <span class="requirement__parent-uid">TC-GATE-G4</span>
+          G4: release candidate
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#ATS-01"
+        >
+            <span class="requirement__parent-uid">ATS-01</span>
+          Triple, parser, CPU, device and feature selection
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#ATS-07"
+        >
+            <span class="requirement__parent-uid">ATS-07</span>
+          LLD, scripts, overflow, archives and LTO
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#R09"
+        >
+            <span class="requirement__parent-uid">R09</span>
+          Writing an LLVM Backend, LLVM Language Reference, Code Generator
+        </a>
+      </li>
+      <li>
+        <a class="requirement__link-parent"
+           href="../../reqs/sss/index.sdoc-TABLE.html#R19"
+        >
+            <span class="requirement__parent-uid">R19</span>
+          LLVM project source
+        </a>
+      </li>
+  </ul>
+            </div>
+          </td>
+          <td class="content-view-td content-view-td-title"
+              data-field-name="TITLE"
+          >
+            <div id="cell-fea05b35680848b8978baae7b932ae36-TITLE" wrapper-field-type="contenteditable"><sdoc-anchor
+  id="TC-SEL-018"
+  data-anchor="TC-SEL-018"
+  node-role="requirement"
+  data-uid="TC-SEL-018"
+  
+  
+>
+  
+  <div class="anchor_block" data-testid="anchor_hover_button">
+    
+      
+<div
+  class="anchor_button"
+  title="Click to copy"
+  data-testid="section-anchor-button"
+  data-copy-clipboard-target="button"
+  data-anchor-id="TC-SEL-018"
+>
+  <span class="anchor_base_icon" data-copy-clipboard-target="copyIcon">
+    <span class="svg_icon_not_hover_visible"><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="8" cy="3" r="1"></circle>
+  <line x1="8" y1="4" x2="8" y2="14.5"></line>
+  <path d="M5.5,6 C5.5,6 7,6 10.5,6 C10.5,6 5.5,6 5.5,6 Z"/>
+  <path d="M2,11 C3,10 3.5,9.5 3.5,9.5 C3.5,12 5,13 8,13 C11,13 12.5,12 12.5,9.5 C12.5,9.5 13,10 14,11"/>
+</svg></span>
+    <span class="svg_icon_hover_visible"><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg></span>
+  </span>
+  <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover"></div>
+  <span class="anchor_button_text">TC-SEL-018</span>
+</div>
+    </div></sdoc-anchor>
+<sdoc-autogen>Enforce consistent target and ABI metadata in LTO and ThinLTO.</sdoc-autogen></div>
+          </td>
+          <td class="content-view-td content-view-td-content"
+              data-field-name="STATEMENT"
+          >
+            <div id="cell-fea05b35680848b8978baae7b932ae36-STATEMENT" wrapper-field-type="contenteditable"><sdoc-autogen><p>The toolchain shall enforce consistent target and ABI metadata in LTO and ThinLTO.</p>
+</sdoc-autogen></div>
+          </td>
+          <td class="content-view-td content-view-td-content"
+              data-field-name="RATIONALE"
+          >
+            <div id="cell-fea05b35680848b8978baae7b932ae36-RATIONALE" wrapper-field-type="contenteditable"></div>
+          </td>
+          <td class="content-view-td content-view-td-content"
+              data-field-name="COMMENT"
+          >
+            <div id="cell-fea05b35680848b8978baae7b932ae36-COMMENT" wrapper-field-type="comments"></div>
+          </td>
+<td class="content-view-td"
+    data-field-name="GATE"
+>
+  <div id="cell-fea05b35680848b8978baae7b932ae36-GATE" wrapper-field-type="contenteditable"><sdoc-autogen><p>G4</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="METHOD"
+>
+  <div id="cell-fea05b35680848b8978baae7b932ae36-METHOD" wrapper-field-type="contenteditable"><sdoc-autogen><p>T</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="ACCEPTANCE_FACTOR"
+>
+  <div id="cell-fea05b35680848b8978baae7b932ae36-ACCEPTANCE_FACTOR" wrapper-field-type="contenteditable"><sdoc-autogen><p>Compatible modules link and execute; incompatible target features or ABIs produce actionable diagnostics before final code emission.</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="AF_UID"
+>
+  <div id="cell-fea05b35680848b8978baae7b932ae36-AF_UID" wrapper-field-type="contenteditable"><sdoc-autogen><p>AF-TC-SEL-018</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="REFERENCE"
+>
+  <div id="cell-fea05b35680848b8978baae7b932ae36-REFERENCE" wrapper-field-type="contenteditable"><sdoc-autogen><p>R09,R19</p>
+</sdoc-autogen>
+  </div>
+</td>
+<td class="content-view-td"
+    data-field-name="SOURCE"
+>
+  <div id="cell-fea05b35680848b8978baae7b932ae36-SOURCE" wrapper-field-type="contenteditable"><sdoc-autogen><p>plans/00_LLVM_TriCore_TC162_SRS.md:161</p>
+</sdoc-autogen>
+  </div>
+</td>
+
+    </tr>
+
+  
+  
+  
+</tbody>
+        </table>
+      </div>
+      
+  </div>
+  
+
+    </main>
+
+    <footer class="layout_footer">
+      <div class="footer">
+        Built with
+        <a
+          class="strictdoc__link"
+          href="https://github.com/strictdoc-project/strictdoc"
+          target="_blank"
+        ><svg
+  height="16px"
+  width="16px"
+  viewBox="0 0 100 100"
+  xmlns="http://www.w3.org/2000/svg">
+  <style>
+    .line {
+      fill: none;
+      stroke-width: 6;
+      stroke: currentColor;
+    }
+    .node {
+      fill: currentColor;
+      stroke: none;
+    }
+  </style>
+
+  <path
+    class="line"
+    d="M 76,35 50,20 24,35 76,65 50,80 24,65"/>
+
+  <circle id="sdoc_n_7" class="node" cx="24" cy="65" r="9.0"/>
+  <circle id="sdoc_n_6" class="node" cx="50" cy="80" r="9.0"/>
+  <circle id="sdoc_n_5" class="node" cx="76" cy="65" r="9.0"/>
+  <circle id="sdoc_n_4" class="node" cx="50" cy="50" r="9.0"/>
+  <circle id="sdoc_n_3" class="node" cx="24" cy="35" r="9.0"/>
+  <circle id="sdoc_n_2" class="node" cx="50" cy="20" r="9.0"/>
+  <circle id="sdoc_n_1" class="node" cx="76" cy="35" r="9.0"/>
+</svg>StrictDoc</a>
+        <a
+          class="strictdoc__version"
+          href="https://github.com/strictdoc-project/strictdoc/releases/tag/0.33.1"
+          target="_blank"
+        >
+          <svg height="16" viewBox="0 0 16 16" version="1.1" width="16" >
+            <path fill-rule="evenodd" d="M2.5 7.775V2.75a.25.25 0 01.25-.25h5.025a.25.25 0 01.177.073l6.25 6.25a.25.25 0 010 .354l-5.025 5.025a.25.25 0 01-.354 0l-6.25-6.25a.25.25 0 01-.073-.177zm-1.5 0V2.75C1 1.784 1.784 1 2.75 1h5.025c.464 0 .91.184 1.238.513l6.25 6.25a1.75 1.75 0 010 2.474l-5.026 5.026a1.75 1.75 0 01-2.474 0l-6.25-6.25A1.75 1.75 0 011 7.775zM6 5a1 1 0 100 2 1 1 0 000-2z"/>
+          </svg>
+          0.33.1
+        </a>
+      </div>
+    </footer>
+
+    <aside class="layout_aside">
+      
+    </aside>
+
+  </div>
+  
+  <div id="modal"></div>
+  <div id="confirm"></div>
+  
+
+</body>
+</html>
