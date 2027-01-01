@@ -1055,6 +1055,11 @@ set(sparcv9_SOURCES ${GENERIC_SOURCES} ${GENERIC_TF_SOURCES})
 
 set(spirv64_SOURCES ${GENERIC_SOURCES})
 
+# The target has no exception handling. There is no way to clear the program
+# cache yet, and a link error is better than a __clear_cache that traps.
+set(tricore_SOURCES ${GENERIC_SOURCES})
+list(REMOVE_ITEM tricore_SOURCES clear_cache.c gcc_personality_v0.c)
+
 set(s390x_SOURCES
   ${GENERIC_SOURCES}
   ${GENERIC_TF_SOURCES}
