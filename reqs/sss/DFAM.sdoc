@@ -1,0 +1,151 @@
+[DOCUMENT]
+TITLE: Device family coverage
+UID: DOC-DFAM
+VERSION: 0.1.0
+DATE: 2027-01-01
+OPTIONS:
+  MARKUP: Markdown
+
+[GRAMMAR]
+IMPORT_FROM_FILE: grammar.sgra
+
+[REQUIREMENT]
+UID: TC-DFAM-001
+STATUS: Proposed
+TITLE: TC32x / TC32xLP
+STATEMENT: Device-family coverage shall include TC32x / TC32xLP: All documented TC1.6.2P application-core variants.
+ACCEPTANCE_FACTOR: Registry + datasheet + errata review
+REFERENCE: R04,R05,R06,R07
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:169
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-DEV-001
+- TYPE: Parent
+  VALUE: TC-FAM-DEV
+
+[REQUIREMENT]
+UID: TC-DFAM-002
+STATUS: Proposed
+TITLE: TC33x
+STATEMENT: Device-family coverage shall include TC33x: TC334 first; remaining documented variants.
+ACCEPTANCE_FACTOR: TC334 physical execution; remaining registry verification
+REFERENCE: R04,R05,R06,R07
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:170
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-DEV-001
+- TYPE: Parent
+  VALUE: TC-FAM-DEV
+
+[REQUIREMENT]
+UID: TC-DFAM-003
+STATUS: Proposed
+TITLE: TC33xEXT
+STATEMENT: Device-family coverage shall include TC33xEXT: Documented extended variants.
+ACCEPTANCE_FACTOR: Registry + errata review
+REFERENCE: R04,R05,R06,R07
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:171
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-DEV-001
+- TYPE: Parent
+  VALUE: TC-FAM-DEV
+
+[REQUIREMENT]
+UID: TC-DFAM-004
+STATUS: Proposed
+TITLE: TC35x / TC35xTA
+STATEMENT: Device-family coverage shall include TC35x / TC35xTA: Documented variants.
+ACCEPTANCE_FACTOR: Registry + errata review
+REFERENCE: R04,R05,R06,R07
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:172
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-DEV-001
+- TYPE: Parent
+  VALUE: TC-FAM-DEV
+
+[REQUIREMENT]
+UID: TC-DFAM-005
+STATUS: Proposed
+TITLE: TC36x / TC36xDP
+STATEMENT: Device-family coverage shall include TC36x / TC36xDP: Documented variants.
+ACCEPTANCE_FACTOR: Registry + errata review
+REFERENCE: R04,R05,R06,R07
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:173
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-DEV-001
+- TYPE: Parent
+  VALUE: TC-FAM-DEV
+
+[REQUIREMENT]
+UID: TC-DFAM-006
+STATUS: Proposed
+TITLE: TC37x
+STATEMENT: Device-family coverage shall include TC37x: TC375 first; remaining documented variants.
+ACCEPTANCE_FACTOR: TC375 physical execution; remaining registry verification
+REFERENCE: R04,R05,R06,R07
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:174
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-DEV-001
+- TYPE: Parent
+  VALUE: TC-FAM-DEV
+
+[REQUIREMENT]
+UID: TC-DFAM-007
+STATUS: Proposed
+TITLE: TC37xEXT
+STATEMENT: Device-family coverage shall include TC37xEXT: Documented extended variants.
+ACCEPTANCE_FACTOR: Registry + errata review
+REFERENCE: R04,R05,R06,R07
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:175
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-DEV-001
+- TYPE: Parent
+  VALUE: TC-FAM-DEV
+
+[REQUIREMENT]
+UID: TC-DFAM-008
+STATUS: Proposed
+TITLE: TC38x / TC38xQP
+STATEMENT: Device-family coverage shall include TC38x / TC38xQP: Documented variants.
+ACCEPTANCE_FACTOR: Registry + errata review
+REFERENCE: R04,R05,R06,R07
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:176
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-DEV-001
+- TYPE: Parent
+  VALUE: TC-FAM-DEV
+
+[REQUIREMENT]
+UID: TC-DFAM-009
+STATUS: Proposed
+TITLE: TC39x / TC39xXA
+STATEMENT: Device-family coverage shall include TC39x / TC39xXA: Documented variants.
+ACCEPTANCE_FACTOR: Registry + errata review
+REFERENCE: R04,R05,R06,R07
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:177
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-DEV-001
+- TYPE: Parent
+  VALUE: TC-FAM-DEV
+
+[REQUIREMENT]
+UID: TC-DFAM-010
+STATUS: Proposed
+TITLE: TC3Ex or other TC3-prefixed parts
+STATEMENT: Device-family coverage shall include TC3Ex or other TC3-prefixed parts: Discovery candidates, not preapproved aliases.
+ACCEPTANCE_FACTOR: Admit only after source-backed ISA confirmation
+REFERENCE: R04,R05,R06,R07
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:178
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-DEV-001
+- TYPE: Parent
+  VALUE: TC-FAM-DEV
+
