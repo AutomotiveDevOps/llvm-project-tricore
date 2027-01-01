@@ -1,0 +1,263 @@
+[DOCUMENT]
+TITLE: LLVM IR, Clang frontend and data layout
+UID: DOC-TC-IR
+VERSION: 0.1.0
+DATE: 2027-01-01
+OPTIONS:
+  MARKUP: Markdown
+
+[GRAMMAR]
+IMPORT_FROM_FILE: grammar.sgra
+
+[REQUIREMENT]
+UID: TC-IR-001
+STATUS: Proposed
+TITLE: Implement one authoritative TriCore EABI data layout shared by Clang and LLVM backend.
+STATEMENT: The toolchain shall implement one authoritative TriCore EABI data layout shared by Clang and LLVM backend.
+GATE: G2
+METHOD: T
+ACCEPTANCE_FACTOR: >>>
+Exact layout string, endianness, pointer and scalar alignments agree; mismatched explicit layout is diagnosed where unsupported.
+<<<
+AF_UID: AF-TC-IR-001
+REFERENCE: R03 §2.1,R09
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:228
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-IR
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: ATS-04
+- TYPE: Parent
+  VALUE: R03
+- TYPE: Parent
+  VALUE: R09
+
+[REQUIREMENT]
+UID: TC-IR-002
+STATUS: Proposed
+TITLE: Implement all fundamental C type widths, signedness, alignments and floating formats for the approved ABI.
+STATEMENT: >>>
+The toolchain shall implement all fundamental C type widths, signedness, alignments and floating formats for the approved ABI.
+<<<
+GATE: G2
+METHOD: T
+ACCEPTANCE_FACTOR: >>>
+`sizeof`, `_Alignof`, `CHAR_BIT`, predefined macros and limits tests match the approved ABI matrix and independent GCC probes.
+<<<
+AF_UID: AF-TC-IR-002
+REFERENCE: R03 §2.1
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:229
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-IR
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: ATS-04
+- TYPE: Parent
+  VALUE: R03
+
+[REQUIREMENT]
+UID: TC-IR-003
+STATUS: Proposed
+TITLE: Implement layout of arrays, structures, unions, bit-fields, packed and explicitly aligned objects.
+STATEMENT: The toolchain shall implement layout of arrays, structures, unions, bit-fields, packed and explicitly aligned objects.
+GATE: G2
+METHOD: T
+ACCEPTANCE_FACTOR: Cross-compiler layout and byte-image fixtures cover mixed types, nesting, zero-width fields and alignment boundaries.
+AF_UID: AF-TC-IR-003
+REFERENCE: R03 §2.1.4-2.1.5
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:230
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-IR
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: ATS-04
+- TYPE: Parent
+  VALUE: R03
+
+[REQUIREMENT]
+UID: TC-IR-004
+STATUS: Proposed
+TITLE: Define integer promotion, enum representation, pointer conversion and `size_t`/`ptrdiff_t` consistent with the ABI.
+STATEMENT: >>>
+The toolchain shall define integer promotion, enum representation, pointer conversion and `size_t`/`ptrdiff_t` consistent with the ABI.
+<<<
+GATE: G2
+METHOD: T
+ACCEPTANCE_FACTOR: C static assertions and cross-compiler interface fixtures pass.
+AF_UID: AF-TC-IR-004
+REFERENCE: R03 §2.1,R09
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:231
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-IR
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: ATS-04
+- TYPE: Parent
+  VALUE: R03
+- TYPE: Parent
+  VALUE: R09
+
+[REQUIREMENT]
+UID: TC-IR-005
+STATUS: Proposed
+TITLE: Set appropriate native/legal integer types and legalize unsupported widths without changing LLVM IR semantics.
+STATEMENT: >>>
+The toolchain shall set appropriate native/legal integer types and legalize unsupported widths without changing LLVM IR semantics.
+<<<
+GATE: G2
+METHOD: T
+ACCEPTANCE_FACTOR: IR tests cover i1/i8/i16/i32/i64/i128, unusual widths, conversions and split arithmetic.
+AF_UID: AF-TC-IR-005
+REFERENCE: R09
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:232
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-IR
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: ATS-04
+- TYPE: Parent
+  VALUE: R09
+
+[REQUIREMENT]
+UID: TC-IR-006
+STATUS: Proposed
+TITLE: Preserve volatile operations and documented alignment in MMIO code.
+STATEMENT: The toolchain shall preserve volatile operations and documented alignment in MMIO code.
+GATE: G2
+METHOD: T,D
+ACCEPTANCE_FACTOR: >>>
+IR and disassembly tests show required access width, count and ordering; target hardware loopback confirms representative register accesses.
+<<<
+AF_UID: AF-TC-IR-006
+REFERENCE: R01,R09,R16
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:233
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-IR
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: ATS-04
+- TYPE: Parent
+  VALUE: R01
+- TYPE: Parent
+  VALUE: R09
+- TYPE: Parent
+  VALUE: R16
+
+[REQUIREMENT]
+UID: TC-IR-007
+STATUS: Proposed
+TITLE: Reject unsupported address spaces or implement them with documented semantics.
+STATEMENT: The toolchain shall reject unsupported address spaces or implement them with documented semantics.
+GATE: G2
+METHOD: T
+ACCEPTANCE_FACTOR: Invalid address spaces produce diagnostics; all enabled address-space cast/load/store combinations pass.
+AF_UID: AF-TC-IR-007
+REFERENCE: R09,R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:234
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-IR
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: ATS-04
+- TYPE: Parent
+  VALUE: R09
+- TYPE: Parent
+  VALUE: R20
+
+[REQUIREMENT]
+UID: TC-IR-008
+STATUS: Proposed
+TITLE: >>>
+Support Clang GNU extended inline assembly constraints, operand modifiers and clobbers for documented TriCore register classes.
+<<<
+STATEMENT: >>>
+The toolchain shall support Clang GNU extended inline assembly constraints, operand modifiers and clobbers for documented TriCore register classes.
+<<<
+GATE: G2
+METHOD: T
+ACCEPTANCE_FACTOR: >>>
+Tests cover data/address registers, legal immediates, tied and early-clobber operands, memory and condition/status effects, and invalid constraints.
+<<<
+AF_UID: AF-TC-IR-008
+REFERENCE: R02,R13,R19
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:235
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-IR
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: ATS-04
+- TYPE: Parent
+  VALUE: R02
+- TYPE: Parent
+  VALUE: R13
+- TYPE: Parent
+  VALUE: R19
+
+[REQUIREMENT]
+UID: TC-IR-009
+STATUS: Proposed
+TITLE: >>>
+Implement `-ffreestanding`, target predefined macros and explicit sysroot handling without host header/library contamination.
+<<<
+STATEMENT: >>>
+The toolchain shall implement `-ffreestanding`, target predefined macros and explicit sysroot handling without host header/library contamination.
+<<<
+GATE: G2
+METHOD: T
+ACCEPTANCE_FACTOR: Driver and include-search tests run with empty sysroot and verify no accidental host ABI inputs.
+AF_UID: AF-TC-IR-009
+REFERENCE: R11,R19
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:236
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-IR
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: ATS-04
+- TYPE: Parent
+  VALUE: R11
+- TYPE: Parent
+  VALUE: R19
+
+[REQUIREMENT]
+UID: TC-IR-010
+STATUS: Proposed
+TITLE: Preserve LLVM IR poison/undef, overflow flags, aliasing and memory ordering semantics during target lowering.
+STATEMENT: >>>
+The toolchain shall preserve LLVM IR poison/undef, overflow flags, aliasing and memory ordering semantics during target lowering.
+<<<
+GATE: G4
+METHOD: T
+ACCEPTANCE_FACTOR: Target-specific transformation tests and defined-behavior differential programs pass across optimization levels.
+AF_UID: AF-TC-IR-010
+REFERENCE: R09,R10
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:237
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-IR
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-04
+- TYPE: Parent
+  VALUE: R09
+- TYPE: Parent
+  VALUE: R10
+
