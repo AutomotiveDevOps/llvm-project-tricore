@@ -64,6 +64,7 @@ APINotes
 DebuggingCoroutines
 AMDGPUSupport
 RISCVSupport
+TriCoreSupport
 CIR/index
 CommandGuide/index
 FAQ
@@ -160,6 +161,7 @@ LLVMExceptionHandlingCodeGen
 * {doc}`DebuggingCoroutines`
 * {doc}`AMDGPUSupport`
 * {doc}`RISCVSupport`
+* {doc}`TriCoreSupport`
 * {doc}`CXXTypeAwareAllocators`
 * {doc}`CIR/index`
 * {doc}`CommandGuide/index`
