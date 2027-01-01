@@ -1,0 +1,22 @@
+[submodule "reference/tricore-gcc-toolchain-11.3.0"]
+	path = reference/tricore-gcc-toolchain-11.3.0
+	url = https://github.com/EEESlab/tricore-gcc-toolchain-11.3.0.git
+[submodule "reference/package_940"]
+	path = reference/package_940
+	url = https://github.com/bkoppelmann/package_940.git
+[submodule "reference/llvm-tricore"]
+	path = reference/llvm-tricore
+	url = https://github.com/TriDis/llvm-tricore.git
+[submodule "reference/free_tricore_toolchain"]
+	path = reference/free_tricore_toolchain
+	url = https://github.com/HeidiWindkraft/free_tricore_toolchain.git
+[submodule ".rules"]
+	path = .rules
+	url = https://github.com/dapperfu/agentic-rules.git
+	branch = vibe
+[submodule "illd_release_tc3x"]
+	path = illd_release_tc3x
+	url = https://github.com/Infineon/illd_release_tc3x.git
+[submodule "AURIX_code_examples"]
+	path = AURIX_code_examples
+	url = https://github.com/Infineon/AURIX_code_examples.git
