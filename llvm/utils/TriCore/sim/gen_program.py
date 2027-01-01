@@ -91,6 +91,8 @@ class Generator:
     def __init__(self, seed):
         self.r = random.Random(seed)
         self.functions = []  # (name, argument types, return type)
+        # Words for large arrays. A TC375 has 240 KB for data, contexts and stack.
+        self.words = 45000
 
     def leaf(self, names):
         r = self.r
@@ -167,6 +169,8 @@ class Generator:
         lines = []
         if r.random() < 0.35:
             n = r.choice([40, 300, 9000, 20000])
+            n = n if n <= self.words else 40
+            self.words -= n
             lines.append(
                 f"volatile u big[{n}]; big[{n - 1}]=(u){self.expr(names, 1)};"
                 f" big[1]=7; mix(big[{n - 1}]+big[1]);"
