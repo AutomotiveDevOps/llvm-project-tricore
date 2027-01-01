@@ -225,3 +225,12 @@ define i1 @z(float %a) {
   %r = call i1 @llvm.is.fpclass.f32(float %a, i32 96)
   ret i1 %r
 }
+declare i32 @llvm.lrint.i32.f32(float)
+
+; CHECK-LABEL: lrint:
+; CHECK: ftoi %d2, %d4
+; CHECK-NEXT: ret
+define i32 @lrint(float %a) {
+  %r = call i32 @llvm.lrint.i32.f32(float %a)
+  ret i32 %r
+}

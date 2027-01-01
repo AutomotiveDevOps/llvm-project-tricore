@@ -42,3 +42,21 @@ def crc32b_w : TriCoreBuiltin<"unsigned int(unsigned int, unsigned int)",
 def crc32l_w : TriCoreBuiltin<"unsigned int(unsigned int, unsigned int)",
                               [Const]>;
 def parity : TriCoreBuiltin<"unsigned int(unsigned int)", [Const]>;
+
+// Floating-point flags and rounding mode.
+def updfl : TriCoreBuiltin<"void(unsigned int)"> {
+  let Features = "fpu";
+}
+
+// Atomic operations on the bits of a word that are set in the mask.
+def ldmst
+    : TriCoreBuiltin<"void(unsigned int volatile *, unsigned int, unsigned int)">;
+def swapmsk_w
+    : TriCoreBuiltin<"unsigned int(unsigned int volatile *, unsigned int, unsigned int)">;
+
+class TriCoreDSPBuiltin<string prototype> : TriCoreBuiltin<prototype, [Const]>;
+class TriCoreFPUBuiltin<string prototype> : TriCoreDSPBuiltin<prototype> {
+  let Features = "fpu";
+}
+
+include "clang/Basic/BuiltinsTriCoreDSP.td"

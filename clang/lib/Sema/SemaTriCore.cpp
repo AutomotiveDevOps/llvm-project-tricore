@@ -22,8 +22,16 @@ SemaTriCore::SemaTriCore(Sema &S) : SemaBase(S) {}
 bool SemaTriCore::CheckTriCoreBuiltinFunctionCall(unsigned BuiltinID,
                                                   CallExpr *TheCall) {
   switch (BuiltinID) {
-  default:
-    return false;
+  default: {
+    // The other constants are the last parameter of a DSP builtin: a shift of 0
+    // or 1, and the control value of SHUFFLE. 'I' marks a constant.
+    StringRef Type = getASTContext().BuiltinInfo.getTypeString(BuiltinID);
+    if (!Type.ends_with("Ii"))
+      return false;
+    int Max = BuiltinID == TriCore::BI__builtin_tricore_shuffle ? 511 : 1;
+    return SemaRef.BuiltinConstantArgRange(TheCall, TheCall->getNumArgs() - 1,
+                                           0, Max);
+  }
   case TriCore::BI__builtin_tricore_mfcr:
   case TriCore::BI__builtin_tricore_mtcr:
     // A word-aligned 16-bit address.

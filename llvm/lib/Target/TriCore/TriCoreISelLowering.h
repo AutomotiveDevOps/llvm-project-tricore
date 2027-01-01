@@ -20,6 +20,8 @@ public:
   TriCoreTargetLowering(const TargetMachine &TM, const TriCoreSubtarget &STI);
 
   SDValue LowerOperation(SDValue Op, SelectionDAG &DAG) const override;
+  void ReplaceNodeResults(SDNode *N, SmallVectorImpl<SDValue> &Results,
+                          SelectionDAG &DAG) const override;
   SDValue PerformDAGCombine(SDNode *N, DAGCombinerInfo &DCI) const override;
   void computeKnownBitsForTargetNode(const SDValue Op, KnownBits &Known,
                                      const APInt &DemandedElts,
@@ -102,6 +104,7 @@ public:
                       SelectionDAG &DAG) const override;
 
 private:
+  SDValue lowerDSPIntrinsic(SDValue Op, SelectionDAG &DAG) const;
   SDValue lowerFPCompare(SDValue Op, SelectionDAG &DAG) const;
   SDValue lowerFPToIntSat(SDValue Op, SelectionDAG &DAG) const;
   SDValue lowerVAStart(SDValue Op, SelectionDAG &DAG) const;

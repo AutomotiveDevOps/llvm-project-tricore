@@ -320,6 +320,7 @@ def : Pat<(i32 (any_fp_to_uint f32:$a)), (FTOUZ_RR $a)>;
 // The instructions saturate, and they give 0 for a NaN.
 def : Pat<(i32 (fp_to_sint_sat f32:$a, i32)), (FTOIZ_RR $a)>;
 def : Pat<(i32 (fp_to_uint_sat f32:$a, i32)), (FTOUZ_RR $a)>;
+def : Pat<(i32 (any_lrint f32:$a)), (FTOI_RR $a)>;
 def : Pat<(f32 (any_sint_to_fp i32:$a)), (ITOF_RR $a)>;
 def : Pat<(f32 (any_uint_to_fp i32:$a)), (UTOF_RR $a)>;
 def : Pat<(f32 (any_f16_to_fp i32:$a)), (HPTOF_RR $a)>;

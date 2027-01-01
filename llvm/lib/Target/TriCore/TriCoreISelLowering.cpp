@@ -98,6 +98,9 @@ TriCoreTargetLowering::TriCoreTargetLowering(const TargetMachine &TM,
   for (auto Ext : {ISD::EXTLOAD, ISD::ZEXTLOAD, ISD::SEXTLOAD})
     setLoadExtAction(Ext, MVT::i32, MVT::i1, Promote);
 
+  // The DSP intrinsics, also with 64-bit operands.
+  setOperationAction(ISD::INTRINSIC_WO_CHAIN, {MVT::Other, MVT::i64}, Custom);
+
   // MADD and MSUB with a 64-bit sum.
   setTargetDAGCombine({ISD::ADD, ISD::SUB});
 
@@ -113,6 +116,8 @@ TriCoreTargetLowering::TriCoreTargetLowering(const TargetMachine &TM,
           ISD::STRICT_FP_TO_SINT, ISD::STRICT_FP_TO_UINT,
           ISD::STRICT_SINT_TO_FP, ISD::STRICT_UINT_TO_FP})
       setOperationAction(Op, MVT::i32, Legal);
+    // FTOI uses the rounding mode, as lrintf does.
+    setOperationAction({ISD::LRINT, ISD::STRICT_LRINT}, MVT::f32, Legal);
     setOperationAction(ISD::FP_TO_FP16, MVT::f32, Legal);
     setOperationAction(ISD::STRICT_FP_TO_FP16, MVT::f32, Legal);
     setOperationAction({ISD::FP_TO_SINT_SAT, ISD::FP_TO_UINT_SAT}, MVT::i32,
@@ -475,6 +480,8 @@ SDValue TriCoreTargetLowering::LowerOperation(SDValue Op,
   case ISD::STRICT_FSETCCS:
   case ISD::BR_CC:
     return lowerFPCompare(Op, DAG);
+  case ISD::INTRINSIC_WO_CHAIN:
+    return lowerDSPIntrinsic(Op, DAG);
   case ISD::FP_TO_SINT_SAT:
   case ISD::FP_TO_UINT_SAT:
     return lowerFPToIntSat(Op, DAG);
@@ -486,6 +493,69 @@ SDValue TriCoreTargetLowering::LowerOperation(SDValue Op,
     return lowerReturnAddress(Op, DAG);
   }
   llvm_unreachable("unexpected operation");
+}
+
+void TriCoreTargetLowering::ReplaceNodeResults(
+    SDNode *N, SmallVectorImpl<SDValue> &Results, SelectionDAG &DAG) const {
+  if (N->getOpcode() == ISD::INTRINSIC_WO_CHAIN)
+    if (SDValue Result = lowerDSPIntrinsic(SDValue(N, 0), DAG))
+      Results.push_back(Result);
+}
+
+// Select the instruction of a DSP intrinsic here, because 64-bit operands are
+// in a pair of registers, and i64 is not a legal type later on.
+SDValue TriCoreTargetLowering::lowerDSPIntrinsic(SDValue Op,
+                                                 SelectionDAG &DAG) const {
+  struct Entry {
+    unsigned Intrinsic, Opcode, ConstantOpcode;
+    int Min, Max; // Limits of the constant.
+  };
+  static const Entry Table[] = {
+#define TRICORE_DSP(INTRINSIC, OPCODE, CONSTANT_OPCODE, MIN, MAX)              \
+  {Intrinsic::INTRINSIC, TriCore::OPCODE, TriCore::CONSTANT_OPCODE, MIN, MAX},
+#include "TriCoreDSPIntrinsics.def"
+#undef TRICORE_DSP
+  };
+  const Entry *E = find_if(Table, [&](const Entry &E) {
+    return E.Intrinsic == Op.getConstantOperandVal(0);
+  });
+  if (E == std::end(Table))
+    return Op;
+
+  SDLoc DL(Op);
+  auto Index = [&](unsigned I) {
+    return DAG.getTargetConstant(I, DL, MVT::i32);
+  };
+  SmallVector<SDValue, 4> Ops;
+  for (SDValue V : drop_begin(Op->op_values())) {
+    if (V.getValueType() == MVT::i64) {
+      auto [Lo, Hi] = DAG.SplitScalar(V, DL, MVT::i32, MVT::i32);
+      SDValue Parts[] = {Index(TriCore::ERRegClassID), Lo,
+                         Index(TriCore::sub_even), Hi, Index(TriCore::sub_odd)};
+      V = SDValue(DAG.getMachineNode(TargetOpcode::REG_SEQUENCE, DL,
+                                     MVT::Untyped, Parts),
+                  0);
+    }
+    Ops.push_back(V);
+  }
+
+  unsigned Opcode = E->Opcode;
+  auto *C = dyn_cast<ConstantSDNode>(Ops.back());
+  if (C && C->getSExtValue() >= E->Min && C->getSExtValue() <= E->Max) {
+    Opcode = E->ConstantOpcode;
+    Ops.back() = DAG.getSignedTargetConstant(C->getSExtValue(), DL, MVT::i32);
+  }
+
+  EVT VT = Op.getValueType();
+  bool IsPair = VT == MVT::i64;
+  SDValue Result(
+      DAG.getMachineNode(Opcode, DL, IsPair ? EVT(MVT::Untyped) : VT, Ops), 0);
+  if (!IsPair)
+    return Result;
+  return DAG.getNode(
+      ISD::BUILD_PAIR, DL, MVT::i64,
+      DAG.getTargetExtractSubreg(TriCore::sub_even, DL, MVT::i32, Result),
+      DAG.getTargetExtractSubreg(TriCore::sub_odd, DL, MVT::i32, Result));
 }
 
 // Bit 0 of the result of CMP.F is "less", bit 1 is "equal", bit 2 is "greater"

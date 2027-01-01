@@ -66,4 +66,15 @@ def int_tricore_crc32b_w : TriCorePure<[llvm_i32_ty, llvm_i32_ty]>;
 def int_tricore_crc32l_w : TriCorePure<[llvm_i32_ty, llvm_i32_ty]>;
 def int_tricore_parity : TriCorePure<[llvm_i32_ty]>;
 
+// Operations on packed values, fractions and saturating values. Each one is the
+// instruction of the same name. PSW also gets overflow flags, which the program
+// does not see.
+class TriCoreDSP<LLVMType result, list<LLVMType> params,
+                 list<IntrinsicProperty> props = []>
+    : DefaultAttrsIntrinsic<[result], params,
+                            !listconcat([IntrNoMem, IntrSpeculatable], props)>,
+      ClangBuiltin<"__builtin_" # !substr(NAME, 4)>;
+
+include "llvm/IR/IntrinsicsTriCoreDSP.td"
+
 } // TargetPrefix = "tricore"
