@@ -28,6 +28,7 @@ namespace targets {
 class LLVM_LIBRARY_VISIBILITY TriCoreTargetInfo : public TargetInfo {
   // The name from the command line: a core, a chip or a chip family.
   std::string CPU;
+  bool HasFPU = false;
 
 public:
   TriCoreTargetInfo(const llvm::Triple &Triple, const TargetOptions &)
@@ -50,6 +51,10 @@ public:
     ShortEnumsFitSigned = true;
     MinMultiByteRecordAlign = 16;
     UseBitFieldWidthAlignment = true;
+    // CMPSWAP.W works on words. Interrupts and other cores do not see a part
+    // of an aligned word.
+    MaxAtomicPromoteWidth = MaxAtomicInlineWidth = 32;
+    HasStrictFP = true;
     resetDataLayout();
   }
 
@@ -58,8 +63,13 @@ public:
   llvm::SmallVector<Builtin::InfosShard> getTargetBuiltins() const override;
 
   bool hasFeature(StringRef Feature) const override {
-    return Feature == "tricore";
+    return Feature == "tricore" || (Feature == "fpu" && HasFPU);
   }
+  bool initFeatureMap(llvm::StringMap<bool> &Features, DiagnosticsEngine &Diags,
+                      StringRef CPU,
+                      const std::vector<std::string> &FeatureVec) const override;
+  bool handleTargetFeatures(std::vector<std::string> &Features,
+                            DiagnosticsEngine &Diags) override;
 
   // The features of a target attribute.
   bool isValidFeatureName(StringRef Feature) const override {

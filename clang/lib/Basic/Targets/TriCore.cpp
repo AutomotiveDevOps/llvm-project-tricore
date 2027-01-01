@@ -56,11 +56,33 @@ bool TriCoreTargetInfo::setCPU(StringRef Name) {
   return isValidCPUName(Name);
 }
 
+bool TriCoreTargetInfo::initFeatureMap(
+    llvm::StringMap<bool> &Features, DiagnosticsEngine &Diags, StringRef CPU,
+    const std::vector<std::string> &FeatureVec) const {
+  // Every core has the single-precision FPU.
+  if (isValidCPUName(CPU))
+    Features["fpu"] = true;
+  return TargetInfo::initFeatureMap(Features, Diags, CPU, FeatureVec);
+}
+
+bool TriCoreTargetInfo::handleTargetFeatures(std::vector<std::string> &Features,
+                                             DiagnosticsEngine &Diags) {
+  for (StringRef Feature : Features)
+    if (Feature.drop_front() == "fpu")
+      HasFPU = Feature.front() == '+';
+  return true;
+}
+
 void TriCoreTargetInfo::getTargetDefines(const LangOptions &Opts,
                                          MacroBuilder &Builder) const {
   Builder.defineMacro("__tricore__");
   Builder.defineMacro("__tricore");
   Builder.defineMacro("__TRICORE__");
+  if (HasFPU)
+    Builder.defineMacro("__TRICORE_FPU__");
+  Builder.defineMacro("__GCC_HAVE_SYNC_COMPARE_AND_SWAP_1");
+  Builder.defineMacro("__GCC_HAVE_SYNC_COMPARE_AND_SWAP_2");
+  Builder.defineMacro("__GCC_HAVE_SYNC_COMPARE_AND_SWAP_4");
 
   // The architecture, the core, and the chip or the family if one was named:
   // __TC162__, __TC162P__ and __TC375__.
