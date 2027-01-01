@@ -1,0 +1,345 @@
+[DOCUMENT]
+TITLE: Hardware verification and integration
+UID: DOC-TC-HW
+VERSION: 0.1.0
+DATE: 2027-01-01
+OPTIONS:
+  MARKUP: Markdown
+
+[GRAMMAR]
+IMPORT_FROM_FILE: grammar.sgra
+
+[REQUIREMENT]
+UID: TC-HW-001
+STATUS: Proposed
+TITLE: Define reference hardware configurations for TC334 Lite and TC375 Lite.
+STATEMENT: The toolchain shall define reference hardware configurations for TC334 Lite and TC375 Lite.
+GATE: G0
+METHOD: I
+ACCEPTANCE_FACTOR: Record exact MCU marking, stepping, board revision, power/debug interface, documentation and test equipment.
+AF_UID: AF-TC-HW-001
+REFERENCE: R05-R07,R16
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:401
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-HW
+- TYPE: Parent
+  VALUE: TC-GATE-G0
+- TYPE: Parent
+  VALUE: ATS-05
+- TYPE: Parent
+  VALUE: ATS-11
+- TYPE: Parent
+  VALUE: R05
+- TYPE: Parent
+  VALUE: R06
+- TYPE: Parent
+  VALUE: R07
+- TYPE: Parent
+  VALUE: R16
+
+[REQUIREMENT]
+UID: TC-HW-002
+STATUS: Proposed
+TITLE: Execute an independently checked bare-metal startup and C smoke test on both reference boards.
+STATEMENT: The toolchain shall execute an independently checked bare-metal startup and C smoke test on both reference boards.
+GATE: G2
+METHOD: D
+ACCEPTANCE_FACTOR: Flash/load procedure reproducible; startup, initialized data, zeroed BSS, stack, CSA and return/result reporting pass.
+AF_UID: AF-TC-HW-002
+REFERENCE: R01,R04,R16
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:402
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-HW
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: ATS-05
+- TYPE: Parent
+  VALUE: ATS-11
+- TYPE: Parent
+  VALUE: R01
+- TYPE: Parent
+  VALUE: R04
+- TYPE: Parent
+  VALUE: R16
+
+[REQUIREMENT]
+UID: TC-HW-003
+STATUS: Proposed
+TITLE: Build and execute both boards' reference firmware using Clang, integrated assembler, LLD and approved runtime.
+STATEMENT: >>>
+The toolchain shall build and execute both boards' reference firmware using Clang, integrated assembler, LLD and approved runtime.
+<<<
+GATE: G3
+METHOD: T,D
+ACCEPTANCE_FACTOR: Build log proves no external GNU compiler/assembler/linker in native flow; output checksum and hardware result pass.
+AF_UID: AF-TC-HW-003
+REFERENCE: R16,R19
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:403
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-HW
+- TYPE: Parent
+  VALUE: TC-GATE-G3
+- TYPE: Parent
+  VALUE: ATS-05
+- TYPE: Parent
+  VALUE: ATS-11
+- TYPE: Parent
+  VALUE: R16
+- TYPE: Parent
+  VALUE: R19
+
+[REQUIREMENT]
+UID: TC-HW-004
+STATUS: Proposed
+TITLE: Exercise GPIO outputs and inputs, user LEDs and buttons using documented board mappings.
+STATEMENT: The toolchain shall exercise GPIO outputs and inputs, user LEDs and buttons using documented board mappings.
+GATE: G4
+METHOD: D
+ACCEPTANCE_FACTOR: >>>
+Logic analyzer or external fixture verifies expected patterns and input transitions; mappings verified against board documentation.
+<<<
+AF_UID: AF-TC-HW-004
+REFERENCE: R05,R16
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:404
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-HW
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-05
+- TYPE: Parent
+  VALUE: ATS-11
+- TYPE: Parent
+  VALUE: R05
+- TYPE: Parent
+  VALUE: R16
+
+[REQUIREMENT]
+UID: TC-HW-005
+STATUS: Proposed
+TITLE: Exercise an onboard analog input and a jumper-based timer/PWM-to-capture loopback where hardware permits.
+STATEMENT: >>>
+The toolchain shall exercise an onboard analog input and a jumper-based timer/PWM-to-capture loopback where hardware permits.
+<<<
+GATE: G4
+METHOD: D
+ACCEPTANCE_FACTOR: >>>
+ADC response and capture period/duty agree with independent instrumentation within board-specific tolerances frozen before test execution.
+<<<
+AF_UID: AF-TC-HW-005
+REFERENCE: R05,R16
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:405
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-HW
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-05
+- TYPE: Parent
+  VALUE: ATS-11
+- TYPE: Parent
+  VALUE: R05
+- TYPE: Parent
+  VALUE: R16
+
+[REQUIREMENT]
+UID: TC-HW-006
+STATUS: Proposed
+TITLE: Exercise interrupt/trap entry, nested handling and controlled recovery in an isolated fixture.
+STATEMENT: The toolchain shall exercise interrupt/trap entry, nested handling and controlled recovery in an isolated fixture.
+GATE: G4
+METHOD: D
+ACCEPTANCE_FACTOR: Expected handler sequence, register sentinels and context-balance checks pass; watchdog/reset recovery is documented.
+AF_UID: AF-TC-HW-006
+REFERENCE: R01,R04,R16
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:406
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-HW
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-05
+- TYPE: Parent
+  VALUE: ATS-11
+- TYPE: Parent
+  VALUE: R01
+- TYPE: Parent
+  VALUE: R04
+- TYPE: Parent
+  VALUE: R16
+
+[REQUIREMENT]
+UID: TC-HW-007
+STATUS: Proposed
+TITLE: Exercise CAN communication on a board with a documented transceiver and an external CAN test interface.
+STATEMENT: >>>
+The toolchain shall exercise CAN communication on a board with a documented transceiver and an external CAN test interface.
+<<<
+GATE: G4
+METHOD: D
+ACCEPTANCE_FACTOR: >>>
+Known frame sequence, payload and timing tolerance pass; firmware uses independently reviewed peripheral driver or fixture.
+<<<
+AF_UID: AF-TC-HW-007
+REFERENCE: R05,R16
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:407
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-HW
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-05
+- TYPE: Parent
+  VALUE: ATS-11
+- TYPE: Parent
+  VALUE: R05
+- TYPE: Parent
+  VALUE: R16
+
+[REQUIREMENT]
+UID: TC-HW-008
+STATUS: Proposed
+TITLE: Exercise TC375 independently programmable application CPUs and inter-core synchronization.
+STATEMENT: The toolchain shall exercise TC375 independently programmable application CPUs and inter-core synchronization.
+GATE: G4
+METHOD: D
+ACCEPTANCE_FACTOR: >>>
+Each verified application CPU runs a distinct test workload; shared-memory counter, barriers and inter-core notification tests pass; checker cores are not counted as application CPUs.
+<<<
+AF_UID: AF-TC-HW-008
+REFERENCE: R04,R05,R16
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:408
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-HW
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-05
+- TYPE: Parent
+  VALUE: ATS-11
+- TYPE: Parent
+  VALUE: R04
+- TYPE: Parent
+  VALUE: R05
+- TYPE: Parent
+  VALUE: R16
+
+[REQUIREMENT]
+UID: TC-HW-009
+STATUS: Proposed
+TITLE: Verify volatile peripheral access, memory ordering and representative optimized control/DSP workloads on both boards.
+STATEMENT: >>>
+The toolchain shall verify volatile peripheral access, memory ordering and representative optimized control/DSP workloads on both boards.
+<<<
+GATE: G4
+METHOD: T,D
+ACCEPTANCE_FACTOR: Register traces and numerical outputs match pinned reference behavior under the optimization matrix.
+AF_UID: AF-TC-HW-009
+REFERENCE: R01,R04,R16
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:409
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-HW
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-05
+- TYPE: Parent
+  VALUE: ATS-11
+- TYPE: Parent
+  VALUE: R01
+- TYPE: Parent
+  VALUE: R04
+- TYPE: Parent
+  VALUE: R16
+
+[REQUIREMENT]
+UID: TC-HW-010
+STATUS: Proposed
+TITLE: Retain reproducible hardware evidence and identify untested device-specific behaviors.
+STATEMENT: The toolchain shall retain reproducible hardware evidence and identify untested device-specific behaviors.
+GATE: G4
+METHOD: I
+ACCEPTANCE_FACTOR: >>>
+Logs include firmware hash, compiler flags, stepping, test fixture revision, measurements and result; no extrapolated physical validation claim.
+<<<
+AF_UID: AF-TC-HW-010
+REFERENCE: R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:410
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-HW
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-05
+- TYPE: Parent
+  VALUE: ATS-11
+- TYPE: Parent
+  VALUE: R20
+
+[REQUIREMENT]
+UID: TC-HW-011
+STATUS: Proposed
+TITLE: Demonstrate bidirectional GNU/LLVM EABI object interoperability on actual silicon.
+STATEMENT: The toolchain shall demonstrate bidirectional GNU/LLVM EABI object interoperability on actual silicon.
+GATE: G4
+METHOD: D
+ACCEPTANCE_FACTOR: >>>
+Both boards execute mixed-object C fixtures for scalar, aggregate, variadic, nested and indirect calls with matching results.
+<<<
+AF_UID: AF-TC-HW-011
+REFERENCE: R03,R13,R16
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:411
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-HW
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-05
+- TYPE: Parent
+  VALUE: ATS-11
+- TYPE: Parent
+  VALUE: R03
+- TYPE: Parent
+  VALUE: R13
+- TYPE: Parent
+  VALUE: R16
+
+[REQUIREMENT]
+UID: TC-HW-012
+STATUS: Proposed
+TITLE: Validate optional emulator support against the relevant ISA subset and hardware.
+STATEMENT: The toolchain shall validate optional emulator support against the relevant ISA subset and hardware.
+GATE: G4
+METHOD: A,D
+ACCEPTANCE_FACTOR: >>>
+Differential CPU test outcomes are compared to hardware; unsupported emulator instructions/devices are identified and not treated as proof of correctness.
+<<<
+AF_UID: AF-TC-HW-012
+REFERENCE: R15,R16
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:412
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-HW
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-05
+- TYPE: Parent
+  VALUE: ATS-11
+- TYPE: Parent
+  VALUE: R15
+- TYPE: Parent
+  VALUE: R16
+
