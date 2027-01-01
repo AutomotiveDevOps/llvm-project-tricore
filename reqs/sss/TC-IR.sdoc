@@ -181,9 +181,7 @@ RELATIONS:
 [REQUIREMENT]
 UID: TC-IR-008
 STATUS: Proposed
-TITLE: >>>
-Support Clang GNU extended inline assembly constraints, operand modifiers and clobbers for documented TriCore register classes.
-<<<
+TITLE: Support Clang GNU extended inline assembly constraints, operand modifiers and clobbers for documented TriCore register classes.
 STATEMENT: >>>
 The toolchain shall support Clang GNU extended inline assembly constraints, operand modifiers and clobbers for documented TriCore register classes.
 <<<
@@ -212,9 +210,7 @@ RELATIONS:
 [REQUIREMENT]
 UID: TC-IR-009
 STATUS: Proposed
-TITLE: >>>
-Implement `-ffreestanding`, target predefined macros and explicit sysroot handling without host header/library contamination.
-<<<
+TITLE: Implement `-ffreestanding`, target predefined macros and explicit sysroot handling without host header/library contamination.
 STATEMENT: >>>
 The toolchain shall implement `-ffreestanding`, target predefined macros and explicit sysroot handling without host header/library contamination.
 <<<
