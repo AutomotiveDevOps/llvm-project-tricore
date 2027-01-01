@@ -1,0 +1,280 @@
+[DOCUMENT]
+TITLE: Computer resource, portability and quality requirements
+UID: DOC-TC-QA
+VERSION: 0.1.0
+DATE: 2027-01-01
+OPTIONS:
+  MARKUP: Markdown
+
+[GRAMMAR]
+IMPORT_FROM_FILE: grammar.sgra
+
+[REQUIREMENT]
+UID: TC-QA-001
+STATUS: Proposed
+TITLE: Build the experimental target using LLVM's normal CMake/Ninja configuration and target selection mechanisms.
+STATEMENT: >>>
+The toolchain shall build the experimental target using LLVM's normal CMake/Ninja configuration and target selection mechanisms.
+<<<
+GATE: G1
+METHOD: T
+ACCEPTANCE_FACTOR: >>>
+Clean x86-64 Linux Release and assertions-enabled builds succeed with `LLVM_EXPERIMENTAL_TARGETS_TO_BUILD=Tricore` or the approved spelling.
+<<<
+AF_UID: AF-TC-QA-001
+REFERENCE: R08,R19
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:383
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-QA
+- TYPE: Parent
+  VALUE: TC-GATE-G1
+- TYPE: Parent
+  VALUE: ATS-10
+- TYPE: Parent
+  VALUE: R08
+- TYPE: Parent
+  VALUE: R19
+
+[REQUIREMENT]
+UID: TC-QA-002
+STATUS: Proposed
+TITLE: Support Linux x86-64 as the release host and verify Linux AArch64 source builds.
+STATEMENT: The toolchain shall support Linux x86-64 as the release host and verify Linux AArch64 source builds.
+GATE: G4
+METHOD: T
+ACCEPTANCE_FACTOR: >>>
+Clean builds and target regression tests pass on both host architectures; published binary coverage is explicitly stated.
+<<<
+AF_UID: AF-TC-QA-002
+REFERENCE: R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:384
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-QA
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-10
+- TYPE: Parent
+  VALUE: R20
+
+[REQUIREMENT]
+UID: TC-QA-003
+STATUS: Proposed
+TITLE: Maintain host-independent target byte generation.
+STATEMENT: The toolchain shall maintain host-independent target byte generation.
+GATE: G4
+METHOD: T
+ACCEPTANCE_FACTOR: >>>
+Same pinned toolchain source and input produce equivalent target loadable sections and metadata across supported hosts under deterministic flags.
+<<<
+AF_UID: AF-TC-QA-003
+REFERENCE: R19,R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:385
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-QA
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-10
+- TYPE: Parent
+  VALUE: R19
+- TYPE: Parent
+  VALUE: R20
+
+[REQUIREMENT]
+UID: TC-QA-004
+STATUS: Proposed
+TITLE: Integrate regression tests using LLVM lit, FileCheck and unit-test conventions.
+STATEMENT: The toolchain shall integrate regression tests using LLVM lit, FileCheck and unit-test conventions.
+GATE: G2
+METHOD: T
+ACCEPTANCE_FACTOR: `check-llvm` target-specific tests and `check-clang` tests execute in CI; failures are visible and block merge.
+AF_UID: AF-TC-QA-004
+REFERENCE: R10
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:386
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-QA
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: ATS-10
+- TYPE: Parent
+  VALUE: R10
+
+[REQUIREMENT]
+UID: TC-QA-005
+STATUS: Proposed
+TITLE: Integrate LLD and runtime tests into native CI targets.
+STATEMENT: The toolchain shall integrate LLD and runtime tests into native CI targets.
+GATE: G3
+METHOD: T
+ACCEPTANCE_FACTOR: `check-lld` and target builtins test jobs pass; no required test is disabled without approved disposition.
+AF_UID: AF-TC-QA-005
+REFERENCE: R10,R19
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:387
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-QA
+- TYPE: Parent
+  VALUE: TC-GATE-G3
+- TYPE: Parent
+  VALUE: ATS-10
+- TYPE: Parent
+  VALUE: R10
+- TYPE: Parent
+  VALUE: R19
+
+[REQUIREMENT]
+UID: TC-QA-006
+STATUS: Proposed
+TITLE: Ensure existing LLVM targets are not broken by TriCore changes.
+STATEMENT: The toolchain shall ensure existing LLVM targets are not broken by TriCore changes.
+GATE: G4
+METHOD: T
+ACCEPTANCE_FACTOR: Pinned CI baseline builds and passes relevant upstream test suites with and without experimental TriCore enabled.
+AF_UID: AF-TC-QA-006
+REFERENCE: R08,R10
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:388
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-QA
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-10
+- TYPE: Parent
+  VALUE: R08
+- TYPE: Parent
+  VALUE: R10
+
+[REQUIREMENT]
+UID: TC-QA-007
+STATUS: Proposed
+TITLE: Execute defined-behavior differential testing against independent execution oracles.
+STATEMENT: The toolchain shall execute defined-behavior differential testing against independent execution oracles.
+GATE: G4
+METHOD: T
+ACCEPTANCE_FACTOR: >>>
+At least 10,000 reproducibly generated C/IR programs execute without unexplained result mismatches; failures are minimized and converted to regression tests.
+<<<
+AF_UID: AF-TC-QA-007
+REFERENCE: R10,R13,R15,R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:389
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-QA
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-10
+- TYPE: Parent
+  VALUE: R10
+- TYPE: Parent
+  VALUE: R13
+- TYPE: Parent
+  VALUE: R15
+- TYPE: Parent
+  VALUE: R20
+
+[REQUIREMENT]
+UID: TC-QA-008
+STATUS: Proposed
+TITLE: Prevent compiler crashes, hangs and sanitizer-detected defects on the accepted test corpus.
+STATEMENT: The toolchain shall prevent compiler crashes, hangs and sanitizer-detected defects on the accepted test corpus.
+GATE: G4
+METHOD: T
+ACCEPTANCE_FACTOR: Zero unresolved crashes, hangs, ASan/UBSan failures or machine-verifier errors in release tests.
+AF_UID: AF-TC-QA-008
+REFERENCE: R10,R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:390
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-QA
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-10
+- TYPE: Parent
+  VALUE: R10
+- TYPE: Parent
+  VALUE: R20
+
+[REQUIREMENT]
+UID: TC-QA-009
+STATUS: Proposed
+TITLE: Measure and publish compilation time and peak memory on a frozen reference corpus.
+STATEMENT: The toolchain shall measure and publish compilation time and peak memory on a frozen reference corpus.
+GATE: G4
+METHOD: A
+ACCEPTANCE_FACTOR: >>>
+Report includes hardware, host OS, compiler build type, inputs, median/p95 time and peak RSS; regression over 20% from approved baseline requires review.
+<<<
+AF_UID: AF-TC-QA-009
+REFERENCE: R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:391
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-QA
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-10
+- TYPE: Parent
+  VALUE: R20
+
+[REQUIREMENT]
+UID: TC-QA-010
+STATUS: Proposed
+TITLE: >>>
+Support reproducible builds without embedding uncontrolled host paths, wall-clock timestamps or random seeds in release outputs.
+<<<
+STATEMENT: >>>
+The toolchain shall support reproducible builds without embedding uncontrolled host paths, wall-clock timestamps or random seeds in release outputs.
+<<<
+GATE: G4
+METHOD: T
+ACCEPTANCE_FACTOR: >>>
+Repeated isolated builds compare expected deterministic artifacts; non-deterministic debug fields have documented normalization.
+<<<
+AF_UID: AF-TC-QA-010
+REFERENCE: R19,R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:392
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-QA
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-10
+- TYPE: Parent
+  VALUE: R19
+- TYPE: Parent
+  VALUE: R20
+
+[REQUIREMENT]
+UID: TC-QA-011
+STATUS: Proposed
+TITLE: Maintain an explicit known-issues register with severity, affected requirements and release impact.
+STATEMENT: The toolchain shall maintain an explicit known-issues register with severity, affected requirements and release impact.
+GATE: G4
+METHOD: I
+ACCEPTANCE_FACTOR: >>>
+No open correctness or ABI blocker is accepted as a passing gate; all deferred items are outside the approved scope or formally rebaselined.
+<<<
+AF_UID: AF-TC-QA-011
+REFERENCE: R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:393
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-QA
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-10
+- TYPE: Parent
+  VALUE: R20
+
