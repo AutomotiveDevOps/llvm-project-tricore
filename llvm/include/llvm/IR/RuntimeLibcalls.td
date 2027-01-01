@@ -90,6 +90,7 @@ def IsAVR : LibcallPredicate<[{TT.getArch() == Triple::avr}]>;
 def IsDXIL : LibcallPredicate<[{TT.isDXIL()}]>;
 def IsHexagon : LibcallPredicate<[{TT.getArch() == Triple::hexagon}]>;
 def IsLanai : LibcallPredicate<[{TT.getArch() == Triple::lanai}]>;
+def IsTriCore : LibcallPredicate<[{TT.getArch() == Triple::tricore}]>;
 def IsMSP430 : LibcallPredicate<[{TT.getArch() == Triple::msp430}]>;
 def IsNVPTX : LibcallPredicate<[{TT.isNVPTX()}]>;
 
@@ -4754,6 +4755,17 @@ def LanaiSystemLibrary
                             "libm", "libc", "unwind"]> {
   let DefaultLibcallCallingConv = FASTCC;
 }
+
+//===----------------------------------------------------------------------===//
+// TriCore Runtime Libcalls
+//===----------------------------------------------------------------------===//
+
+def isTriCore : RuntimeLibcallAvailability<(all_of IsTriCore)>;
+
+def TriCoreSystemLibrary
+    : SystemRuntimeLibrary<isTriCore,
+                           ["compiler-rt", "libatomic", "llvm-client-runtime",
+                            "libm", "libc", "unwind"]>;
 
 //===----------------------------------------------------------------------===//
 // Mips16 Runtime Libcalls
