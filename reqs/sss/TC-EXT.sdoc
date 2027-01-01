@@ -1,0 +1,404 @@
+[DOCUMENT]
+TITLE: Floating point, DSP, atomic operations and system instructions
+UID: DOC-TC-EXT
+VERSION: 0.1.0
+DATE: 2027-01-01
+OPTIONS:
+  MARKUP: Markdown
+
+[GRAMMAR]
+IMPORT_FROM_FILE: grammar.sgra
+
+[REQUIREMENT]
+UID: TC-EXT-001
+STATUS: Proposed
+TITLE: Implement floating-point type representation and ABI independently of hardware instruction selection.
+STATEMENT: >>>
+The toolchain shall implement floating-point type representation and ABI independently of hardware instruction selection.
+<<<
+GATE: G2
+METHOD: T
+ACCEPTANCE_FACTOR: >>>
+Float/double layout and cross-compiler argument/return tests pass; changing implementation strategy does not silently change ABI.
+<<<
+AF_UID: AF-TC-EXT-001
+REFERENCE: R01,R03
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:292
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-EXT
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: ATS-06
+- TYPE: Parent
+  VALUE: ATS-11
+- TYPE: Parent
+  VALUE: R01
+- TYPE: Parent
+  VALUE: R03
+
+[REQUIREMENT]
+UID: TC-EXT-002
+STATUS: Proposed
+TITLE: >>>
+Lower supported single-precision floating operations to legal hardware instructions or semantically equivalent runtime calls.
+<<<
+STATEMENT: >>>
+The toolchain shall lower supported single-precision floating operations to legal hardware instructions or semantically equivalent runtime calls.
+<<<
+GATE: G4
+METHOD: T,D
+ACCEPTANCE_FACTOR: >>>
+Arithmetic, comparison, conversion, signed zero, NaN, infinity and subnormal cases pass against the documented execution profile.
+<<<
+AF_UID: AF-TC-EXT-002
+REFERENCE: R01,R02,R04
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:293
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-EXT
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-06
+- TYPE: Parent
+  VALUE: ATS-11
+- TYPE: Parent
+  VALUE: R01
+- TYPE: Parent
+  VALUE: R02
+- TYPE: Parent
+  VALUE: R04
+
+[REQUIREMENT]
+UID: TC-EXT-003
+STATUS: Proposed
+TITLE: >>>
+Lower unsupported floating operations, including double-precision arithmetic without native support, to correct software implementations.
+<<<
+STATEMENT: >>>
+The toolchain shall lower unsupported floating operations, including double-precision arithmetic without native support, to correct software implementations.
+<<<
+GATE: G4
+METHOD: T,D
+ACCEPTANCE_FACTOR: No unsupported opcode emitted; reference arithmetic vectors and runtime interoperability tests pass.
+AF_UID: AF-TC-EXT-003
+REFERENCE: R01,R02,R04
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:294
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-EXT
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-06
+- TYPE: Parent
+  VALUE: ATS-11
+- TYPE: Parent
+  VALUE: R01
+- TYPE: Parent
+  VALUE: R02
+- TYPE: Parent
+  VALUE: R04
+
+[REQUIREMENT]
+UID: TC-EXT-004
+STATUS: Proposed
+TITLE: Respect floating-point rounding, exception and contraction requirements of the supported language/IR mode.
+STATEMENT: >>>
+The toolchain shall respect floating-point rounding, exception and contraction requirements of the supported language/IR mode.
+<<<
+GATE: G4
+METHOD: T
+ACCEPTANCE_FACTOR: >>>
+Strict and fast-math tests distinguish permitted transformations; unimplemented strict operations diagnose instead of silently using relaxed semantics.
+<<<
+AF_UID: AF-TC-EXT-004
+REFERENCE: R01,R02,R09
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:295
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-EXT
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-06
+- TYPE: Parent
+  VALUE: ATS-11
+- TYPE: Parent
+  VALUE: R01
+- TYPE: Parent
+  VALUE: R02
+- TYPE: Parent
+  VALUE: R09
+
+[REQUIREMENT]
+UID: TC-EXT-005
+STATUS: Proposed
+TITLE: >>>
+Implement a documented FPU policy and feature gating without introducing an undocumented hard/soft-float ABI distinction.
+<<<
+STATEMENT: >>>
+The toolchain shall implement a documented FPU policy and feature gating without introducing an undocumented hard/soft-float ABI distinction.
+<<<
+GATE: G4
+METHOD: T,I
+ACCEPTANCE_FACTOR: Driver, IR and object tests confirm policy; unsupported policy combinations fail.
+AF_UID: AF-TC-EXT-005
+REFERENCE: R01,R03,R04
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:296
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-EXT
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-06
+- TYPE: Parent
+  VALUE: ATS-11
+- TYPE: Parent
+  VALUE: R01
+- TYPE: Parent
+  VALUE: R03
+- TYPE: Parent
+  VALUE: R04
+
+[REQUIREMENT]
+UID: TC-EXT-006
+STATUS: Proposed
+TITLE: >>>
+Expose legal packed arithmetic, multiply-accumulate, saturation, bit-field and DSP operations through documented LLVM intrinsics or generic lowering.
+<<<
+STATEMENT: >>>
+The toolchain shall expose legal packed arithmetic, multiply-accumulate, saturation, bit-field and DSP operations through documented LLVM intrinsics or generic lowering.
+<<<
+GATE: G4
+METHOD: T,D
+ACCEPTANCE_FACTOR: Each approved operation has semantic, encoding and codegen tests including signedness and saturation limits.
+AF_UID: AF-TC-EXT-006
+REFERENCE: R02,R09
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:297
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-EXT
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-06
+- TYPE: Parent
+  VALUE: ATS-11
+- TYPE: Parent
+  VALUE: R02
+- TYPE: Parent
+  VALUE: R09
+
+[REQUIREMENT]
+UID: TC-EXT-007
+STATUS: Proposed
+TITLE: Implement target intrinsics with precise argument types, immediate constraints, memory effects and side effects.
+STATEMENT: >>>
+The toolchain shall implement target intrinsics with precise argument types, immediate constraints, memory effects and side effects.
+<<<
+GATE: G4
+METHOD: T
+ACCEPTANCE_FACTOR: >>>
+Verifier rejects invalid signatures/operands; optimization tests preserve side effects and fold only legal pure operations.
+<<<
+AF_UID: AF-TC-EXT-007
+REFERENCE: R02,R09
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:298
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-EXT
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-06
+- TYPE: Parent
+  VALUE: ATS-11
+- TYPE: Parent
+  VALUE: R02
+- TYPE: Parent
+  VALUE: R09
+
+[REQUIREMENT]
+UID: TC-EXT-008
+STATUS: Proposed
+TITLE: Provide documented Clang builtins for approved target intrinsics and system operations.
+STATEMENT: The toolchain shall provide documented Clang builtins for approved target intrinsics and system operations.
+GATE: G4
+METHOD: T
+ACCEPTANCE_FACTOR: Every supported builtin has frontend signature, invalid-operand and IR lowering tests.
+AF_UID: AF-TC-EXT-008
+REFERENCE: R02,R19
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:299
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-EXT
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-06
+- TYPE: Parent
+  VALUE: ATS-11
+- TYPE: Parent
+  VALUE: R02
+- TYPE: Parent
+  VALUE: R19
+
+[REQUIREMENT]
+UID: TC-EXT-009
+STATUS: Proposed
+TITLE: >>>
+Support all valid privileged and special-register instructions in assembler, independent of whether ordinary C can call them.
+<<<
+STATEMENT: >>>
+The toolchain shall support all valid privileged and special-register instructions in assembler, independent of whether ordinary C can call them.
+<<<
+GATE: G4
+METHOD: T,I
+ACCEPTANCE_FACTOR: >>>
+Instruction inventory coverage includes each applicable system form; compiler does not introduce privileged instructions into ordinary code without an explicit semantic request.
+<<<
+AF_UID: AF-TC-EXT-009
+REFERENCE: R01,R02
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:300
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-EXT
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-06
+- TYPE: Parent
+  VALUE: ATS-11
+- TYPE: Parent
+  VALUE: R01
+- TYPE: Parent
+  VALUE: R02
+
+[REQUIREMENT]
+UID: TC-EXT-010
+STATUS: Proposed
+TITLE: Lower LLVM atomic operations and C/C++ atomics according to a documented TC1.6.2P memory model mapping.
+STATEMENT: >>>
+The toolchain shall lower LLVM atomic operations and C/C++ atomics according to a documented TC1.6.2P memory model mapping.
+<<<
+GATE: G4
+METHOD: T,D
+ACCEPTANCE_FACTOR: >>>
+Tests cover load/store, exchange, compare-exchange, RMW, fences, orderings and supported widths; unsupported widths use verified runtime calls or diagnose.
+<<<
+AF_UID: AF-TC-EXT-010
+REFERENCE: R01,R02,R09
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:301
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-EXT
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-06
+- TYPE: Parent
+  VALUE: ATS-11
+- TYPE: Parent
+  VALUE: R01
+- TYPE: Parent
+  VALUE: R02
+- TYPE: Parent
+  VALUE: R09
+
+[REQUIREMENT]
+UID: TC-EXT-011
+STATUS: Proposed
+TITLE: >>>
+Use synchronization instructions and compiler barriers where required by the mapping, distinguishing memory ordering from device cache maintenance.
+<<<
+STATEMENT: >>>
+The toolchain shall use synchronization instructions and compiler barriers where required by the mapping, distinguishing memory ordering from device cache maintenance.
+<<<
+GATE: G4
+METHOD: T,A,D
+ACCEPTANCE_FACTOR: >>>
+Litmus tests and disassembly review cover acquire, release, sequentially consistent and relaxed cases; mapping is reviewed independently.
+<<<
+AF_UID: AF-TC-EXT-011
+REFERENCE: R01,R04,R09
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:302
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-EXT
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-06
+- TYPE: Parent
+  VALUE: ATS-11
+- TYPE: Parent
+  VALUE: R01
+- TYPE: Parent
+  VALUE: R04
+- TYPE: Parent
+  VALUE: R09
+
+[REQUIREMENT]
+UID: TC-EXT-012
+STATUS: Proposed
+TITLE: Report lock-free atomic widths consistently with the implemented lowering and runtime.
+STATEMENT: The toolchain shall report lock-free atomic widths consistently with the implemented lowering and runtime.
+GATE: G4
+METHOD: T,D
+ACCEPTANCE_FACTOR: >>>
+`__atomic_always_lock_free`, macros and IR/assembly agree; cross-core hardware stress tests pass for claimed lock-free widths.
+<<<
+AF_UID: AF-TC-EXT-012
+REFERENCE: R01,R09
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:303
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-EXT
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-06
+- TYPE: Parent
+  VALUE: ATS-11
+- TYPE: Parent
+  VALUE: R01
+- TYPE: Parent
+  VALUE: R09
+
+[REQUIREMENT]
+UID: TC-EXT-013
+STATUS: Proposed
+TITLE: >>>
+Specify behavior for volatile device access, synchronization and core special-function register intrinsics without conflating them.
+<<<
+STATEMENT: >>>
+The toolchain shall specify behavior for volatile device access, synchronization and core special-function register intrinsics without conflating them.
+<<<
+GATE: G4
+METHOD: T,D
+ACCEPTANCE_FACTOR: >>>
+Side-effecting intrinsic tests survive dead-code elimination and scheduling; hardware test confirms defined access behavior.
+<<<
+AF_UID: AF-TC-EXT-013
+REFERENCE: R01,R02,R04
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:304
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-EXT
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-06
+- TYPE: Parent
+  VALUE: ATS-11
+- TYPE: Parent
+  VALUE: R01
+- TYPE: Parent
+  VALUE: R02
+- TYPE: Parent
+  VALUE: R04
+
