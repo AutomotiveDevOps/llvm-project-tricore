@@ -18,9 +18,6 @@ def create_config() -> ProjectConfig:
             "TRACEABILITY_MATRIX_SCREEN",
             "REQUIREMENT_TO_SOURCE_TRACEABILITY",
         ],
-        include_doc_paths=[
-            "/reqs/",
-        ],
         source_root_path=".",
         include_source_paths=[
             "/llvm/**",
