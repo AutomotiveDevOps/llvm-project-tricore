@@ -12,9 +12,7 @@ IMPORT_FROM_FILE: grammar.sgra
 [REQUIREMENT]
 UID: TC-ABI-001
 STATUS: Proposed
-TITLE: >>>
-Publish a versioned ABI contract for type layout, calling model, register reservations, stack, ELF flags and relocations.
-<<<
+TITLE: Publish a versioned ABI contract for type layout, calling model, register reservations, stack, ELF flags and relocations.
 STATEMENT: >>>
 The toolchain shall publish a versioned ABI contract for type layout, calling model, register reservations, stack, ELF flags and relocations.
 <<<
@@ -350,9 +348,7 @@ RELATIONS:
 [REQUIREMENT]
 UID: TC-ABI-013
 STATUS: Proposed
-TITLE: >>>
-Validate lower-context save/restore, nested interrupts and context balance where required by the supported handler convention.
-<<<
+TITLE: Validate lower-context save/restore, nested interrupts and context balance where required by the supported handler convention.
 STATEMENT: >>>
 The toolchain shall validate lower-context save/restore, nested interrupts and context balance where required by the supported handler convention.
 <<<
@@ -493,9 +489,7 @@ RELATIONS:
 [REQUIREMENT]
 UID: TC-ABI-018
 STATUS: Proposed
-TITLE: >>>
-Implement supported EABI memory models and small-data/address-register conventions without reserving undocumented registers.
-<<<
+TITLE: Implement supported EABI memory models and small-data/address-register conventions without reserving undocumented registers.
 STATEMENT: >>>
 The toolchain shall implement supported EABI memory models and small-data/address-register conventions without reserving undocumented registers.
 <<<
