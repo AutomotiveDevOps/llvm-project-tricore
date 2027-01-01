@@ -45,6 +45,10 @@ OPERANDS = {
     "u*2:4": "uimm4x2", "u*4:4": "uimm4x4", "u*4:8": "uimm8x4",
 }
 
+# Instructions that only produce a constant. The register allocator repeats them
+# instead of spilling the value.
+CONSTANTS = {"MOV_RLC_Di", "MOV_U_RLC", "MOVH_RLC", "MOVH_A_RLC"}
+
 # Loads and stores with a 16-bit offset form. That form takes the small data
 # offset, which may not fit in 10 bits.
 LONG_OFFSET = {
@@ -210,6 +214,8 @@ def definition(row):
         lets.append("Predicates = [HasFPU]")
 
     text = []
+    if row["id"] in CONSTANTS:
+        lets.append("isReMaterializable = 1, isAsCheapAsAMove = 1, isMoveImm = 1")
     if lets:
         text.append("let %s in" % ", ".join(lets))
     text.append("def %s : Format%s<%s," % (row["id"], fmt, ", ".join(args[k] for k in sorted(args))))

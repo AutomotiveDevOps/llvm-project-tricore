@@ -2207,6 +2207,7 @@ def MOV_SRC_Ei : FormatSRC<0xD2,
 def MOV_SRR : FormatSRR<0x02,
     (outs DR:$a), (ins DR:$b),
     "mov", "$a, $b">;
+let isReMaterializable = 1, isAsCheapAsAMove = 1, isMoveImm = 1 in
 def MOV_RLC_Di : FormatRLC<0x3B,
     (outs DR:$c), (ins simm16:$const16),
     "mov", "$c, $const16"> { let a = 0; }
@@ -2251,16 +2252,19 @@ def MOV_D_RR : FormatRR<0x01, 0x4C,
     "mov.d", "$c, $b"> { let n = 0; let a = 0; }
 
 // MOV.U, page 3-237
+let isReMaterializable = 1, isAsCheapAsAMove = 1, isMoveImm = 1 in
 def MOV_U_RLC : FormatRLC<0xBB,
     (outs DR:$c), (ins uimm16:$const16),
     "mov.u", "$c, $const16"> { let a = 0; }
 
 // MOVH, page 3-238
+let isReMaterializable = 1, isAsCheapAsAMove = 1, isMoveImm = 1 in
 def MOVH_RLC : FormatRLC<0x7B,
     (outs DR:$c), (ins uimm16:$const16),
     "movh", "$c, $const16"> { let a = 0; }
 
 // MOVH.A, page 3-239
+let isReMaterializable = 1, isAsCheapAsAMove = 1, isMoveImm = 1 in
 def MOVH_A_RLC : FormatRLC<0x91,
     (outs AR:$c), (ins uimm16:$const16),
     "movh.a", "$c, $const16"> { let a = 0; }
