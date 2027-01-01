@@ -12,3 +12,5 @@ include "TriCoreInstrEncodings.td"
 
 // The name that GNU tools use.
 def : MnemonicAlias<"crc32", "crc32b.w">;
+
+include "TriCoreInstrPatterns.td"

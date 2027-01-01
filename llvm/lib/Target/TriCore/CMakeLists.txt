@@ -4,22 +4,35 @@ set(LLVM_TARGET_DEFINITIONS TriCore.td)
 
 llvm_tablegen(TriCoreGenAsmMatcher.inc -gen-asm-matcher)
 llvm_tablegen(TriCoreGenAsmWriter.inc -gen-asm-writer)
+llvm_tablegen(TriCoreGenDAGISel.inc -gen-dag-isel)
 llvm_tablegen(TriCoreGenDisassemblerTables.inc -gen-disassembler)
 llvm_tablegen(TriCoreGenInstrInfo.inc -gen-instr-info)
 llvm_tablegen(TriCoreGenMCCodeEmitter.inc -gen-emitter)
 llvm_tablegen(TriCoreGenRegisterInfo.inc -gen-register-info)
+llvm_tablegen(TriCoreGenSDNodeInfo.inc -gen-sd-node-info)
 llvm_tablegen(TriCoreGenSubtargetInfo.inc -gen-subtarget)
 
 add_public_tablegen_target(TriCoreCommonTableGen)
 
 add_llvm_target(TriCoreCodeGen
+  TriCoreAsmPrinter.cpp
+  TriCoreFrameLowering.cpp
+  TriCoreISelDAGToDAG.cpp
+  TriCoreISelLowering.cpp
+  TriCoreInstrInfo.cpp
+  TriCoreMCInstLower.cpp
+  TriCoreRegisterInfo.cpp
+  TriCoreSelectionDAGInfo.cpp
+  TriCoreSubtarget.cpp
   TriCoreTargetMachine.cpp
 
   LINK_COMPONENTS
+  AsmPrinter
   CodeGen
   CodeGenTypes
   Core
   MC
+  SelectionDAG
   Support
   Target
   TargetParser

@@ -30,6 +30,7 @@ def : ProcessorModel<"tc162p", TriCoreNoItineraries, [FeatureFPU]>;
 //===----------------------------------------------------------------------===//
 
 include "TriCoreRegisterInfo.td"
+include "TriCoreCallingConv.td"
 include "TriCoreInstrFormats.td"
 include "TriCoreOperands.td"
 include "TriCoreInstrInfo.td"

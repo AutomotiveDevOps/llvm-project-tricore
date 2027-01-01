@@ -9,6 +9,8 @@
 #ifndef LLVM_LIB_TARGET_TRICORE_TRICORETARGETMACHINE_H
 #define LLVM_LIB_TARGET_TRICORE_TRICORETARGETMACHINE_H
 
+#include "TriCoreSubtarget.h"
+#include "llvm/ADT/StringMap.h"
 #include "llvm/CodeGen/CodeGenTargetMachineImpl.h"
 #include <memory>
 #include <optional>
@@ -17,6 +19,7 @@ namespace llvm {
 
 class TriCoreTargetMachine : public CodeGenTargetMachineImpl {
   std::unique_ptr<TargetLoweringObjectFile> TLOF;
+  mutable StringMap<std::unique_ptr<TriCoreSubtarget>> Subtargets;
 
 public:
   TriCoreTargetMachine(const Target &T, const Triple &TT, StringRef CPU,
@@ -25,9 +28,17 @@ public:
                        std::optional<CodeModel::Model> CM, CodeGenOptLevel OL,
                        bool JIT);
 
+  const TriCoreSubtarget *getSubtargetImpl(const Function &F) const override;
+  // The subtarget depends on the function.
+  const TriCoreSubtarget *getSubtargetImpl() const = delete;
+
+  TargetPassConfig *createPassConfig(PassManagerBase &PM) override;
   TargetLoweringObjectFile *getObjFileLowering() const override {
     return TLOF.get();
   }
+  MachineFunctionInfo *
+  createMachineFunctionInfo(BumpPtrAllocator &Allocator, const Function &F,
+                            const TargetSubtargetInfo *STI) const override;
 };
 
 } // namespace llvm

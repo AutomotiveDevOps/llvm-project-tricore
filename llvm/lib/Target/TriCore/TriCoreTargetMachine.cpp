@@ -5,20 +5,33 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
-
-// Only the MC layer exists. Instruction selection is a later TODO of
-// plans/20270101_020043_tricore-llvm-backend.md, so this target machine has no
-// subtarget and generates no code.
+//
+// Reference: plans/20270101_020043_tricore-llvm-backend.md, "Codegen: calling
+// convention, frame lowering, selection, branch relaxation"; TC-CG-001,
+// TC-SEL-003.
+//
+//===----------------------------------------------------------------------===//
 
 #include "TriCoreTargetMachine.h"
 #include "TargetInfo/TriCoreTargetInfo.h"
+#include "TriCore.h"
+#include "TriCoreMachineFunctionInfo.h"
+#include "llvm/CodeGen/Passes.h"
 #include "llvm/CodeGen/TargetLoweringObjectFileImpl.h"
+#include "llvm/CodeGen/TargetPassConfig.h"
+#include "llvm/IR/Function.h"
 #include "llvm/MC/TargetRegistry.h"
+#include "llvm/PassRegistry.h"
+#include "llvm/Support/ErrorHandling.h"
+#include "llvm/TargetParser/TriCoreTargetParser.h"
 
 using namespace llvm;
 
 extern "C" LLVM_EXTERNAL_VISIBILITY void LLVMInitializeTriCoreTarget() {
   RegisterTargetMachine<TriCoreTargetMachine> X(getTheTriCoreTarget());
+  PassRegistry &PR = *PassRegistry::getPassRegistry();
+  initializeTriCoreAsmPrinterPass(PR);
+  initializeTriCoreDAGToDAGISelLegacyPass(PR);
 }
 
 TriCoreTargetMachine::TriCoreTargetMachine(
@@ -30,4 +43,57 @@ TriCoreTargetMachine::TriCoreTargetMachine(
                                getEffectiveCodeModel(CM, CodeModel::Small), OL),
       TLOF(std::make_unique<TargetLoweringObjectFileELF>()) {
   initAsmInfo();
+}
+
+const TriCoreSubtarget *
+TriCoreTargetMachine::getSubtargetImpl(const Function &F) const {
+  Attribute CPUAttr = F.getFnAttribute("target-cpu");
+  Attribute FSAttr = F.getFnAttribute("target-features");
+  StringRef CPU = CPUAttr.isValid() ? CPUAttr.getValueAsString() : TargetCPU;
+  StringRef FS = FSAttr.isValid() ? FSAttr.getValueAsString() : TargetFS;
+
+  // There is no default, because the user has to know what the code runs on.
+  if (CPU.empty())
+    reportFatalUsageError("no TriCore CPU selected; use -mcpu");
+  // Chip names select the core of the chip.
+  if (StringRef Core = TriCore::resolveCPU(CPU); !Core.empty())
+    CPU = Core;
+
+  std::unique_ptr<TriCoreSubtarget> &STI =
+      Subtargets[(CPU + "/" + FS).str()];
+  if (!STI)
+    STI = std::make_unique<TriCoreSubtarget>(TargetTriple, CPU, FS, *this);
+  return STI.get();
+}
+
+MachineFunctionInfo *TriCoreTargetMachine::createMachineFunctionInfo(
+    BumpPtrAllocator &Allocator, const Function &F,
+    const TargetSubtargetInfo *STI) const {
+  return TriCoreMachineFunctionInfo::create<TriCoreMachineFunctionInfo>(
+      Allocator, F, STI);
+}
+
+namespace {
+
+class TriCorePassConfig : public TargetPassConfig {
+public:
+  TriCorePassConfig(TriCoreTargetMachine &TM, PassManagerBase &PM)
+      : TargetPassConfig(TM, PM) {}
+
+  void addIRPasses() override {
+    addPass(createAtomicExpandLegacyPass());
+    TargetPassConfig::addIRPasses();
+  }
+  bool addInstSelector() override {
+    addPass(createTriCoreISelDag(getTM<TriCoreTargetMachine>(), getOptLevel()));
+    return false;
+  }
+  // Conditional branches reach 32 KiB.
+  void addPreEmitPass() override { addPass(&BranchRelaxationPassID); }
+};
+
+} // namespace
+
+TargetPassConfig *TriCoreTargetMachine::createPassConfig(PassManagerBase &PM) {
+  return new TriCorePassConfig(*this, PM);
 }

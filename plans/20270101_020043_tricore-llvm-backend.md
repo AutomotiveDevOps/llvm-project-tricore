@@ -59,7 +59,7 @@ Release with assertions, `ccache` in front of `distcc`. `10.0.0.59` compiles cor
 - [x] Register model and instruction formats
 - [x] Instruction inventory with evidence status
 - [x] MC: emitter, printer, parser, disassembler, fixups, ELF writer
-- [ ] Codegen: calling convention, frame lowering, selection, branch relaxation
+- [x] Codegen: calling convention, frame lowering, selection, branch relaxation
 - [ ] LLD: relocations, range checks, flag merge
 - [ ] Clang: target info, driver, `-march`, `-mcpu`, `-mabi`, builtins
 - [ ] compiler-rt builtins
