@@ -1,0 +1,54 @@
+#!/bin/sh
+# Print the filename of a package built from the Git checkout in ROOT:
+#
+#   package-name ROOT STEM EXT   STEM[-TAG]~gitYYYYMMDD.COMMIT[.dirty].EXT
+#   package-name ROOT            gitYYYYMMDD.COMMIT[.dirty]
+#
+# The format is the one in .claude/rules/packaging.md. The date is the UTC
+# committer date. TAG is only ever a tag on the exact commit; when several are
+# there, PKG_TAG selects one. Anything that cannot be read from Git is an
+# error, never a made-up value.
+set -eu
+
+die() { echo "package-name: $*" >&2; exit 1; }
+
+case $# in
+  1|3) ;;
+  *) die "usage: package-name ROOT [STEM EXT]" ;;
+esac
+root=$1
+
+# An unpacked source archive inside some other repository must not take that
+# repository's commit, so ROOT has to be the top of its own worktree.
+up=$(git -C "$root" rev-parse --show-cdup 2>/dev/null) ||
+  die "no Git metadata in $root"
+[ -z "$up" ] || die "$root is not the top of a Git worktree"
+
+commit=$(git -C "$root" rev-parse --verify --quiet 'HEAD^{commit}') ||
+  die "$root has no commit"
+commit=$(printf '%.12s' "$commit")
+date=$(TZ=UTC0 git -C "$root" log -1 --format=%cd --date=format-local:%Y%m%d)
+changes=$(git -C "$root" status --porcelain --untracked-files=normal \
+  --ignore-submodules=none)
+stamp="git$date.$commit${changes:+.dirty}"
+
+if [ $# -eq 1 ]; then
+  echo "$stamp"
+  exit 0
+fi
+
+tags=$(git -C "$root" tag --points-at HEAD)
+if [ -n "${PKG_TAG:-}" ]; then
+  printf '%s\n' "$tags" | grep -Fxq -e "$PKG_TAG" ||
+    die "PKG_TAG=$PKG_TAG is not a tag on $commit"
+  tag=$PKG_TAG
+else
+  [ "$(printf '%s\n' "$tags" | wc -l)" -eq 1 ] ||
+    die "several tags on $commit; set PKG_TAG to one of:" $tags
+  tag=$tags
+fi
+case $tag in
+  */*) die "tag $tag has a slash and cannot be part of a filename" ;;
+esac
+
+echo "$2${tag:+-$tag}~$stamp.$3"
