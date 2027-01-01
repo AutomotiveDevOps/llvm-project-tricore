@@ -168,3 +168,20 @@ define i32 @indirect(ptr %f, i32 %a) {
   %r = call i32 %f(i32 %a)
   ret i32 %r
 }
+
+; The caller does not have to extend a small argument on the stack.
+; CHECK-LABEL: small_on_stack:
+; CHECK-DAG: ld.b %d{{[0-9]+}}, [%sp]0
+; CHECK-DAG: ld.bu %d{{[0-9]+}}, [%sp]4
+; CHECK-DAG: ld.h %d{{[0-9]+}}, [%sp]8
+; CHECK-DAG: ld.hu %d{{[0-9]+}}, [%sp]12
+define i32 @small_on_stack(i64, i64, i8 signext %a, i8 zeroext %b, i16 signext %c, i16 zeroext %d) {
+  %w = sext i8 %a to i32
+  %x = zext i8 %b to i32
+  %y = sext i16 %c to i32
+  %z = zext i16 %d to i32
+  %s = add i32 %w, %x
+  %t = mul i32 %s, %y
+  %u = xor i32 %t, %z
+  ret i32 %u
+}

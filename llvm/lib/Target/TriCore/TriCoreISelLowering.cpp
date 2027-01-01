@@ -207,9 +207,19 @@ SDValue TriCoreTargetLowering::LowerFormalArguments(
     } else {
       int FI = MFI.CreateFixedObject(4, VA.getLocMemOffset(),
                                      /*IsImmutable=*/true);
-      InVals.push_back(DAG.getLoad(MVT::i32, DL, Chain,
-                                   DAG.getFrameIndex(FI, MVT::i32),
-                                   MachinePointerInfo::getFixedStack(MF, FI)));
+      SDValue Address = DAG.getFrameIndex(FI, MVT::i32);
+      MachinePointerInfo Info = MachinePointerInfo::getFixedStack(MF, FI);
+      // The caller does not have to extend a small argument on the stack
+      // (EABI v2.9, 2.2.3.1), but the function expects it extended.
+      const ISD::InputArg &In = Ins[VA.getValNo()];
+      if (In.ArgVT.isScalarInteger() && In.ArgVT.getSizeInBits() < 32 &&
+          (In.Flags.isSExt() || In.Flags.isZExt()))
+        InVals.push_back(DAG.getExtLoad(
+            In.Flags.isSExt() ? ISD::SEXTLOAD : ISD::ZEXTLOAD, DL, MVT::i32,
+            Chain, Address, Info,
+            In.ArgVT.getSizeInBits() <= 8 ? MVT::i8 : MVT::i16));
+      else
+        InVals.push_back(DAG.getLoad(MVT::i32, DL, Chain, Address, Info));
     }
   }
 
