@@ -12,9 +12,7 @@ IMPORT_FROM_FILE: grammar.sgra
 [REQUIREMENT]
 UID: TC-CXX-001
 STATUS: Proposed
-TITLE: >>>
-Compile freestanding C++ with documented language/ABI profile including integer/pointer types, classes, virtual dispatch, templates and references.
-<<<
+TITLE: Compile freestanding C++ with documented language/ABI profile including integer/pointer types, classes, virtual dispatch, templates and references.
 STATEMENT: >>>
 The toolchain shall compile freestanding C++ with documented language/ABI profile including integer/pointer types, classes, virtual dispatch, templates and references.
 <<<
@@ -39,9 +37,7 @@ RELATIONS:
 [REQUIREMENT]
 UID: TC-CXX-002
 STATUS: Proposed
-TITLE: >>>
-Define C++ name mangling, class layout, vtable and member-pointer conventions and verify compatibility with the chosen reference compiler where claimed.
-<<<
+TITLE: Define C++ name mangling, class layout, vtable and member-pointer conventions and verify compatibility with the chosen reference compiler where claimed.
 STATEMENT: >>>
 The toolchain shall define C++ name mangling, class layout, vtable and member-pointer conventions and verify compatibility with the chosen reference compiler where claimed.
 <<<
@@ -70,9 +66,7 @@ RELATIONS:
 [REQUIREMENT]
 UID: TC-CXX-003
 STATUS: Proposed
-TITLE: >>>
-Support static initialization, constructor/destructor arrays and guard/runtime hooks for the approved freestanding profile.
-<<<
+TITLE: Support static initialization, constructor/destructor arrays and guard/runtime hooks for the approved freestanding profile.
 STATEMENT: >>>
 The toolchain shall support static initialization, constructor/destructor arrays and guard/runtime hooks for the approved freestanding profile.
 <<<
