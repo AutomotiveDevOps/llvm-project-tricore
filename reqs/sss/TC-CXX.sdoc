@@ -1,0 +1,125 @@
+[DOCUMENT]
+TITLE: Freestanding C++ support
+UID: DOC-TC-CXX
+VERSION: 0.1.0
+DATE: 2027-01-01
+OPTIONS:
+  MARKUP: Markdown
+
+[GRAMMAR]
+IMPORT_FROM_FILE: grammar.sgra
+
+[REQUIREMENT]
+UID: TC-CXX-001
+STATUS: Proposed
+TITLE: >>>
+Compile freestanding C++ with documented language/ABI profile including integer/pointer types, classes, virtual dispatch, templates and references.
+<<<
+STATEMENT: >>>
+The toolchain shall compile freestanding C++ with documented language/ABI profile including integer/pointer types, classes, virtual dispatch, templates and references.
+<<<
+GATE: G4
+METHOD: T,D
+ACCEPTANCE_FACTOR: Directed C++ test corpus compiles and executes across the required optimization matrix.
+AF_UID: AF-TC-CXX-001
+REFERENCE: R03,R19
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:363
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-CXX
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-08
+- TYPE: Parent
+  VALUE: R03
+- TYPE: Parent
+  VALUE: R19
+
+[REQUIREMENT]
+UID: TC-CXX-002
+STATUS: Proposed
+TITLE: >>>
+Define C++ name mangling, class layout, vtable and member-pointer conventions and verify compatibility with the chosen reference compiler where claimed.
+<<<
+STATEMENT: >>>
+The toolchain shall define C++ name mangling, class layout, vtable and member-pointer conventions and verify compatibility with the chosen reference compiler where claimed.
+<<<
+GATE: G4
+METHOD: T,I
+ACCEPTANCE_FACTOR: >>>
+Cross-compiler C++ fixtures pass for all advertised interoperable constructs; unsupported interoperability is explicitly identified.
+<<<
+AF_UID: AF-TC-CXX-002
+REFERENCE: R03,R13,R19
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:364
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-CXX
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-08
+- TYPE: Parent
+  VALUE: R03
+- TYPE: Parent
+  VALUE: R13
+- TYPE: Parent
+  VALUE: R19
+
+[REQUIREMENT]
+UID: TC-CXX-003
+STATUS: Proposed
+TITLE: >>>
+Support static initialization, constructor/destructor arrays and guard/runtime hooks for the approved freestanding profile.
+<<<
+STATEMENT: >>>
+The toolchain shall support static initialization, constructor/destructor arrays and guard/runtime hooks for the approved freestanding profile.
+<<<
+GATE: G4
+METHOD: T,D
+ACCEPTANCE_FACTOR: Explicit startup calls required initialization; class constructor and static-local fixtures execute in correct order.
+AF_UID: AF-TC-CXX-003
+REFERENCE: R12,R19
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:365
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-CXX
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-08
+- TYPE: Parent
+  VALUE: R12
+- TYPE: Parent
+  VALUE: R19
+
+[REQUIREMENT]
+UID: TC-CXX-004
+STATUS: Proposed
+TITLE: Document exception, RTTI, unwinding, thread-local storage and thread-safe local static support separately.
+STATEMENT: >>>
+The toolchain shall document exception, RTTI, unwinding, thread-local storage and thread-safe local static support separately.
+<<<
+GATE: G4
+METHOD: T,I
+ACCEPTANCE_FACTOR: >>>
+Each feature has a tested supported configuration or explicit rejection/disable instructions; no implied hosted C++ conformance.
+<<<
+AF_UID: AF-TC-CXX-004
+REFERENCE: R01,R03,R19
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:366
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-CXX
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-08
+- TYPE: Parent
+  VALUE: R01
+- TYPE: Parent
+  VALUE: R03
+- TYPE: Parent
+  VALUE: R19
+
