@@ -311,14 +311,13 @@ def build_fam(srs: Srs) -> str:
     }
     body = [document_header("Requirement families", "DOC-FAM")]
     for fam in FAMILIES:
-        parents = FAMILY_ATS[fam][:]
         body.append(
             requirement(
                 f"TC-FAM-{fam}",
                 FAMILY_TITLES[fam],
                 f"The {fam} requirement family shall satisfy every {fam} software requirement in this baseline.",
                 family_lines[fam],
-                parents=parents,
+                parents=[],
                 rationale="Family nodes provide the Parent target for each TC-* requirement.",
             )
         )
