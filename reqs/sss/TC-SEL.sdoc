@@ -1,0 +1,491 @@
+[DOCUMENT]
+TITLE: Target naming, configuration and external interfaces
+UID: DOC-TC-SEL
+VERSION: 0.1.0
+DATE: 2027-01-01
+OPTIONS:
+  MARKUP: Markdown
+
+[GRAMMAR]
+IMPORT_FROM_FILE: grammar.sgra
+
+[REQUIREMENT]
+UID: TC-SEL-001
+STATUS: Proposed
+TITLE: Register a distinct `tricore` LLVM triple architecture and ELF object format.
+STATEMENT: The toolchain shall register a distinct `tricore` LLVM triple architecture and ELF object format.
+GATE: G1
+METHOD: T
+ACCEPTANCE_FACTOR: Triple normalization, target lookup and ELF output tests pass for every documented spelling.
+AF_UID: AF-TC-SEL-001
+REFERENCE: R11,R19,R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:144
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-SEL
+- TYPE: Parent
+  VALUE: TC-GATE-G1
+- TYPE: Parent
+  VALUE: ATS-01
+- TYPE: Parent
+  VALUE: ATS-07
+- TYPE: Parent
+  VALUE: R11
+- TYPE: Parent
+  VALUE: R19
+- TYPE: Parent
+  VALUE: R20
+
+[REQUIREMENT]
+UID: TC-SEL-002
+STATUS: Proposed
+TITLE: Accept the canonical and abbreviated triples in the naming table.
+STATEMENT: The toolchain shall accept the canonical and abbreviated triples in the naming table.
+GATE: G1
+METHOD: T
+ACCEPTANCE_FACTOR: Each input normalizes identically; malformed or unsupported OS/ABI triples are rejected.
+AF_UID: AF-TC-SEL-002
+REFERENCE: R11,R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:145
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-SEL
+- TYPE: Parent
+  VALUE: TC-GATE-G1
+- TYPE: Parent
+  VALUE: ATS-01
+- TYPE: Parent
+  VALUE: ATS-07
+- TYPE: Parent
+  VALUE: R11
+- TYPE: Parent
+  VALUE: R20
+
+[REQUIREMENT]
+UID: TC-SEL-003
+STATUS: Proposed
+TITLE: >>>
+Require explicit ISA or CPU selection for code generation and assembly, except where a supported ELF input establishes the ISA unambiguously for inspection.
+<<<
+STATEMENT: >>>
+The toolchain shall require explicit ISA or CPU selection for code generation and assembly, except where a supported ELF input establishes the ISA unambiguously for inspection.
+<<<
+GATE: G1
+METHOD: T
+ACCEPTANCE_FACTOR: >>>
+Missing selection causes a nonzero exit and explanatory diagnostic; raw disassembly requires explicit selection; ELF inspection tests distinguish metadata present/absent.
+<<<
+AF_UID: AF-TC-SEL-003
+REFERENCE: R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:146
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-SEL
+- TYPE: Parent
+  VALUE: TC-GATE-G1
+- TYPE: Parent
+  VALUE: ATS-01
+- TYPE: Parent
+  VALUE: ATS-07
+- TYPE: Parent
+  VALUE: R20
+
+[REQUIREMENT]
+UID: TC-SEL-004
+STATUS: Proposed
+TITLE: Implement Clang `-march=tc162` and `-mcpu=tc162p` with a common resolved TC3xx application-core profile.
+STATEMENT: >>>
+The toolchain shall implement Clang `-march=tc162` and `-mcpu=tc162p` with a common resolved TC3xx application-core profile.
+<<<
+GATE: G2
+METHOD: T
+ACCEPTANCE_FACTOR: Driver `-###`, emitted IR attributes, assembly and MC encoding tests agree; no claim of optional MMU support.
+AF_UID: AF-TC-SEL-004
+REFERENCE: R01,R04,R11,R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:147
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-SEL
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: ATS-01
+- TYPE: Parent
+  VALUE: ATS-07
+- TYPE: Parent
+  VALUE: R01
+- TYPE: Parent
+  VALUE: R04
+- TYPE: Parent
+  VALUE: R11
+- TYPE: Parent
+  VALUE: R20
+
+[REQUIREMENT]
+UID: TC-SEL-005
+STATUS: Proposed
+TITLE: Resolve approved chip aliases to a single explicit ISA and CPU feature profile.
+STATEMENT: The toolchain shall resolve approved chip aliases to a single explicit ISA and CPU feature profile.
+GATE: G2
+METHOD: T,I
+ACCEPTANCE_FACTOR: >>>
+`tc334` and `tc375` resolve to the approved profile; generated objects match the core-only profile for identical errata/tuning settings.
+<<<
+AF_UID: AF-TC-SEL-005
+REFERENCE: R04-R06,R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:148
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-SEL
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: ATS-01
+- TYPE: Parent
+  VALUE: ATS-07
+- TYPE: Parent
+  VALUE: R04
+- TYPE: Parent
+  VALUE: R05
+- TYPE: Parent
+  VALUE: R06
+- TYPE: Parent
+  VALUE: R20
+
+[REQUIREMENT]
+UID: TC-SEL-006
+STATUS: Proposed
+TITLE: Reject conflicting `-march` and `-mcpu` combinations irrespective of argument order.
+STATEMENT: The toolchain shall reject conflicting `-march` and `-mcpu` combinations irrespective of argument order.
+GATE: G2
+METHOD: T
+ACCEPTANCE_FACTOR: Consistent pairs pass; incompatible pairs fail in both orders; no object is produced.
+AF_UID: AF-TC-SEL-006
+REFERENCE: R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:149
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-SEL
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: ATS-01
+- TYPE: Parent
+  VALUE: ATS-07
+- TYPE: Parent
+  VALUE: R20
+
+[REQUIREMENT]
+UID: TC-SEL-007
+STATUS: Proposed
+TITLE: Keep `-mtune` independent of ISA legality and ABI.
+STATEMENT: The toolchain shall keep `-mtune` independent of ISA legality and ABI.
+GATE: G2
+METHOD: T
+ACCEPTANCE_FACTOR: Compared tuned/untuned builds have identical feature and ABI metadata and equivalent execution; invalid tune names fail.
+AF_UID: AF-TC-SEL-007
+REFERENCE: R09,R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:150
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-SEL
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: ATS-01
+- TYPE: Parent
+  VALUE: ATS-07
+- TYPE: Parent
+  VALUE: R09
+- TYPE: Parent
+  VALUE: R20
+
+[REQUIREMENT]
+UID: TC-SEL-008
+STATUS: Proposed
+TITLE: Use a shared target-parser database for driver, backend and MC CPU/feature lookup.
+STATEMENT: The toolchain shall use a shared target-parser database for driver, backend and MC CPU/feature lookup.
+GATE: G1
+METHOD: T,I
+ACCEPTANCE_FACTOR: Enumerated supported names agree across components; adding a registry entry cannot create a driver-only alias.
+AF_UID: AF-TC-SEL-008
+REFERENCE: R19,R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:151
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-SEL
+- TYPE: Parent
+  VALUE: TC-GATE-G1
+- TYPE: Parent
+  VALUE: ATS-01
+- TYPE: Parent
+  VALUE: ATS-07
+- TYPE: Parent
+  VALUE: R19
+- TYPE: Parent
+  VALUE: R20
+
+[REQUIREMENT]
+UID: TC-SEL-009
+STATUS: Proposed
+TITLE: Reject unsupported CPUs, ISA versions, misspellings and unavailable feature combinations without silent fallback.
+STATEMENT: >>>
+The toolchain shall reject unsupported CPUs, ISA versions, misspellings and unavailable feature combinations without silent fallback.
+<<<
+GATE: G1
+METHOD: T
+ACCEPTANCE_FACTOR: Negative tests cover unknown chip, `tc161`, `tc18`, `tc3xx`, contradictory features and unsupported endianness.
+AF_UID: AF-TC-SEL-009
+REFERENCE: R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:152
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-SEL
+- TYPE: Parent
+  VALUE: TC-GATE-G1
+- TYPE: Parent
+  VALUE: ATS-01
+- TYPE: Parent
+  VALUE: ATS-07
+- TYPE: Parent
+  VALUE: R20
+
+[REQUIREMENT]
+UID: TC-SEL-010
+STATUS: Proposed
+TITLE: Preserve effective ISA, CPU and feature attributes in LLVM IR and bitcode.
+STATEMENT: The toolchain shall preserve effective ISA, CPU and feature attributes in LLVM IR and bitcode.
+GATE: G2
+METHOD: T
+ACCEPTANCE_FACTOR: `clang -emit-llvm`, `llvm-dis`, `opt` and `llc` round-trip attributes; conflicts at backend entry fail.
+AF_UID: AF-TC-SEL-010
+REFERENCE: R09,R19
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:153
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-SEL
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: ATS-01
+- TYPE: Parent
+  VALUE: ATS-07
+- TYPE: Parent
+  VALUE: R09
+- TYPE: Parent
+  VALUE: R19
+
+[REQUIREMENT]
+UID: TC-SEL-011
+STATUS: Proposed
+TITLE: Validate per-function target attributes against the module ABI and selected device.
+STATEMENT: The toolchain shall validate per-function target attributes against the module ABI and selected device.
+GATE: G2
+METHOD: T
+ACCEPTANCE_FACTOR: Legal tuning changes pass; higher ISA, incompatible ABI and device-incompatible features are rejected.
+AF_UID: AF-TC-SEL-011
+REFERENCE: R09,R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:154
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-SEL
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: ATS-01
+- TYPE: Parent
+  VALUE: ATS-07
+- TYPE: Parent
+  VALUE: R09
+- TYPE: Parent
+  VALUE: R20
+
+[REQUIREMENT]
+UID: TC-SEL-012
+STATUS: Proposed
+TITLE: >>>
+Supply target-specific predefined macros for architecture, selected CPU, and approved exact device alias with documented names and values.
+<<<
+STATEMENT: >>>
+The toolchain shall supply target-specific predefined macros for architecture, selected CPU, and approved exact device alias with documented names and values.
+<<<
+GATE: G2
+METHOD: T
+ACCEPTANCE_FACTOR: `clang -dM -E` snapshots verify the documented macro set and absence of a chip macro for core-only selection.
+AF_UID: AF-TC-SEL-012
+REFERENCE: R11,R13,R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:155
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-SEL
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: ATS-01
+- TYPE: Parent
+  VALUE: ATS-07
+- TYPE: Parent
+  VALUE: R11
+- TYPE: Parent
+  VALUE: R13
+- TYPE: Parent
+  VALUE: R20
+
+[REQUIREMENT]
+UID: TC-SEL-013
+STATUS: Proposed
+TITLE: Support `-mabi=eabi`; diagnose non-implemented ABI profiles explicitly.
+STATEMENT: The toolchain shall support `-mabi=eabi`; diagnose non-implemented ABI profiles explicitly.
+GATE: G2
+METHOD: T
+ACCEPTANCE_FACTOR: Default and explicit EABI compile identically; unsupported ABI options fail.
+AF_UID: AF-TC-SEL-013
+REFERENCE: R03,R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:156
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-SEL
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: ATS-01
+- TYPE: Parent
+  VALUE: ATS-07
+- TYPE: Parent
+  VALUE: R03
+- TYPE: Parent
+  VALUE: R20
+
+[REQUIREMENT]
+UID: TC-SEL-014
+STATUS: Proposed
+TITLE: Separate chip selection from physical CPU index and board configuration.
+STATEMENT: The toolchain shall separate chip selection from physical CPU index and board configuration.
+GATE: G2
+METHOD: T
+ACCEPTANCE_FACTOR: >>>
+`-mcpu=tc375` does not choose a core number, memory map, startup routine or linker script; driver test confirms no implicit board files.
+<<<
+AF_UID: AF-TC-SEL-014
+REFERENCE: R04,R05,R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:157
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-SEL
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: ATS-01
+- TYPE: Parent
+  VALUE: ATS-07
+- TYPE: Parent
+  VALUE: R04
+- TYPE: Parent
+  VALUE: R05
+- TYPE: Parent
+  VALUE: R20
+
+[REQUIREMENT]
+UID: TC-SEL-015
+STATUS: Proposed
+TITLE: Provide target help and discoverable supported CPUs, features and aliases.
+STATEMENT: The toolchain shall provide target help and discoverable supported CPUs, features and aliases.
+GATE: G2
+METHOD: T
+ACCEPTANCE_FACTOR: CLI help matches the registry; help works without supplying a CPU and exits successfully.
+AF_UID: AF-TC-SEL-015
+REFERENCE: R19,R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:158
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-SEL
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: ATS-01
+- TYPE: Parent
+  VALUE: ATS-07
+- TYPE: Parent
+  VALUE: R19
+- TYPE: Parent
+  VALUE: R20
+
+[REQUIREMENT]
+UID: TC-SEL-016
+STATUS: Proposed
+TITLE: Normalize approved GCC-compatible legacy options only where semantics are identical and documented.
+STATEMENT: The toolchain shall normalize approved GCC-compatible legacy options only where semantics are identical and documented.
+GATE: G2
+METHOD: T
+ACCEPTANCE_FACTOR: For any supported compatibility option (candidate `-mtc162`), equivalence tests pass; unapproved options are rejected.
+AF_UID: AF-TC-SEL-016
+REFERENCE: R13,R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:159
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-SEL
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: ATS-01
+- TYPE: Parent
+  VALUE: ATS-07
+- TYPE: Parent
+  VALUE: R13
+- TYPE: Parent
+  VALUE: R20
+
+[REQUIREMENT]
+UID: TC-SEL-017
+STATUS: Proposed
+TITLE: Apply an explicit silicon stepping/errata policy independent of the CPU ISA.
+STATEMENT: The toolchain shall apply an explicit silicon stepping/errata policy independent of the CPU ISA.
+GATE: G2
+METHOD: T,I
+ACCEPTANCE_FACTOR: >>>
+Approved stepping option or configuration selects a versioned errata profile; unknown stepping is rejected when a stepping-specific guarantee is requested.
+<<<
+AF_UID: AF-TC-SEL-017
+REFERENCE: R07,R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:160
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-SEL
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: ATS-01
+- TYPE: Parent
+  VALUE: ATS-07
+- TYPE: Parent
+  VALUE: R07
+- TYPE: Parent
+  VALUE: R20
+
+[REQUIREMENT]
+UID: TC-SEL-018
+STATUS: Proposed
+TITLE: Enforce consistent target and ABI metadata in LTO and ThinLTO.
+STATEMENT: The toolchain shall enforce consistent target and ABI metadata in LTO and ThinLTO.
+GATE: G4
+METHOD: T
+ACCEPTANCE_FACTOR: >>>
+Compatible modules link and execute; incompatible target features or ABIs produce actionable diagnostics before final code emission.
+<<<
+AF_UID: AF-TC-SEL-018
+REFERENCE: R09,R19
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:161
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-SEL
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-01
+- TYPE: Parent
+  VALUE: ATS-07
+- TYPE: Parent
+  VALUE: R09
+- TYPE: Parent
+  VALUE: R19
+
