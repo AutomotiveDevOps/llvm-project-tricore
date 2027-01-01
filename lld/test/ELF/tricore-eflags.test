@@ -1,0 +1,56 @@
+# REQUIRES: tricore
+## Each core runs the code of the older ones, so the output names the newest.
+## Reference: TriCore EABI v2.9, 4.1.3; TC-LD-006.
+
+# RUN: rm -rf %t && mkdir %t && cd %t
+# RUN: yaml2obj %s -DFLAGS=EF_TRICORE_V1_2 -o v12.o
+# RUN: yaml2obj %s -DFLAGS=EF_TRICORE_V1_3 -o v13.o
+# RUN: yaml2obj %s -DFLAGS=EF_TRICORE_V1_3_1 -o v131.o
+# RUN: yaml2obj %s -DFLAGS=EF_TRICORE_V1_6 -o v16.o
+# RUN: yaml2obj %s -DFLAGS=EF_TRICORE_V1_6_1 -o v161.o
+# RUN: yaml2obj %s -DFLAGS=EF_TRICORE_V1_6_2 -o v162.o
+
+# RUN: ld.lld -e 0 v12.o v13.o -o a && llvm-readelf -h a | FileCheck %s --check-prefix=V13
+# RUN: ld.lld -e 0 v131.o v13.o -o a && llvm-readelf -h a | FileCheck %s --check-prefix=V131
+# RUN: ld.lld -e 0 v131.o v16.o -o a && llvm-readelf -h a | FileCheck %s --check-prefix=V16
+# RUN: ld.lld -e 0 v161.o v16.o -o a && llvm-readelf -h a | FileCheck %s --check-prefix=V161
+# RUN: ld.lld -e 0 v162.o v161.o v12.o -o a && llvm-readelf -h a | FileCheck %s --check-prefix=V162
+# RUN: ld.lld -r v161.o v162.o -o a && llvm-readelf -h a | FileCheck %s --check-prefix=V162
+# V13:  Flags: 0x20000000
+# V131: Flags: 0x800000
+# V16:  Flags: 0x400000
+# V161: Flags: 0x200000
+# V162: Flags: 0x100000
+
+## The reserved value, the PCP, a mixture, a later core and no core.
+# RUN: yaml2obj %s -DFLAGS=EF_TRICORE_V1_1 -o res.o
+# RUN: yaml2obj %s -DFLAGS=EF_TRICORE_PCP -o pcp.o
+# RUN: yaml2obj %s -DFLAGS=EF_TRICORE_V1_6_1,EF_TRICORE_V1_6_2 -o mix.o
+# RUN: yaml2obj %s -DFLAGS="" -o none.o
+## e_flags is at offset 36.
+# RUN: %python -c "d = bytearray(open('none.o', 'rb').read()); d[38] = 8; open('new.o', 'wb').write(d)"
+# RUN: not ld.lld -e 0 v162.o res.o pcp.o mix.o new.o none.o -o bad 2>&1 | FileCheck %s --check-prefix=ERR
+# RUN: not ls bad
+# ERR:      error: res.o: unsupported TriCore architecture in e_flags: 0x80000000
+# ERR-NEXT: error: pcp.o: unsupported TriCore architecture in e_flags: 0x1000000
+# ERR-NEXT: error: mix.o: unsupported TriCore architecture in e_flags: 0x300000
+# ERR-NEXT: error: new.o: unsupported TriCore architecture in e_flags: 0x80000
+# ERR-NEXT: error: none.o: unsupported TriCore architecture in e_flags: 0x0
+
+## Wrapped data names no core and does not change the result.
+# RUN: echo data > data.bin
+# RUN: llvm-objcopy -I binary -O elf32-tricore data.bin data.o
+# RUN: ld.lld -e 0 data.o v162.o -o a && llvm-readelf -h a | FileCheck %s --check-prefix=V162
+
+--- !ELF
+FileHeader:
+  Class:   ELFCLASS32
+  Data:    ELFDATA2LSB
+  Type:    ET_REL
+  Machine: EM_TRICORE
+  Flags:   [ [[FLAGS]] ]
+Sections:
+  - Name:    .text
+    Type:    SHT_PROGBITS
+    Flags:   [ SHF_ALLOC, SHF_EXECINSTR ]
+    Content: '0000'
