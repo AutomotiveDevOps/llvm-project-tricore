@@ -37,6 +37,7 @@ script, a memory size or a startup file. The program has to supply them.
 | Macro | Defined for |
 | --- | --- |
 | `__tricore__`, `__tricore`, `__TRICORE__` | Every TriCore target |
+| `__TRICORE_FPU__` | The compiler uses the FPU |
 | `__TC162__` | The architecture |
 | `__TC162P__` | The core |
 | `__TC375__`, `__TC37X__` and so on | The chip or the family in `-mcpu=` |
@@ -74,6 +75,63 @@ agree on the types that they share.
 The EABI gives enumerations a signed type. Clang uses an unsigned type of the
 same size if no value is negative, so that a narrow bit-field holds all values.
 
+## Floating point
+
+Single precision uses the FPU. Double precision uses the runtime library.
+`-msoft-float` makes single precision use the library too. Arguments are in the
+same registers with and without the FPU, so both kinds of object can be linked.
+
+The FPU differs from IEEE 754 in these points:
+
+- Addition, subtraction, multiplication, division and multiply-add replace
+  denormal operands and results by zero. Comparisons do not, so `a != b` does
+  not say that `a - b` is not zero. The default is
+  `-fdenormal-fp-math-f32=dynamic`, which stops the optimizer from assuming
+  either behaviour.
+- The optimizer can still remove or narrow an operation if the result is the
+  same without denormals: `x * 1.0f` becomes `x`, and `(float)((double)x * 3.0)`
+  becomes a single-precision product. A denormal `x` then gives a different
+  result from the one without the optimization.
+- A comparison with a quiet NaN does not set the invalid flag, also for `<`,
+  `<=`, `>` and `>=`.
+
+`madd.f` and `msub.f` round once. Clang uses them for `a * b + c` in one
+expression unless `-ffp-contract=off` is given, and for `fmaf` with
+`-fno-math-errno`. By default, a math function may set `errno`, so `fmaf` and
+`lrintf` are calls to the C math library.
+
+`__builtin_tricore_updfl` sets the rounding mode and the flags of the FPU. The
+compiler assumes that the mode is round-to-nearest, except in code with
+`-frounding-math` or `#pragma STDC FENV_ACCESS ON`. The runtime library always
+rounds to nearest.
+
+## Atomic operations
+
+Atomic operations of 1, 2 and 4 bytes are lock-free. Loads and stores are single
+instructions. The others use `cmpswap.w`, `swap.w` and `swapmsk.w` on the
+aligned word that contains the object, also if the object is smaller than a
+word.
+
+| Order | Barrier |
+| --- | --- |
+| Relaxed | None |
+| Acquire, consume | `dsync` after the operation |
+| Release | `dsync` before the operation |
+| Acquire and release | `dsync` before and after the operation |
+| Sequentially consistent | `dsync` before and after the operation, but only after a load |
+| `atomic_thread_fence` | `dsync` |
+| `atomic_signal_fence` | None, it only stops the compiler |
+
+Operations on 8 bytes call functions such as `__atomic_load`, or
+`__atomic_load_8` if the object has 8-byte alignment. They are not lock-free.
+
+`dsync` does not change the data cache, and the caches of the cores are not
+coherent. Objects that several cores share, atomic or not, must be in memory
+that the cores do not cache. The section and its address are up to the program.
+
+A peripheral register can need a certain access width. Use `volatile` for it, or
+`__builtin_tricore_ldmst` to change some bits of a word atomically.
+
 ## Builtins
 
 The prototypes need no header.
@@ -95,9 +153,45 @@ The prototypes need no header.
 | `unsigned __builtin_tricore_crc32b_w(unsigned crc, unsigned data)` | `crc32b.w` |
 | `unsigned __builtin_tricore_crc32l_w(unsigned crc, unsigned data)` | `crc32l.w` |
 | `unsigned __builtin_tricore_parity(unsigned value)` | `parity` |
+| `void __builtin_tricore_updfl(unsigned value)` | `updfl`, bits 15 to 8 select the bits that bits 7 to 0 replace |
+| `void __builtin_tricore_ldmst(volatile unsigned *p, unsigned value, unsigned mask)` | `ldmst` |
+| `unsigned __builtin_tricore_swapmsk_w(volatile unsigned *p, unsigned value, unsigned mask)` | `swapmsk.w`, returns the old word |
 
 `address` is a constant multiple of 4 up to `0xfffc`. `number` is a constant up
 to 255. `mtcr` does not add the `isync` that the architecture requires after it.
+
+### DSP builtins
+
+There is a builtin for each DSP instruction on data registers that C cannot
+express: packed bytes and halfwords, fractions, saturation, and the searches and
+conversions that go with them. Packed values have the type `int`, with the first
+element in the low bits. `clang/include/clang/Basic/BuiltinsTriCoreDSP.td` lists
+all of them with their types.
+
+The name is `__builtin_tricore_` and the mnemonic, with `_` for a dot:
+
+- `_e` follows if the accumulator or the result has 64 bits and the instruction
+  also has a 32-bit form: `madds_e`, `mul_q_e`.
+- The halves of the operands follow: `mul_h_ul(a, b, n)` is `mul.h` with `b ul`,
+  and `madd_q_ll(d, a, b, n)` is `madd.q` with `a l` and `b l`.
+- The last argument `n` is the shift of the product, and a constant 0 or 1.
+
+```
+// Dot product of packed Q15 values. The sum has 47 fraction bits.
+long long dot(const int *a, const int *b, int n) {
+  long long sum = 0;
+  for (int i = 0; i < n; i++)
+    sum = __builtin_tricore_maddm_h_ul(sum, a[i], b[i], 1);
+  return sum;
+}
+```
+
+The overflow flags in PSW are not available to the program. `pack` has no
+builtin, because it rounds with the carry flag.
+
+Ordinary C also gives DSP instructions: `madd` and `msub` with a 64-bit sum for
+`sum + (long long)a * b`, `extr` and `insert` for bit-fields, and `sat.b`,
+`sat.h` and `adds` for the usual ways to write saturation.
 
 ## Inline assembly
 
@@ -113,8 +207,8 @@ The width is one digit from `1` to `9` or `a` (10) to `g` (16), as in `Ks9` and
 
 ## Runtime library
 
-Floating-point, 64-bit division and other operations without an instruction call
-functions of the compiler-rt builtins. Build the library with Clang:
+Double precision, 64-bit division and other operations without an instruction
+call functions of the compiler-rt builtins. Build the library with Clang:
 
 ```
 cmake -G Ninja -S llvm -B build -C clang/cmake/caches/BaremetalTriCore.cmake \
@@ -135,11 +229,12 @@ Some functions must come from elsewhere:
 | `memcpy`, `memmove`, `memset` | Copies and initialization, also in freestanding code | C library or the program |
 | `sqrtf`, `fmodf` and others | The math builtins | C math library |
 | `abort` | `__builtin_trap`, and overflow with `-ftrapv` | C library or the program |
-| `__atomic_load_4` and others | Every atomic operation | The program |
+| `__atomic_load_8`, `__atomic_load` and others | Atomic operations on more than 4 bytes | The program |
 
 The atomic functions must be atomic for all cores that share the memory. The
-compiler-rt file `atomic.c` is not in the library, because its locks are
-themselves atomic operations and would call these functions again.
+compiler-rt file `atomic.c` is not in the library. It waits for a lock, so an
+interrupt handler that needs the lock of the code that it interrupted waits
+forever. The locks would also have to be in memory that no core caches.
 
 The library has no startup code. Reset, the context save areas, the stack, the
 copy of initialized data, the clearing of `.bss` and the watchdogs belong to the
@@ -153,4 +248,5 @@ the compiler can call.
 - There is no attribute for interrupt or trap handlers.
 - C++ exceptions are off, and the target does not support them. Thread-local
   variables are an error.
-- All floating-point and atomic operations call library functions.
+- The compiler does not use the `loop` instruction or packed arithmetic on its
+  own.
