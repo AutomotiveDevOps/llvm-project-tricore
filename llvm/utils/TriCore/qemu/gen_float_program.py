@@ -69,6 +69,8 @@ static float FMA(float a, float b, float c) {
   return f != f || f == 0 ? f : __builtin_fmaf(a, b, c);
 }
 #endif
+/* LLVM does not define the sign of a NaN that arithmetic gives. Clear it. */
+#define SIGN(x) flt(bits(x))
 #define F2I(x) ({ float t_ = (x); t_ > -2e9f && t_ < 2e9f ? (int)t_ : 7; })
 #define F2U(x) ({ float t_ = (x); t_ > -1.0f && t_ < 4e9f ? (u32)t_ : 9u; })
 """
@@ -102,7 +104,7 @@ class Generator:
         if kind == 13:
             return f"__builtin_fabsf({a})"
         if kind == 14:
-            return f"__builtin_copysignf({a},{self.real(depth - 1)})"
+            return f"__builtin_copysignf({a},SIGN({self.real(depth - 1)}))"
         if kind == 15:
             return f"({self.condition(depth - 1)}?{a}:{self.real(depth - 1)})"
         if kind == 16:
@@ -121,7 +123,9 @@ class Generator:
             a, b = self.real(depth - 1), self.real(depth - 1)
             return f"!({a}{r.choice(COMPARISONS[:4])}{b})"
         if kind == 7:
-            return f"!!__builtin_{r.choice(CLASSES)}({self.real(depth - 1)})"
+            name = r.choice(CLASSES)
+            a = self.real(depth - 1)
+            return f"!!__builtin_{name}({f'SIGN({a})' if name == 'signbit' else a})"
         if depth <= 0:
             return f"u&{1 << r.randrange(9)}"
         a, b = self.condition(depth - 1), self.condition(depth - 1)
