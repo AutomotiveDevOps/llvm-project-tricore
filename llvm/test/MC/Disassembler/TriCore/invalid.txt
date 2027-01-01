@@ -1,0 +1,24 @@
+# Words that are no instruction are skipped with the length that bit 0 gives.
+# Reference: TC-MC-006, TC-ISA-009.
+
+# RUN: llvm-mc -triple=tricore -mcpu=tc162p -disassemble %s 2>&1 \
+# RUN:   | FileCheck %s
+
+# CHECK: [[#@LINE+1]]:1: warning: invalid instruction encoding
+0x00 0x10
+# A register pair with an odd number: ld.d %e1, [%a2]0
+# CHECK: [[#@LINE+1]]:1: warning: invalid instruction encoding
+0x09 0x21 0x40 0x09
+# A reserved field that is not zero: add %d1, %d2, %d3
+# CHECK: [[#@LINE+1]]:1: warning: invalid instruction encoding
+0x0b 0x32 0x04 0x10
+# A multiply shift of 2: madd.h %e2, %e4, %d6, %d7ul, 2
+# CHECK: [[#@LINE+1]]:1: warning: invalid instruction encoding
+0x83 0x76 0x62 0x24
+# A valid instruction, so that decoding goes on after an invalid word.
+0x00 0x00
+# The first half of a 32-bit instruction at the end of the data
+# CHECK: [[#@LINE+1]]:1: warning: invalid instruction encoding
+0x0b 0x32
+
+# CHECK: nop
