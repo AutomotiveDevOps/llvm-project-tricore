@@ -229,9 +229,7 @@ RELATIONS:
 [REQUIREMENT]
 UID: TC-QA-010
 STATUS: Proposed
-TITLE: >>>
-Support reproducible builds without embedding uncontrolled host paths, wall-clock timestamps or random seeds in release outputs.
-<<<
+TITLE: Support reproducible builds without embedding uncontrolled host paths, wall-clock timestamps or random seeds in release outputs.
 STATEMENT: >>>
 The toolchain shall support reproducible builds without embedding uncontrolled host paths, wall-clock timestamps or random seeds in release outputs.
 <<<
