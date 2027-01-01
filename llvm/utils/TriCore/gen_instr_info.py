@@ -67,7 +67,7 @@ SIDE_EFFECTS = re.compile(
 # The instructions that an intrinsic selects. TableGen takes the memory effect
 # from the pattern, because LLVM treats an unknown effect as a memory access.
 INTRINSICS = re.compile(
-    r"(DEBUG|DISABLE|DSYNC|ENABLE|ISYNC|MFCR|MTCR|NOP|RESTORE|WAIT)$"
+    r"(DEBUG|DISABLE|DSYNC|ENABLE|ISYNC|MFCR|MTCR|NOP|RESTORE|UPDFL|WAIT)$"
 )
 
 
@@ -220,6 +220,8 @@ def definition(row):
     if ties:
         lets.append('Constraints = "%s"' % ", ".join(ties))
     if row["unit"] == "FPU":
+        # UPDFL writes the flags, but it does not raise an exception.
+        lets += ["mayRaiseFPException = 1"] * (mnemonic != "UPDFL")
         lets.append("Predicates = [HasFPU]")
 
     text = []

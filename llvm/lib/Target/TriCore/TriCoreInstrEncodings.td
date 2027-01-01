@@ -133,7 +133,7 @@ def ADD_B_RR : FormatRR<0x0B, 0x40,
     "add.b", "$c, $a, $b"> { let n = 0; }
 
 // ADD.F, page 3-404
-let Defs = [PSW], Predicates = [HasFPU] in
+let Defs = [PSW], mayRaiseFPException = 1, Predicates = [HasFPU] in
 def ADD_F_RRR : FormatRRR<0x6B, 0x2,
     (outs DR:$c), (ins DR:$d, DR:$a),
     "add.f", "$c, $d, $a"> { let n = 1; let b = 0; }
@@ -578,7 +578,7 @@ def CMOVN_SRR : FormatSRR<0x6A,
     "cmovn", "$a, %d15, $b">;
 
 // CMP.F, page 3-405
-let Defs = [PSW], Predicates = [HasFPU] in
+let Defs = [PSW], mayRaiseFPException = 1, Predicates = [HasFPU] in
 def CMP_F_RR : FormatRR<0x4B, 0x00,
     (outs DR:$c), (ins DR:$a, DR:$b),
     "cmp.f", "$c, $a, $b"> { let n = 1; }
@@ -672,7 +672,7 @@ def DIV_RR : FormatRR<0x4B, 0x20,
     "div", "$c, $a, $b"> { let n = 1; }
 
 // DIV.F, page 3-406
-let Defs = [PSW], Predicates = [HasFPU] in
+let Defs = [PSW], mayRaiseFPException = 1, Predicates = [HasFPU] in
 def DIV_F_RR : FormatRR<0x4B, 0x05,
     (outs DR:$c), (ins DR:$a, DR:$b),
     "div.f", "$c, $a, $b"> { let n = 1; }
@@ -854,43 +854,43 @@ def FRET_SYS : FormatSYS<0x0D, 0x03,
     "fret", ""> { let a = 0; }
 
 // FTOHP, page 3-413
-let Defs = [PSW], Constraints = "$a = $a_wb", Predicates = [HasFPU] in
+let Defs = [PSW], Constraints = "$a = $a_wb", mayRaiseFPException = 1, Predicates = [HasFPU] in
 def FTOHP_RR : FormatRR<0x4B, 0x25,
     (outs DR:$c, DR:$a_wb), (ins DR:$a),
     "ftohp", "$c, $a"> { let n = 1; let b = 0; }
 
 // FTOI, page 3-407
-let Defs = [PSW], Predicates = [HasFPU] in
+let Defs = [PSW], mayRaiseFPException = 1, Predicates = [HasFPU] in
 def FTOI_RR : FormatRR<0x4B, 0x10,
     (outs DR:$c), (ins DR:$a),
     "ftoi", "$c, $a"> { let n = 1; let b = 0; }
 
 // FTOIZ, page 3-408
-let Defs = [PSW], Predicates = [HasFPU] in
+let Defs = [PSW], mayRaiseFPException = 1, Predicates = [HasFPU] in
 def FTOIZ_RR : FormatRR<0x4B, 0x13,
     (outs DR:$c), (ins DR:$a),
     "ftoiz", "$c, $a"> { let n = 1; let b = 0; }
 
 // FTOQ31, page 3-409
-let Defs = [PSW], Predicates = [HasFPU] in
+let Defs = [PSW], mayRaiseFPException = 1, Predicates = [HasFPU] in
 def FTOQ31_RR : FormatRR<0x4B, 0x11,
     (outs DR:$c), (ins DR:$a, DR:$b),
     "ftoq31", "$c, $a, $b"> { let n = 1; }
 
 // FTOQ31Z, page 3-410
-let Defs = [PSW], Predicates = [HasFPU] in
+let Defs = [PSW], mayRaiseFPException = 1, Predicates = [HasFPU] in
 def FTOQ31Z_RR : FormatRR<0x4B, 0x18,
     (outs DR:$c), (ins DR:$a, DR:$b),
     "ftoq31z", "$c, $a, $b"> { let n = 1; }
 
 // FTOU, page 3-411
-let Defs = [PSW], Predicates = [HasFPU] in
+let Defs = [PSW], mayRaiseFPException = 1, Predicates = [HasFPU] in
 def FTOU_RR : FormatRR<0x4B, 0x12,
     (outs DR:$c), (ins DR:$a),
     "ftou", "$c, $a"> { let n = 1; let b = 0; }
 
 // FTOUZ, page 3-412
-let Defs = [PSW], Predicates = [HasFPU] in
+let Defs = [PSW], mayRaiseFPException = 1, Predicates = [HasFPU] in
 def FTOUZ_RR : FormatRR<0x4B, 0x17,
     (outs DR:$c), (ins DR:$a),
     "ftouz", "$c, $a"> { let n = 1; let b = 0; }
@@ -917,7 +917,7 @@ def GE_U_RR : FormatRR<0x0B, 0x15,
     "ge.u", "$c, $a, $b"> { let n = 0; }
 
 // HPTOF, page 3-415
-let Defs = [PSW], Predicates = [HasFPU] in
+let Defs = [PSW], mayRaiseFPException = 1, Predicates = [HasFPU] in
 def HPTOF_RR : FormatRR<0x4B, 0x24,
     (outs DR:$c), (ins DR:$a),
     "hptof", "$c, $a"> { let n = 1; let b = 0; }
@@ -973,7 +973,7 @@ def ISYNC_SYS : FormatSYS<0x0D, 0x13,
     "isync", ""> { let a = 0; }
 
 // ITOF, page 3-417
-let Defs = [PSW], Predicates = [HasFPU] in
+let Defs = [PSW], mayRaiseFPException = 1, Predicates = [HasFPU] in
 def ITOF_RR : FormatRR<0x4B, 0x14,
     (outs DR:$c), (ins DR:$a),
     "itof", "$c, $a"> { let n = 1; let b = 0; }
@@ -1736,7 +1736,7 @@ def MADD_RRR2_EEDD : FormatRRR2<0x03, 0x6A,
     "madd", "$c, $d, $a, $b">;
 
 // MADD.F, page 3-418
-let Defs = [PSW], Predicates = [HasFPU] in
+let Defs = [PSW], mayRaiseFPException = 1, Predicates = [HasFPU] in
 def MADD_F_RRR : FormatRRR<0x6B, 0x6,
     (outs DR:$c), (ins DR:$d, DR:$a, DR:$b),
     "madd.f", "$c, $d, $a, $b"> { let n = 1; }
@@ -2288,7 +2288,7 @@ def MSUB_RRR2_EEDD : FormatRRR2<0x23, 0x6A,
     "msub", "$c, $d, $a, $b">;
 
 // MSUB.F, page 3-420
-let Defs = [PSW], Predicates = [HasFPU] in
+let Defs = [PSW], mayRaiseFPException = 1, Predicates = [HasFPU] in
 def MSUB_F_RRR : FormatRRR<0x6B, 0x7,
     (outs DR:$c), (ins DR:$d, DR:$a, DR:$b),
     "msub.f", "$c, $d, $a, $b"> { let n = 1; }
@@ -2696,7 +2696,7 @@ def MUL_RR2_EDD : FormatRR2<0x73, 0x06A,
     "mul", "$c, $a, $b">;
 
 // MUL.F, page 3-422
-let Defs = [PSW], Predicates = [HasFPU] in
+let Defs = [PSW], mayRaiseFPException = 1, Predicates = [HasFPU] in
 def MUL_F_RR : FormatRR<0x4B, 0x04,
     (outs DR:$c), (ins DR:$a, DR:$b),
     "mul.f", "$c, $a, $b"> { let n = 1; }
@@ -3024,13 +3024,13 @@ def POPCNT_W_RR : FormatRR<0x4B, 0x22,
     "popcnt.w", "$c, $a"> { let n = 0; let b = 0; }
 
 // Q31TOF, page 3-423
-let Defs = [PSW], Predicates = [HasFPU] in
+let Defs = [PSW], mayRaiseFPException = 1, Predicates = [HasFPU] in
 def Q31TOF_RR : FormatRR<0x4B, 0x15,
     (outs DR:$c), (ins DR:$a, DR:$b),
     "q31tof", "$c, $a, $b"> { let n = 1; }
 
 // QSEED.F, page 3-424
-let Defs = [PSW], Predicates = [HasFPU] in
+let Defs = [PSW], mayRaiseFPException = 1, Predicates = [HasFPU] in
 def QSEED_F_RR : FormatRR<0x4B, 0x19,
     (outs DR:$c), (ins DR:$a),
     "qseed.f", "$c, $a"> { let n = 1; let b = 0; }
@@ -3648,7 +3648,7 @@ def SUB_B_RR : FormatRR<0x0B, 0x48,
     "sub.b", "$c, $a, $b"> { let n = 0; }
 
 // SUB.F, page 3-425
-let Defs = [PSW], Predicates = [HasFPU] in
+let Defs = [PSW], mayRaiseFPException = 1, Predicates = [HasFPU] in
 def SUB_F_RRR : FormatRRR<0x6B, 0x3,
     (outs DR:$c), (ins DR:$d, DR:$a),
     "sub.f", "$c, $d, $a"> { let n = 1; let b = 0; }
@@ -3777,13 +3777,13 @@ def UNPACK_RR : FormatRR<0x4B, 0x08,
     "unpack", "$c, $a"> { let n = 0; let b = 0; }
 
 // UPDFL, page 3-426
-let hasSideEffects = 1, Defs = [PSW], Predicates = [HasFPU] in
+let hasSideEffects = 1, mayLoad = ?, mayStore = ?, Defs = [PSW], Predicates = [HasFPU] in
 def UPDFL_RR : FormatRR<0x4B, 0x0C,
     (outs), (ins DR:$a),
     "updfl", "$a"> { let c = 0; let n = 1; let b = 0; }
 
 // UTOF, page 3-427
-let Defs = [PSW], Predicates = [HasFPU] in
+let Defs = [PSW], mayRaiseFPException = 1, Predicates = [HasFPU] in
 def UTOF_RR : FormatRR<0x4B, 0x16,
     (outs DR:$c), (ins DR:$a),
     "utof", "$c, $a"> { let n = 1; let b = 0; }
