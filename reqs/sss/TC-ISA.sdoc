@@ -1,0 +1,316 @@
+[DOCUMENT]
+TITLE: Architectural model and instruction inventory
+UID: DOC-TC-ISA
+VERSION: 0.1.0
+DATE: 2027-01-01
+OPTIONS:
+  MARKUP: Markdown
+
+[GRAMMAR]
+IMPORT_FROM_FILE: grammar.sgra
+
+[REQUIREMENT]
+UID: TC-ISA-001
+STATUS: Proposed
+TITLE: Implement 32-bit addresses, little-endian byte order and both legal instruction lengths.
+STATEMENT: The toolchain shall implement 32-bit addresses, little-endian byte order and both legal instruction lengths.
+GATE: G1
+METHOD: T
+ACCEPTANCE_FACTOR: MC byte vectors, pointer layout tests and mixed-width instruction streams match approved architecture expectations.
+AF_UID: AF-TC-ISA-001
+REFERENCE: R01,R02
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:194
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-ISA
+- TYPE: Parent
+  VALUE: TC-GATE-G1
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: ATS-02
+- TYPE: Parent
+  VALUE: R01
+- TYPE: Parent
+  VALUE: R02
+
+[REQUIREMENT]
+UID: TC-ISA-002
+STATUS: Proposed
+TITLE: Model all architectural data and address registers and legal paired/subregister forms.
+STATEMENT: The toolchain shall model all architectural data and address registers and legal paired/subregister forms.
+GATE: G1
+METHOD: T
+ACCEPTANCE_FACTOR: Register enumeration, alias overlap and invalid-pair tests cover every documented register form.
+AF_UID: AF-TC-ISA-002
+REFERENCE: R01,R02,R03 §2.1
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:195
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-ISA
+- TYPE: Parent
+  VALUE: TC-GATE-G1
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: ATS-02
+- TYPE: Parent
+  VALUE: R01
+- TYPE: Parent
+  VALUE: R02
+- TYPE: Parent
+  VALUE: R03
+
+[REQUIREMENT]
+UID: TC-ISA-003
+STATUS: Proposed
+TITLE: >>>
+Model implicit operands and side effects including status, carry, saturation and context-control state wherever applicable.
+<<<
+STATEMENT: >>>
+The toolchain shall model implicit operands and side effects including status, carry, saturation and context-control state wherever applicable.
+<<<
+GATE: G1
+METHOD: T,I
+ACCEPTANCE_FACTOR: Every inventory form has reviewed read/write/implicit-def metadata; MIR and optimizer tests protect dependent uses.
+AF_UID: AF-TC-ISA-003
+REFERENCE: R01,R02
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:196
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-ISA
+- TYPE: Parent
+  VALUE: TC-GATE-G1
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: ATS-02
+- TYPE: Parent
+  VALUE: R01
+- TYPE: Parent
+  VALUE: R02
+
+[REQUIREMENT]
+UID: TC-ISA-004
+STATUS: Proposed
+TITLE: Create a machine-readable TC1.6.2 instruction inventory with one entry per distinct encoding/operand form.
+STATEMENT: >>>
+The toolchain shall create a machine-readable TC1.6.2 instruction inventory with one entry per distinct encoding/operand form.
+<<<
+GATE: G0
+METHOD: I,A
+ACCEPTANCE_FACTOR: >>>
+Independent review reconciles inventory to all manual instruction and encoding tables; discrepancies are closed or blocked.
+<<<
+AF_UID: AF-TC-ISA-004
+REFERENCE: R02
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:197
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-ISA
+- TYPE: Parent
+  VALUE: TC-GATE-G0
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: ATS-02
+- TYPE: Parent
+  VALUE: R02
+
+[REQUIREMENT]
+UID: TC-ISA-005
+STATUS: Proposed
+TITLE: >>>
+Record form ID, mnemonic, length, bit mask/value, fields, signedness, scaling, constraints, features, side effects, reference and verification status.
+<<<
+STATEMENT: >>>
+The toolchain shall record form ID, mnemonic, length, bit mask/value, fields, signedness, scaling, constraints, features, side effects, reference and verification status.
+<<<
+GATE: G1
+METHOD: T
+ACCEPTANCE_FACTOR: Schema checks every inventory entry; no missing mandatory field or duplicate ID.
+AF_UID: AF-TC-ISA-005
+REFERENCE: R01,R02,R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:198
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-ISA
+- TYPE: Parent
+  VALUE: TC-GATE-G1
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: ATS-02
+- TYPE: Parent
+  VALUE: R01
+- TYPE: Parent
+  VALUE: R02
+- TYPE: Parent
+  VALUE: R20
+
+[REQUIREMENT]
+UID: TC-ISA-006
+STATUS: Proposed
+TITLE: Derive or cross-check TableGen encoding/decoding definitions against the inventory.
+STATEMENT: The toolchain shall derive or cross-check TableGen encoding/decoding definitions against the inventory.
+GATE: G1
+METHOD: T
+ACCEPTANCE_FACTOR: CI rejects unexplained differences or ambiguous encodings; manual overrides carry rationale and tests.
+AF_UID: AF-TC-ISA-006
+REFERENCE: R02,R09
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:199
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-ISA
+- TYPE: Parent
+  VALUE: TC-GATE-G1
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: ATS-02
+- TYPE: Parent
+  VALUE: R02
+- TYPE: Parent
+  VALUE: R09
+
+[REQUIREMENT]
+UID: TC-ISA-007
+STATUS: Proposed
+TITLE: Implement every documented encoding legal for the TC1.6.2P profile, including privileged/system and DSP instructions.
+STATEMENT: >>>
+The toolchain shall implement every documented encoding legal for the TC1.6.2P profile, including privileged/system and DSP instructions.
+<<<
+GATE: G4
+METHOD: T,I
+ACCEPTANCE_FACTOR: Inventory report shows 100% legal-form assembler and disassembler coverage, with no unresolved mandatory forms.
+AF_UID: AF-TC-ISA-007
+REFERENCE: R01,R02,R04
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:200
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-ISA
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: ATS-02
+- TYPE: Parent
+  VALUE: R01
+- TYPE: Parent
+  VALUE: R02
+- TYPE: Parent
+  VALUE: R04
+
+[REQUIREMENT]
+UID: TC-ISA-008
+STATUS: Proposed
+TITLE: Inventory optional architectural extensions not present on the selected implementation and gate them correctly.
+STATEMENT: >>>
+The toolchain shall inventory optional architectural extensions not present on the selected implementation and gate them correctly.
+<<<
+GATE: G4
+METHOD: T
+ACCEPTANCE_FACTOR: >>>
+Unsupported forms are rejected in assembly and not emitted by codegen; disassembler identifies unavailable encodings according to documented policy.
+<<<
+AF_UID: AF-TC-ISA-008
+REFERENCE: R01,R02,R04
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:201
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-ISA
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: ATS-02
+- TYPE: Parent
+  VALUE: R01
+- TYPE: Parent
+  VALUE: R02
+- TYPE: Parent
+  VALUE: R04
+
+[REQUIREMENT]
+UID: TC-ISA-009
+STATUS: Proposed
+TITLE: Detect encoding overlaps, reserved values, width ambiguity and invalid operand combinations.
+STATEMENT: The toolchain shall detect encoding overlaps, reserved values, width ambiguity and invalid operand combinations.
+GATE: G1
+METHOD: A,T
+ACCEPTANCE_FACTOR: Mask-intersection analysis passes or documents intentional aliases with deterministic decode rules.
+AF_UID: AF-TC-ISA-009
+REFERENCE: R02
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:202
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-ISA
+- TYPE: Parent
+  VALUE: TC-GATE-G1
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: ATS-02
+- TYPE: Parent
+  VALUE: R02
+
+[REQUIREMENT]
+UID: TC-ISA-010
+STATUS: Proposed
+TITLE: >>>
+Define a semantics coverage disposition per form: generic codegen, target intrinsic, inline/standalone assembly only, or unavailable.
+<<<
+STATEMENT: >>>
+The toolchain shall define a semantics coverage disposition per form: generic codegen, target intrinsic, inline/standalone assembly only, or unavailable.
+<<<
+GATE: G4
+METHOD: T,I
+ACCEPTANCE_FACTOR: Every inventory row has a justified disposition; all mandatory codegen/intrinsic mappings have passing tests.
+AF_UID: AF-TC-ISA-010
+REFERENCE: R02,R09,R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:203
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-ISA
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: ATS-02
+- TYPE: Parent
+  VALUE: R02
+- TYPE: Parent
+  VALUE: R09
+- TYPE: Parent
+  VALUE: R20
+
+[REQUIREMENT]
+UID: TC-ISA-011
+STATUS: Proposed
+TITLE: Generate instruction and feature documentation from the same approved inventory or verify it against that inventory.
+STATEMENT: >>>
+The toolchain shall generate instruction and feature documentation from the same approved inventory or verify it against that inventory.
+<<<
+GATE: G4
+METHOD: T,I
+ACCEPTANCE_FACTOR: Published supported-form list matches tested coverage and makes no unsupported completeness claim.
+AF_UID: AF-TC-ISA-011
+REFERENCE: R02,R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:204
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-ISA
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: ATS-02
+- TYPE: Parent
+  VALUE: R02
+- TYPE: Parent
+  VALUE: R20
+
