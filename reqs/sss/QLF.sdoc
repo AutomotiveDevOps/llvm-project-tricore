@@ -1,0 +1,425 @@
+[DOCUMENT]
+TITLE: Qualification provisions
+UID: DOC-QLF
+VERSION: 0.1.0
+DATE: 2027-01-01
+OPTIONS:
+  MARKUP: Markdown
+
+[GRAMMAR]
+IMPORT_FROM_FILE: grammar.sgra
+
+[REQUIREMENT]
+UID: TC-QLF-001
+STATUS: Proposed
+TITLE: Independent encoding evidence
+STATEMENT: >>>
+A test which merely assembles and disassembles using two components generated from the same TableGen definition does not independently establish correct ISA encoding.
+<<<
+ACCEPTANCE_FACTOR: >>>
+A test which merely assembles and disassembles using two components generated from the same TableGen definition does not independently establish correct ISA encoding.
+<<<
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:435
+RELATIONS:
+- TYPE: Parent
+  VALUE: ATS-02
+- TYPE: Parent
+  VALUE: TC-FAM-ISA
+- TYPE: Parent
+  VALUE: TC-FAM-MC
+
+[REQUIREMENT]
+UID: TC-QLF-002
+STATUS: Proposed
+TITLE: Oracle mismatch handling
+STATEMENT: >>>
+A GNU/QEMU mismatch is an anomaly, not automatic evidence that LLVM is wrong; the controlling specification and silicon evidence resolve the conflict.
+<<<
+ACCEPTANCE_FACTOR: >>>
+A GNU/QEMU mismatch is an anomaly, not automatic evidence that LLVM is wrong; the controlling specification and silicon evidence resolve the conflict.
+<<<
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:435
+RELATIONS:
+- TYPE: Parent
+  VALUE: ATS-10
+- TYPE: Parent
+  VALUE: TC-FAM-QA
+
+[REQUIREMENT]
+UID: TC-QLF-003
+STATUS: Proposed
+TITLE: Specification-derived golden encodings
+STATEMENT: The verification team shall use Specification-derived golden encodings for ISA field and byte correctness.
+ACCEPTANCE_FACTOR: Reviewed manually or generated from independently reviewed equations
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:441
+RELATIONS:
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: TC-FAM-CM
+
+[REQUIREMENT]
+UID: TC-QLF-004
+STATUS: Proposed
+TITLE: GNU assembler/object tools
+STATEMENT: The verification team shall use GNU assembler/object tools for Encoding, relocation and syntax comparison.
+ACCEPTANCE_FACTOR: GNU defects and version-specific extensions must be considered
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:442
+RELATIONS:
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: TC-FAM-CM
+
+[REQUIREMENT]
+UID: TC-QLF-005
+STATUS: Proposed
+TITLE: GNU C/C++ compiler
+STATEMENT: The verification team shall use GNU C/C++ compiler for ABI and differential execution.
+ACCEPTANCE_FACTOR: Compiler-specific behavior is not necessarily normative
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:443
+RELATIONS:
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: TC-FAM-CM
+
+[REQUIREMENT]
+UID: TC-QLF-006
+STATUS: Proposed
+TITLE: LLVM regression tests
+STATEMENT: The verification team shall use LLVM regression tests for Regression prevention and internal invariants.
+ACCEPTANCE_FACTOR: Does not by itself establish hardware correctness
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:444
+RELATIONS:
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: TC-FAM-CM
+
+[REQUIREMENT]
+UID: TC-QLF-007
+STATUS: Proposed
+TITLE: ISA emulator
+STATEMENT: The verification team shall use ISA emulator for Large-scale deterministic execution.
+ACCEPTANCE_FACTOR: Only validated instruction subset; not a timing or peripheral oracle
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:445
+RELATIONS:
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: TC-FAM-CM
+
+[REQUIREMENT]
+UID: TC-QLF-008
+STATUS: Proposed
+TITLE: TC334/TC375 silicon
+STATEMENT: The verification team shall use TC334/TC375 silicon for Final execution and ABI confirmation.
+ACCEPTANCE_FACTOR: Limited to tested devices/steppings and configurations
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:446
+RELATIONS:
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: TC-FAM-CM
+
+[REQUIREMENT]
+UID: TC-QLF-009
+STATUS: Proposed
+TITLE: Instruction-form acceptance algorithm
+STATEMENT: For each legal form in the reviewed inventory:
+ACCEPTANCE_FACTOR: For each legal form in the reviewed inventory:
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:487
+RELATIONS:
+- TYPE: Parent
+  VALUE: ATS-02
+- TYPE: Parent
+  VALUE: TC-ISA-007
+- TYPE: Parent
+  VALUE: TC-FAM-ISA
+
+[REQUIREMENT]
+UID: TC-QLF-010
+STATUS: Proposed
+TITLE: Instruction-form acceptance step 1
+STATEMENT: >>>
+1. Select at least one manually verified golden byte sequence and record reference section/page, encoding figure and operand values.
+<<<
+ACCEPTANCE_FACTOR: >>>
+1. Select at least one manually verified golden byte sequence and record reference section/page, encoding figure and operand values.
+<<<
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:489
+RELATIONS:
+- TYPE: Parent
+  VALUE: ATS-02
+- TYPE: Parent
+  VALUE: TC-MC-003
+- TYPE: Parent
+  VALUE: TC-FAM-MC
+
+[REQUIREMENT]
+UID: TC-QLF-011
+STATUS: Proposed
+TITLE: Instruction-form acceptance step 2
+STATEMENT: >>>
+2. Test register boundaries, register-pair alignment, immediate minimum/maximum, zero and representative interior values, and illegal adjacent values.
+<<<
+ACCEPTANCE_FACTOR: >>>
+2. Test register boundaries, register-pair alignment, immediate minimum/maximum, zero and representative interior values, and illegal adjacent values.
+<<<
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:490
+RELATIONS:
+- TYPE: Parent
+  VALUE: ATS-02
+- TYPE: Parent
+  VALUE: TC-MC-003
+- TYPE: Parent
+  VALUE: TC-FAM-MC
+
+[REQUIREMENT]
+UID: TC-QLF-012
+STATUS: Proposed
+TITLE: Instruction-form acceptance step 3
+STATEMENT: >>>
+3. Test all finite operand combinations when practicable; otherwise record the coverage method, seed, equivalence classes and why the reduction is sufficient.
+<<<
+ACCEPTANCE_FACTOR: >>>
+3. Test all finite operand combinations when practicable; otherwise record the coverage method, seed, equivalence classes and why the reduction is sufficient.
+<<<
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:491
+RELATIONS:
+- TYPE: Parent
+  VALUE: ATS-02
+- TYPE: Parent
+  VALUE: TC-MC-003
+- TYPE: Parent
+  VALUE: TC-FAM-MC
+
+[REQUIREMENT]
+UID: TC-QLF-013
+STATUS: Proposed
+TITLE: Instruction-form acceptance step 4
+STATEMENT: 4. Assemble with LLVM and compare to the independent golden bytes; compare with GNU for the shared syntax subset.
+ACCEPTANCE_FACTOR: 4. Assemble with LLVM and compare to the independent golden bytes; compare with GNU for the shared syntax subset.
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:492
+RELATIONS:
+- TYPE: Parent
+  VALUE: ATS-02
+- TYPE: Parent
+  VALUE: TC-MC-003
+- TYPE: Parent
+  VALUE: TC-FAM-MC
+
+[REQUIREMENT]
+UID: TC-QLF-014
+STATUS: Proposed
+TITLE: Instruction-form acceptance step 5
+STATEMENT: 5. Decode the bytes with LLVM, check the expected mnemonic/operands and reassemble with explicit form selection.
+ACCEPTANCE_FACTOR: 5. Decode the bytes with LLVM, check the expected mnemonic/operands and reassemble with explicit form selection.
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:493
+RELATIONS:
+- TYPE: Parent
+  VALUE: ATS-02
+- TYPE: Parent
+  VALUE: TC-MC-003
+- TYPE: Parent
+  VALUE: TC-FAM-MC
+
+[REQUIREMENT]
+UID: TC-QLF-015
+STATUS: Proposed
+TITLE: Instruction-form acceptance step 6
+STATEMENT: 6. Test ISA/feature rejection where applicable, reserved bit patterns, truncation and mixed-width boundaries.
+ACCEPTANCE_FACTOR: 6. Test ISA/feature rejection where applicable, reserved bit patterns, truncation and mixed-width boundaries.
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:494
+RELATIONS:
+- TYPE: Parent
+  VALUE: ATS-02
+- TYPE: Parent
+  VALUE: TC-MC-003
+- TYPE: Parent
+  VALUE: TC-FAM-MC
+
+[REQUIREMENT]
+UID: TC-QLF-016
+STATUS: Proposed
+TITLE: Instruction-form acceptance step 7
+STATEMENT: >>>
+7. If selected by codegen or intrinsic, verify semantic execution with boundary inputs on a validated execution oracle and representative hardware. Privileged instructions require a controlled fixture; unexecuted forms must retain an explicit evidence status.
+<<<
+ACCEPTANCE_FACTOR: >>>
+7. If selected by codegen or intrinsic, verify semantic execution with boundary inputs on a validated execution oracle and representative hardware. Privileged instructions require a controlled fixture; unexecuted forms must retain an explicit evidence status.
+<<<
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:495
+RELATIONS:
+- TYPE: Parent
+  VALUE: ATS-02
+- TYPE: Parent
+  VALUE: TC-MC-003
+- TYPE: Parent
+  VALUE: TC-FAM-MC
+
+[REQUIREMENT]
+UID: TC-QLF-017
+STATUS: Proposed
+TITLE: Instruction-form acceptance step 8
+STATEMENT: 8. Record pass/fail/blocked status separately for encode, decode, semantic execution and codegen exposure.
+ACCEPTANCE_FACTOR: 8. Record pass/fail/blocked status separately for encode, decode, semantic execution and codegen exposure.
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:496
+RELATIONS:
+- TYPE: Parent
+  VALUE: ATS-02
+- TYPE: Parent
+  VALUE: TC-MC-003
+- TYPE: Parent
+  VALUE: TC-FAM-MC
+
+[REQUIREMENT]
+UID: TC-QLF-018
+STATUS: Proposed
+TITLE: Instruction-form denominator
+STATEMENT: >>>
+One mnemonic with multiple encodings is multiple forms. Pseudos and aliases are tracked separately. The denominator is the reviewed TC1.6.2P legal encoding inventory, not the number implemented or the number of names in an existing compiler. Unsupported optional architectural extensions receive a separate denominator and rejection tests.
+<<<
+ACCEPTANCE_FACTOR: >>>
+One mnemonic with multiple encodings is multiple forms. Pseudos and aliases are tracked separately. The denominator is the reviewed TC1.6.2P legal encoding inventory, not the number implemented or the number of names in an existing compiler. Unsupported optional architectural extensions receive a separate denominator and rejection tests.
+<<<
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:498
+RELATIONS:
+- TYPE: Parent
+  VALUE: ATS-02
+- TYPE: Parent
+  VALUE: TC-ISA-004
+- TYPE: Parent
+  VALUE: TC-FAM-ISA
+
+[REQUIREMENT]
+UID: TC-QLF-019
+STATUS: Proposed
+TITLE: Relocation acceptance algorithm
+STATEMENT: >>>
+For each approved static relocation, define the exact field layout, symbol/addend/place equation, signedness, scaling, alignment, overflow and any paired-relocation behavior. Test local/global symbols, cross-section references, undefined symbol resolution, zero and nonzero addends, exact limits and one-past-limit errors. Compare linked bytes independently using approved equations and GNU tools where applicable. Exercise the final image on hardware where the relocated value is consumed. Do not use a relocation enum name as proof that its equation is correct.
+<<<
+ACCEPTANCE_FACTOR: >>>
+For each approved static relocation, define the exact field layout, symbol/addend/place equation, signedness, scaling, alignment, overflow and any paired-relocation behavior. Test local/global symbols, cross-section references, undefined symbol resolution, zero and nonzero addends, exact limits and one-past-limit errors. Compare linked bytes independently using approved equations and GNU tools where applicable. Exercise the final image on hardware where the relocated value is consumed. Do not use a relocation enum name as proof that its equation is correct.
+<<<
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:502
+RELATIONS:
+- TYPE: Parent
+  VALUE: ATS-03
+- TYPE: Parent
+  VALUE: TC-ELF-003
+- TYPE: Parent
+  VALUE: TC-FAM-ELF
+
+[REQUIREMENT]
+UID: TC-QLF-020
+STATUS: Proposed
+TITLE: EABI acceptance fixtures
+STATEMENT: >>>
+A frozen fixture generator shall exercise scalar and aggregate type widths/alignment; signed/unsigned extension; data/address argument banks; exhausted register banks; stack slots; return registers and hidden return buffers; variadics; function pointers; recursive and nested calls; dynamic stack allocation; register preservation; inline assembly; and interrupt/context interactions where applicable. Separate caller and callee translation units prevent same-compiler assumptions from hiding ABI defects. The independent GNU/GNU control must pass before evaluating mixed pairs. Inspect externally visible layouts and machine registers in addition to checking program results.
+<<<
+ACCEPTANCE_FACTOR: >>>
+A frozen fixture generator shall exercise scalar and aggregate type widths/alignment; signed/unsigned extension; data/address argument banks; exhausted register banks; stack slots; return registers and hidden return buffers; variadics; function pointers; recursive and nested calls; dynamic stack allocation; register preservation; inline assembly; and interrupt/context interactions where applicable. Separate caller and callee translation units prevent same-compiler assumptions from hiding ABI defects. The independent GNU/GNU control must pass before evaluating mixed pairs. Inspect externally visible layouts and machine registers in addition to checking program results.
+<<<
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:506
+RELATIONS:
+- TYPE: Parent
+  VALUE: ATS-05
+- TYPE: Parent
+  VALUE: TC-FAM-ABI
+
+[REQUIREMENT]
+UID: TC-QLF-021
+STATUS: Proposed
+TITLE: Hardware evidence item 1
+STATEMENT: Board and MCU identity, stepping, fixture and wiring revision, voltage and clock configuration.
+ACCEPTANCE_FACTOR: Board and MCU identity, stepping, fixture and wiring revision, voltage and clock configuration.
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:512
+RELATIONS:
+- TYPE: Parent
+  VALUE: ATS-11
+- TYPE: Parent
+  VALUE: TC-HW-010
+- TYPE: Parent
+  VALUE: TC-FAM-HW
+
+[REQUIREMENT]
+UID: TC-QLF-022
+STATUS: Proposed
+TITLE: Hardware evidence item 2
+STATEMENT: Compiler, assembler, linker, runtime and startup commit/hash, complete flags, ELF SHA-256 and symbol/map files.
+ACCEPTANCE_FACTOR: Compiler, assembler, linker, runtime and startup commit/hash, complete flags, ELF SHA-256 and symbol/map files.
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:513
+RELATIONS:
+- TYPE: Parent
+  VALUE: ATS-11
+- TYPE: Parent
+  VALUE: TC-HW-010
+- TYPE: Parent
+  VALUE: TC-FAM-HW
+
+[REQUIREMENT]
+UID: TC-QLF-023
+STATUS: Proposed
+TITLE: Hardware evidence item 3
+STATEMENT: Programming/debugger method, reset conditions and expected result independent of compiler output.
+ACCEPTANCE_FACTOR: Programming/debugger method, reset conditions and expected result independent of compiler output.
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:514
+RELATIONS:
+- TYPE: Parent
+  VALUE: ATS-11
+- TYPE: Parent
+  VALUE: TC-HW-010
+- TYPE: Parent
+  VALUE: TC-FAM-HW
+
+[REQUIREMENT]
+UID: TC-QLF-024
+STATUS: Proposed
+TITLE: Hardware evidence item 4
+STATEMENT: Raw measurement/log, tolerance and its engineering basis, pass/fail status and anomaly identifier if needed.
+ACCEPTANCE_FACTOR: Raw measurement/log, tolerance and its engineering basis, pass/fail status and anomaly identifier if needed.
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:515
+RELATIONS:
+- TYPE: Parent
+  VALUE: ATS-11
+- TYPE: Parent
+  VALUE: TC-HW-010
+- TYPE: Parent
+  VALUE: TC-FAM-HW
+
+[REQUIREMENT]
+UID: TC-QLF-025
+STATUS: Proposed
+TITLE: Hardware harness constraints
+STATEMENT: >>>
+The hardware harness may use GPIO, ADC, timer capture, CAN and a serial/debug result channel. Exact pins and tolerances shall be established from verified board documentation before running the relevant test. A board may not be substituted silently. Safety-critical or destructive fault experiments are excluded from this baseline.
+<<<
+ACCEPTANCE_FACTOR: >>>
+The hardware harness may use GPIO, ADC, timer capture, CAN and a serial/debug result channel. Exact pins and tolerances shall be established from verified board documentation before running the relevant test. A board may not be substituted silently. Safety-critical or destructive fault experiments are excluded from this baseline.
+<<<
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:517
+RELATIONS:
+- TYPE: Parent
+  VALUE: ATS-11
+- TYPE: Parent
+  VALUE: TC-FAM-HW
+
+[REQUIREMENT]
+UID: TC-QLF-026
+STATUS: Proposed
+TITLE: Pairwise verification limits
+STATEMENT: >>>
+Full Cartesian expansion is not necessary for every test. ABI and architecture-critical cases must cover the relevant combinations explicitly; other cases may use documented pairwise selection. No pairwise reduction may omit a required board, optimization level, caller/callee direction, or instruction/relocation form. Freeze the matrix before executing a release campaign.
+<<<
+ACCEPTANCE_FACTOR: >>>
+Full Cartesian expansion is not necessary for every test. ABI and architecture-critical cases must cover the relevant combinations explicitly; other cases may use documented pairwise selection. No pairwise reduction may omit a required board, optimization level, caller/callee direction, or instruction/relocation form. Freeze the matrix before executing a release campaign.
+<<<
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:483
+RELATIONS:
+- TYPE: Parent
+  VALUE: ATS-10
+- TYPE: Parent
+  VALUE: TC-FAM-QA
+
