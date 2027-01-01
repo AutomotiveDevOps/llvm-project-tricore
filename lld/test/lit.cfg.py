@@ -88,6 +88,7 @@ llvm_config.feature_config(
                 "RISCV": "riscv",
                 "Sparc": "sparc",
                 "SystemZ": "systemz",
+                "TriCore": "tricore",
                 "WebAssembly": "wasm",
                 "X86": "x86",
             },
