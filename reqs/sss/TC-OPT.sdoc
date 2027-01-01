@@ -162,9 +162,7 @@ RELATIONS:
 [REQUIREMENT]
 UID: TC-OPT-007
 STATUS: Proposed
-TITLE: >>>
-Publish a deterministic benchmark corpus measuring code size, runtime, stack usage and static instruction mix versus pinned GNU toolchain.
-<<<
+TITLE: Publish a deterministic benchmark corpus measuring code size, runtime, stack usage and static instruction mix versus pinned GNU toolchain.
 STATEMENT: >>>
 The toolchain shall publish a deterministic benchmark corpus measuring code size, runtime, stack usage and static instruction mix versus pinned GNU toolchain.
 <<<
@@ -214,9 +212,7 @@ RELATIONS:
 [REQUIREMENT]
 UID: TC-OPT-009
 STATUS: Proposed
-TITLE: >>>
-Implement optional small-data, compact encoding, hardware loop and DSP optimizations only under verified legality conditions.
-<<<
+TITLE: Implement optional small-data, compact encoding, hardware loop and DSP optimizations only under verified legality conditions.
 STATEMENT: >>>
 The toolchain shall implement optional small-data, compact encoding, hardware loop and DSP optimizations only under verified legality conditions.
 <<<
