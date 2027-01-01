@@ -1,0 +1,228 @@
+[DOCUMENT]
+TITLE: Device support inventory
+UID: DOC-TC-DEV
+VERSION: 0.1.0
+DATE: 2027-01-01
+OPTIONS:
+  MARKUP: Markdown
+
+[GRAMMAR]
+IMPORT_FROM_FILE: grammar.sgra
+
+[REQUIREMENT]
+UID: TC-DEV-001
+STATUS: Proposed
+TITLE: Produce an authoritative TC3xx device registry from manufacturer sources.
+STATEMENT: The toolchain shall produce an authoritative TC3xx device registry from manufacturer sources.
+GATE: G0
+METHOD: I
+ACCEPTANCE_FACTOR: >>>
+Every family above has a disposition and document reference; all discovered exact devices are listed or excluded with reason.
+<<<
+AF_UID: AF-TC-DEV-001
+REFERENCE: R04-R07
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:182
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-DEV
+- TYPE: Parent
+  VALUE: TC-GATE-G0
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: ATS-01
+- TYPE: Parent
+  VALUE: ATS-09
+- TYPE: Parent
+  VALUE: R04
+- TYPE: Parent
+  VALUE: R05
+- TYPE: Parent
+  VALUE: R06
+- TYPE: Parent
+  VALUE: R07
+
+[REQUIREMENT]
+UID: TC-DEV-002
+STATUS: Proposed
+TITLE: >>>
+Represent each supported alias with exact device name, ISA, CPU profile, feature set, source, supported stepping policy and evidence status.
+<<<
+STATEMENT: >>>
+The toolchain shall represent each supported alias with exact device name, ISA, CPU profile, feature set, source, supported stepping policy and evidence status.
+<<<
+GATE: G2
+METHOD: T,I
+ACCEPTANCE_FACTOR: Schema validation and uniqueness tests pass; required fields are nonempty; unverified entries are not exposed.
+AF_UID: AF-TC-DEV-002
+REFERENCE: R04-R07,R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:183
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-DEV
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: ATS-01
+- TYPE: Parent
+  VALUE: ATS-09
+- TYPE: Parent
+  VALUE: R04
+- TYPE: Parent
+  VALUE: R05
+- TYPE: Parent
+  VALUE: R06
+- TYPE: Parent
+  VALUE: R07
+- TYPE: Parent
+  VALUE: R20
+
+[REQUIREMENT]
+UID: TC-DEV-003
+STATUS: Proposed
+TITLE: Enable TC334 and TC375 aliases only after validating their application CPU and compiler-relevant features.
+STATEMENT: >>>
+The toolchain shall enable TC334 and TC375 aliases only after validating their application CPU and compiler-relevant features.
+<<<
+GATE: G2
+METHOD: T,I
+ACCEPTANCE_FACTOR: Datasheet/appendix review and alias normalization tests pass for both.
+AF_UID: AF-TC-DEV-003
+REFERENCE: R04-R06
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:184
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-DEV
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: ATS-01
+- TYPE: Parent
+  VALUE: ATS-09
+- TYPE: Parent
+  VALUE: R04
+- TYPE: Parent
+  VALUE: R05
+- TYPE: Parent
+  VALUE: R06
+
+[REQUIREMENT]
+UID: TC-DEV-004
+STATUS: Proposed
+TITLE: Implement every confirmed unambiguous TC3xx exact-device alias in the approved registry.
+STATEMENT: The toolchain shall implement every confirmed unambiguous TC3xx exact-device alias in the approved registry.
+GATE: G4
+METHOD: T,I
+ACCEPTANCE_FACTOR: All approved aliases resolve; a generated coverage report contains zero unimplemented approved entries.
+AF_UID: AF-TC-DEV-004
+REFERENCE: R05-R07
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:185
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-DEV
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: ATS-01
+- TYPE: Parent
+  VALUE: ATS-09
+- TYPE: Parent
+  VALUE: R05
+- TYPE: Parent
+  VALUE: R06
+- TYPE: Parent
+  VALUE: R07
+
+[REQUIREMENT]
+UID: TC-DEV-005
+STATUS: Proposed
+TITLE: Distinguish compile-verified, emulator-verified and hardware-verified device status.
+STATEMENT: The toolchain shall distinguish compile-verified, emulator-verified and hardware-verified device status.
+GATE: G4
+METHOD: I
+ACCEPTANCE_FACTOR: Support matrix makes no physical-validation claim for a device lacking board evidence.
+AF_UID: AF-TC-DEV-005
+REFERENCE: R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:186
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-DEV
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: ATS-01
+- TYPE: Parent
+  VALUE: ATS-09
+- TYPE: Parent
+  VALUE: R20
+
+[REQUIREMENT]
+UID: TC-DEV-006
+STATUS: Proposed
+TITLE: >>>
+Treat checker/lockstep cores as safety mechanisms rather than independently schedulable application CPUs unless explicitly documented otherwise.
+<<<
+STATEMENT: >>>
+The toolchain shall treat checker/lockstep cores as safety mechanisms rather than independently schedulable application CPUs unless explicitly documented otherwise.
+<<<
+GATE: G4
+METHOD: I,D
+ACCEPTANCE_FACTOR: Documentation and startup examples never enumerate a checker as an independently programmed core.
+AF_UID: AF-TC-DEV-006
+REFERENCE: R04,R05
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:187
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-DEV
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: ATS-01
+- TYPE: Parent
+  VALUE: ATS-09
+- TYPE: Parent
+  VALUE: R04
+- TYPE: Parent
+  VALUE: R05
+
+[REQUIREMENT]
+UID: TC-DEV-007
+STATUS: Proposed
+TITLE: Keep board, startup, memory-map and peripheral data outside generic instruction selection.
+STATEMENT: The toolchain shall keep board, startup, memory-map and peripheral data outside generic instruction selection.
+GATE: G4
+METHOD: I,T
+ACCEPTANCE_FACTOR: >>>
+Core-only programs compile without board metadata; device BSP fixtures contain explicit memory regions and startup ownership.
+<<<
+AF_UID: AF-TC-DEV-007
+REFERENCE: R04,R05,R16
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:188
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-DEV
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: ATS-01
+- TYPE: Parent
+  VALUE: ATS-09
+- TYPE: Parent
+  VALUE: R04
+- TYPE: Parent
+  VALUE: R05
+- TYPE: Parent
+  VALUE: R16
+
