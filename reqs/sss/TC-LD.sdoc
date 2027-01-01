@@ -1,0 +1,313 @@
+[DOCUMENT]
+TITLE: Native LLD linking
+UID: DOC-TC-LD
+VERSION: 0.1.0
+DATE: 2027-01-01
+OPTIONS:
+  MARKUP: Markdown
+
+[GRAMMAR]
+IMPORT_FROM_FILE: grammar.sgra
+
+[REQUIREMENT]
+UID: TC-LD-001
+STATUS: Proposed
+TITLE: Implement TriCore static ELF linking in LLD with no GNU linker dependency for the native flow.
+STATEMENT: The toolchain shall implement TriCore static ELF linking in LLD with no GNU linker dependency for the native flow.
+GATE: G3
+METHOD: T
+ACCEPTANCE_FACTOR: >>>
+Clang selects `ld.lld` with `-fuse-ld=lld`; complete reference firmware links with only LLVM tools and approved runtime objects.
+<<<
+AF_UID: AF-TC-LD-001
+REFERENCE: R19,R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:339
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-LD
+- TYPE: Parent
+  VALUE: TC-GATE-G3
+- TYPE: Parent
+  VALUE: ATS-07
+- TYPE: Parent
+  VALUE: R19
+- TYPE: Parent
+  VALUE: R20
+
+[REQUIREMENT]
+UID: TC-LD-002
+STATUS: Proposed
+TITLE: Apply every relocation required by the G3 codegen, startup and runtime subset.
+STATEMENT: The toolchain shall apply every relocation required by the G3 codegen, startup and runtime subset.
+GATE: G3
+METHOD: T
+ACCEPTANCE_FACTOR: Each subset relocation has independent linked-byte tests and external object interoperability tests.
+AF_UID: AF-TC-LD-002
+REFERENCE: R03 §4.4,R13
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:340
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-LD
+- TYPE: Parent
+  VALUE: TC-GATE-G3
+- TYPE: Parent
+  VALUE: ATS-07
+- TYPE: Parent
+  VALUE: R03
+- TYPE: Parent
+  VALUE: R13
+
+[REQUIREMENT]
+UID: TC-LD-003
+STATUS: Proposed
+TITLE: Support all approved static-link relocation types applicable to the TC1.6.2P target.
+STATEMENT: The toolchain shall support all approved static-link relocation types applicable to the TC1.6.2P target.
+GATE: G4
+METHOD: T,I
+ACCEPTANCE_FACTOR: >>>
+Relocation coverage report is 100% for the frozen static-link registry; excluded dynamic/optional types are explicitly classified.
+<<<
+AF_UID: AF-TC-LD-003
+REFERENCE: R03 §4.4,R13
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:341
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-LD
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-07
+- TYPE: Parent
+  VALUE: R03
+- TYPE: Parent
+  VALUE: R13
+
+[REQUIREMENT]
+UID: TC-LD-004
+STATUS: Proposed
+TITLE: Validate relocation range, alignment and representability before patching fields.
+STATEMENT: The toolchain shall validate relocation range, alignment and representability before patching fields.
+GATE: G3
+METHOD: T
+ACCEPTANCE_FACTOR: >>>
+At-minimum, at-maximum and one-past-boundary tests pass for each field; impossible relocation fails with symbol and site information.
+<<<
+AF_UID: AF-TC-LD-004
+REFERENCE: R02,R03
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:342
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-LD
+- TYPE: Parent
+  VALUE: TC-GATE-G3
+- TYPE: Parent
+  VALUE: ATS-07
+- TYPE: Parent
+  VALUE: R02
+- TYPE: Parent
+  VALUE: R03
+
+[REQUIREMENT]
+UID: TC-LD-005
+STATUS: Proposed
+TITLE: Implement correct split-address and addend arithmetic, including signed low-part carry/borrow.
+STATEMENT: The toolchain shall implement correct split-address and addend arithmetic, including signed low-part carry/borrow.
+GATE: G3
+METHOD: T
+ACCEPTANCE_FACTOR: Boundary vectors and nonzero addends match the approved relocation equations and independent oracle.
+AF_UID: AF-TC-LD-005
+REFERENCE: R03 §4.4
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:343
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-LD
+- TYPE: Parent
+  VALUE: TC-GATE-G3
+- TYPE: Parent
+  VALUE: ATS-07
+- TYPE: Parent
+  VALUE: R03
+
+[REQUIREMENT]
+UID: TC-LD-006
+STATUS: Proposed
+TITLE: Merge ABI and ISA flags only according to the approved compatibility rules.
+STATEMENT: The toolchain shall merge ABI and ISA flags only according to the approved compatibility rules.
+GATE: G3
+METHOD: T
+ACCEPTANCE_FACTOR: >>>
+Compatible mixed LLVM/GNU objects link; incompatible or unknown required architecture/ABI flags fail without generating a usable image.
+<<<
+AF_UID: AF-TC-LD-006
+REFERENCE: R03,R13
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:344
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-LD
+- TYPE: Parent
+  VALUE: TC-GATE-G3
+- TYPE: Parent
+  VALUE: ATS-07
+- TYPE: Parent
+  VALUE: R03
+- TYPE: Parent
+  VALUE: R13
+
+[REQUIREMENT]
+UID: TC-LD-007
+STATUS: Proposed
+TITLE: >>>
+Support explicit GNU-style linker scripts for memory regions, section placement, alignment, load/run addresses and symbols needed by reference firmware.
+<<<
+STATEMENT: >>>
+The toolchain shall support explicit GNU-style linker scripts for memory regions, section placement, alignment, load/run addresses and symbols needed by reference firmware.
+<<<
+GATE: G3
+METHOD: T,I
+ACCEPTANCE_FACTOR: TC334 and TC375 scripts link; map and ELF program headers satisfy checked bounds and entry requirements.
+AF_UID: AF-TC-LD-007
+REFERENCE: R05,R16,R19
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:345
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-LD
+- TYPE: Parent
+  VALUE: TC-GATE-G3
+- TYPE: Parent
+  VALUE: ATS-07
+- TYPE: Parent
+  VALUE: R05
+- TYPE: Parent
+  VALUE: R16
+- TYPE: Parent
+  VALUE: R19
+
+[REQUIREMENT]
+UID: TC-LD-008
+STATUS: Proposed
+TITLE: >>>
+Support archive extraction, weak/strong resolution, section garbage collection, COMDAT and relocatable linking where applicable.
+<<<
+STATEMENT: >>>
+The toolchain shall support archive extraction, weak/strong resolution, section garbage collection, COMDAT and relocatable linking where applicable.
+<<<
+GATE: G3
+METHOD: T
+ACCEPTANCE_FACTOR: Mixed toolchain archive and section tests verify resolution, retention and `-r` relocation behavior.
+AF_UID: AF-TC-LD-008
+REFERENCE: R12,R19
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:346
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-LD
+- TYPE: Parent
+  VALUE: TC-GATE-G3
+- TYPE: Parent
+  VALUE: ATS-07
+- TYPE: Parent
+  VALUE: R12
+- TYPE: Parent
+  VALUE: R19
+
+[REQUIREMENT]
+UID: TC-LD-009
+STATUS: Proposed
+TITLE: Implement target-specific range extension, veneers or relaxation wherever required for the supported link model.
+STATEMENT: >>>
+The toolchain shall implement target-specific range extension, veneers or relaxation wherever required for the supported link model.
+<<<
+GATE: G4
+METHOD: T
+ACCEPTANCE_FACTOR: >>>
+Near/far stress programs execute correctly; unrepresentable references are rejected; relaxation converges deterministically.
+<<<
+AF_UID: AF-TC-LD-009
+REFERENCE: R02,R03
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:347
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-LD
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-07
+- TYPE: Parent
+  VALUE: R02
+- TYPE: Parent
+  VALUE: R03
+
+[REQUIREMENT]
+UID: TC-LD-010
+STATUS: Proposed
+TITLE: Produce deterministic static executable ELF and link maps for identical inputs.
+STATEMENT: The toolchain shall produce deterministic static executable ELF and link maps for identical inputs.
+GATE: G3
+METHOD: T
+ACCEPTANCE_FACTOR: >>>
+Repeated builds in isolated directories have identical loadable bytes and normalized maps under the reproducible-build configuration.
+<<<
+AF_UID: AF-TC-LD-010
+REFERENCE: R19,R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:348
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-LD
+- TYPE: Parent
+  VALUE: TC-GATE-G3
+- TYPE: Parent
+  VALUE: ATS-07
+- TYPE: Parent
+  VALUE: R19
+- TYPE: Parent
+  VALUE: R20
+
+[REQUIREMENT]
+UID: TC-LD-011
+STATUS: Proposed
+TITLE: Reject unsupported dynamic linking, PIC/PIE or TLS models rather than silently emitting incompatible code.
+STATEMENT: >>>
+The toolchain shall reject unsupported dynamic linking, PIC/PIE or TLS models rather than silently emitting incompatible code.
+<<<
+GATE: G3
+METHOD: T
+ACCEPTANCE_FACTOR: >>>
+Driver and linker negative tests reject unsupported combinations; any supported static TLS model has a separate approved contract.
+<<<
+AF_UID: AF-TC-LD-011
+REFERENCE: R03,R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:349
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-LD
+- TYPE: Parent
+  VALUE: TC-GATE-G3
+- TYPE: Parent
+  VALUE: ATS-07
+- TYPE: Parent
+  VALUE: R03
+- TYPE: Parent
+  VALUE: R20
+
+[REQUIREMENT]
+UID: TC-LD-012
+STATUS: Proposed
+TITLE: Preserve target compatibility through LTO and native LLD linking.
+STATEMENT: The toolchain shall preserve target compatibility through LTO and native LLD linking.
+GATE: G4
+METHOD: T,D
+ACCEPTANCE_FACTOR: Full LTO and ThinLTO firmware tests execute; mismatched module profiles fail explicitly.
+AF_UID: AF-TC-LD-012
+REFERENCE: R09,R19
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:350
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-LD
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-07
+- TYPE: Parent
+  VALUE: R09
+- TYPE: Parent
+  VALUE: R19
+
