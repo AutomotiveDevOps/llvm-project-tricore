@@ -36,7 +36,7 @@ TriCoreMCAsmInfo::TriCoreMCAsmInfo(const Triple &TT,
   CommentString = "#";
   AlignmentIsInBytes = false;
   InternalSymbolPrefix = ".L";
-  Data16bitsDirective = "\t.half\t";
+  Data16bitsDirective = "\t.short\t";
   Data32bitsDirective = "\t.word\t";
   Data64bitsDirective = nullptr;
   SupportsDebugInformation = true;
