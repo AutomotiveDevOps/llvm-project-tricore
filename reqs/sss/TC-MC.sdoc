@@ -1,0 +1,380 @@
+[DOCUMENT]
+TITLE: Machine code layer, assembler and disassembler
+UID: DOC-TC-MC
+VERSION: 0.1.0
+DATE: 2027-01-01
+OPTIONS:
+  MARKUP: Markdown
+
+[GRAMMAR]
+IMPORT_FROM_FILE: grammar.sgra
+
+[REQUIREMENT]
+UID: TC-MC-001
+STATUS: Proposed
+TITLE: Register MC target info, assembler parser, emitter, printer, disassembler, asm backend and ELF streamer.
+STATEMENT: >>>
+The toolchain shall register MC target info, assembler parser, emitter, printer, disassembler, asm backend and ELF streamer.
+<<<
+GATE: G1
+METHOD: T
+ACCEPTANCE_FACTOR: LLVM tools locate all components with `tricore` target enabled.
+AF_UID: AF-TC-MC-001
+REFERENCE: R09,R19
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:210
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-MC
+- TYPE: Parent
+  VALUE: TC-GATE-G1
+- TYPE: Parent
+  VALUE: ATS-02
+- TYPE: Parent
+  VALUE: ATS-03
+- TYPE: Parent
+  VALUE: ATS-10
+- TYPE: Parent
+  VALUE: R09
+- TYPE: Parent
+  VALUE: R19
+
+[REQUIREMENT]
+UID: TC-MC-002
+STATUS: Proposed
+TITLE: >>>
+Parse documented register names, immediates, symbols, addressing expressions and aliases according to an approved GNU-compatible syntax profile.
+<<<
+STATEMENT: >>>
+The toolchain shall parse documented register names, immediates, symbols, addressing expressions and aliases according to an approved GNU-compatible syntax profile.
+<<<
+GATE: G1
+METHOD: T
+ACCEPTANCE_FACTOR: Positive tests cover the syntax grammar; negative tests reject malformed or ambiguous operands with source locations.
+AF_UID: AF-TC-MC-002
+REFERENCE: R02,R13
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:211
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-MC
+- TYPE: Parent
+  VALUE: TC-GATE-G1
+- TYPE: Parent
+  VALUE: ATS-02
+- TYPE: Parent
+  VALUE: ATS-03
+- TYPE: Parent
+  VALUE: ATS-10
+- TYPE: Parent
+  VALUE: R02
+- TYPE: Parent
+  VALUE: R13
+
+[REQUIREMENT]
+UID: TC-MC-003
+STATUS: Proposed
+TITLE: Encode 16-bit and 32-bit forms exactly as defined by the ISA.
+STATEMENT: The toolchain shall encode 16-bit and 32-bit forms exactly as defined by the ISA.
+GATE: G1
+METHOD: T
+ACCEPTANCE_FACTOR: For each enabled form, independent expected-byte test and round-trip test pass; no self-generated-only oracle.
+AF_UID: AF-TC-MC-003
+REFERENCE: R02
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:212
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-MC
+- TYPE: Parent
+  VALUE: TC-GATE-G1
+- TYPE: Parent
+  VALUE: ATS-02
+- TYPE: Parent
+  VALUE: ATS-03
+- TYPE: Parent
+  VALUE: ATS-10
+- TYPE: Parent
+  VALUE: R02
+
+[REQUIREMENT]
+UID: TC-MC-004
+STATUS: Proposed
+TITLE: Enforce register classes, legal pairs, immediate widths, sign, scaling and alignment constraints.
+STATEMENT: The toolchain shall enforce register classes, legal pairs, immediate widths, sign, scaling and alignment constraints.
+GATE: G1
+METHOD: T
+ACCEPTANCE_FACTOR: Every operand constraint has legal edge cases and one invalid case for each boundary direction where applicable.
+AF_UID: AF-TC-MC-004
+REFERENCE: R02
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:213
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-MC
+- TYPE: Parent
+  VALUE: TC-GATE-G1
+- TYPE: Parent
+  VALUE: ATS-02
+- TYPE: Parent
+  VALUE: ATS-03
+- TYPE: Parent
+  VALUE: ATS-10
+- TYPE: Parent
+  VALUE: R02
+
+[REQUIREMENT]
+UID: TC-MC-005
+STATUS: Proposed
+TITLE: Emit deterministic canonical assembly for legal instructions and document equivalent aliases.
+STATEMENT: The toolchain shall emit deterministic canonical assembly for legal instructions and document equivalent aliases.
+GATE: G1
+METHOD: T
+ACCEPTANCE_FACTOR: >>>
+`asm -> bytes -> disasm -> bytes` preserves legal encodings in explicit-width mode; intentional aliases have canonicalization tests.
+<<<
+AF_UID: AF-TC-MC-005
+REFERENCE: R02,R13
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:214
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-MC
+- TYPE: Parent
+  VALUE: TC-GATE-G1
+- TYPE: Parent
+  VALUE: ATS-02
+- TYPE: Parent
+  VALUE: ATS-03
+- TYPE: Parent
+  VALUE: ATS-10
+- TYPE: Parent
+  VALUE: R02
+- TYPE: Parent
+  VALUE: R13
+
+[REQUIREMENT]
+UID: TC-MC-006
+STATUS: Proposed
+TITLE: Decode mixed-width instructions at correct boundaries and handle truncated/reserved encodings safely.
+STATEMENT: >>>
+The toolchain shall decode mixed-width instructions at correct boundaries and handle truncated/reserved encodings safely.
+<<<
+GATE: G1
+METHOD: T
+ACCEPTANCE_FACTOR: >>>
+Odd addresses, truncated buffers and reserved patterns cause bounded failure or documented raw-byte output; no crash or overread.
+<<<
+AF_UID: AF-TC-MC-006
+REFERENCE: R02,R19
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:215
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-MC
+- TYPE: Parent
+  VALUE: TC-GATE-G1
+- TYPE: Parent
+  VALUE: ATS-02
+- TYPE: Parent
+  VALUE: ATS-03
+- TYPE: Parent
+  VALUE: ATS-10
+- TYPE: Parent
+  VALUE: R02
+- TYPE: Parent
+  VALUE: R19
+
+[REQUIREMENT]
+UID: TC-MC-007
+STATUS: Proposed
+TITLE: >>>
+Support common ELF assembler directives, symbols, sections, alignment, data, visibility and CFI directives applicable to the profile.
+<<<
+STATEMENT: >>>
+The toolchain shall support common ELF assembler directives, symbols, sections, alignment, data, visibility and CFI directives applicable to the profile.
+<<<
+GATE: G1
+METHOD: T
+ACCEPTANCE_FACTOR: Assemble and inspect representative startup and CFI files; unsupported target directives fail explicitly.
+AF_UID: AF-TC-MC-007
+REFERENCE: R03 §4,R12
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:216
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-MC
+- TYPE: Parent
+  VALUE: TC-GATE-G1
+- TYPE: Parent
+  VALUE: ATS-02
+- TYPE: Parent
+  VALUE: ATS-03
+- TYPE: Parent
+  VALUE: ATS-10
+- TYPE: Parent
+  VALUE: R03
+- TYPE: Parent
+  VALUE: R12
+
+[REQUIREMENT]
+UID: TC-MC-008
+STATUS: Proposed
+TITLE: Provide deterministic explicit-width syntax or an equivalent mechanism for forms with multiple lengths.
+STATEMENT: >>>
+The toolchain shall provide deterministic explicit-width syntax or an equivalent mechanism for forms with multiple lengths.
+<<<
+GATE: G1
+METHOD: T
+ACCEPTANCE_FACTOR: Exact-form assembly/disassembly round-trip tests pass for every multi-length alias pair.
+AF_UID: AF-TC-MC-008
+REFERENCE: R02,R13
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:217
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-MC
+- TYPE: Parent
+  VALUE: TC-GATE-G1
+- TYPE: Parent
+  VALUE: ATS-02
+- TYPE: Parent
+  VALUE: ATS-03
+- TYPE: Parent
+  VALUE: ATS-10
+- TYPE: Parent
+  VALUE: R02
+- TYPE: Parent
+  VALUE: R13
+
+[REQUIREMENT]
+UID: TC-MC-009
+STATUS: Proposed
+TITLE: Resolve local fixups and retain unresolved symbolic fixups as correct relocation records.
+STATEMENT: The toolchain shall resolve local fixups and retain unresolved symbolic fixups as correct relocation records.
+GATE: G1
+METHOD: T
+ACCEPTANCE_FACTOR: Forward/backward, local/external, section-relative and addend tests match expected object bytes and records.
+AF_UID: AF-TC-MC-009
+REFERENCE: R03 §4.4
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:218
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-MC
+- TYPE: Parent
+  VALUE: TC-GATE-G1
+- TYPE: Parent
+  VALUE: ATS-02
+- TYPE: Parent
+  VALUE: ATS-03
+- TYPE: Parent
+  VALUE: ATS-10
+- TYPE: Parent
+  VALUE: R03
+
+[REQUIREMENT]
+UID: TC-MC-010
+STATUS: Proposed
+TITLE: Diagnose out-of-range fixups that cannot be legally relaxed.
+STATEMENT: The toolchain shall diagnose out-of-range fixups that cannot be legally relaxed.
+GATE: G1
+METHOD: T
+ACCEPTANCE_FACTOR: Boundary and one-past-range tests produce correct bytes or a nonzero diagnostic, never truncation.
+AF_UID: AF-TC-MC-010
+REFERENCE: R02,R03 §4.4
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:219
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-MC
+- TYPE: Parent
+  VALUE: TC-GATE-G1
+- TYPE: Parent
+  VALUE: ATS-02
+- TYPE: Parent
+  VALUE: ATS-03
+- TYPE: Parent
+  VALUE: ATS-10
+- TYPE: Parent
+  VALUE: R02
+- TYPE: Parent
+  VALUE: R03
+
+[REQUIREMENT]
+UID: TC-MC-011
+STATUS: Proposed
+TITLE: Implement legal assembler branch relaxation where required by the supported syntax profile.
+STATEMENT: The toolchain shall implement legal assembler branch relaxation where required by the supported syntax profile.
+GATE: G4
+METHOD: T
+ACCEPTANCE_FACTOR: Near/far layouts converge to legal code or fail deterministically; no unintended changes to flags or semantics.
+AF_UID: AF-TC-MC-011
+REFERENCE: R02,R03
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:220
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-MC
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-02
+- TYPE: Parent
+  VALUE: ATS-03
+- TYPE: Parent
+  VALUE: ATS-10
+- TYPE: Parent
+  VALUE: R02
+- TYPE: Parent
+  VALUE: R03
+
+[REQUIREMENT]
+UID: TC-MC-012
+STATUS: Proposed
+TITLE: >>>
+Provide GNU assembler source compatibility for the documented subset needed by the reference startup and runtime sources.
+<<<
+STATEMENT: >>>
+The toolchain shall provide GNU assembler source compatibility for the documented subset needed by the reference startup and runtime sources.
+<<<
+GATE: G4
+METHOD: T
+ACCEPTANCE_FACTOR: Both assemblers build the pinned fixtures; semantic differences are enumerated and unsupported syntax is diagnosed.
+AF_UID: AF-TC-MC-012
+REFERENCE: R13,R16
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:221
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-MC
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-02
+- TYPE: Parent
+  VALUE: ATS-03
+- TYPE: Parent
+  VALUE: ATS-10
+- TYPE: Parent
+  VALUE: R13
+- TYPE: Parent
+  VALUE: R16
+
+[REQUIREMENT]
+UID: TC-MC-013
+STATUS: Proposed
+TITLE: Fuzz parser and decoder using deterministic regression seeds and sanitizers.
+STATEMENT: The toolchain shall fuzz parser and decoder using deterministic regression seeds and sanitizers.
+GATE: G4
+METHOD: T
+ACCEPTANCE_FACTOR: >>>
+Minimum 100,000 generated inputs per parser/decoder campaign; zero sanitizer failures, crashes or hangs; discovered failures become tests.
+<<<
+AF_UID: AF-TC-MC-013
+REFERENCE: R10,R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:222
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-MC
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-02
+- TYPE: Parent
+  VALUE: ATS-03
+- TYPE: Parent
+  VALUE: ATS-10
+- TYPE: Parent
+  VALUE: R10
+- TYPE: Parent
+  VALUE: R20
+
