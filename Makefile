@@ -56,7 +56,9 @@ LLVM_VERSION = $(shell sed -n 's/^ *set(LLVM_VERSION_\(MAJOR\|MINOR\|PATCH\) \([
 COMPONENTS := clang;clang-resource-headers;lld;llvm-ar;llvm-ranlib;llvm-nm;llvm-objdump;llvm-objcopy;llvm-strip;llvm-size;llvm-readobj;llvm-readelf;llvm-strings;llvm-cxxfilt;llvm-symbolizer;llvm-addr2line;llvm-dwarfdump;llvm-mc;llc;opt
 
 CCACHE := $(shell command -v ccache 2>/dev/null)
-CMAKE_ARGS := -G Ninja \
+# --fresh: with a changed compiler, CMake would drop the cache of an existing
+# build tree and every argument below with it. Object files are kept.
+CMAKE_ARGS := --fresh -G Ninja \
 	-DCMAKE_BUILD_TYPE=Release \
 	-DLLVM_ENABLE_PROJECTS='clang;lld' \
 	-DCLANG_ENABLE_CIR=OFF \
