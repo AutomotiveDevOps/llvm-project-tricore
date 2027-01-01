@@ -1,0 +1,169 @@
+[DOCUMENT]
+TITLE: Public naming contract
+UID: DOC-NAME
+VERSION: 0.1.0
+DATE: 2027-01-01
+OPTIONS:
+  MARKUP: Markdown
+
+[GRAMMAR]
+IMPORT_FROM_FILE: grammar.sgra
+
+[REQUIREMENT]
+UID: TC-NAME-001
+STATUS: Proposed
+TITLE: `--target=tricore-unknown-none-eabi`
+STATEMENT: >>>
+The target naming contract shall treat `--target=tricore-unknown-none-eabi` as Canonical triple, resolving to TriCore, bare metal, EABI, ELF.
+<<<
+ACCEPTANCE_FACTOR: TriCore, bare metal, EABI, ELF
+REFERENCE: R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:118
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-SEL-001
+- TYPE: Parent
+  VALUE: TC-SEL-002
+- TYPE: Parent
+  VALUE: TC-FAM-SEL
+
+[REQUIREMENT]
+UID: TC-NAME-002
+STATUS: Proposed
+TITLE: `--target=tricore-none-eabi`, `--target=tricore-elf`, `--target=tricore-none-elf`
+STATEMENT: >>>
+The target naming contract shall treat `--target=tricore-none-eabi`, `--target=tricore-elf`, `--target=tricore-none-elf` as Accepted compatibility spellings, resolving to Canonical triple.
+<<<
+ACCEPTANCE_FACTOR: Canonical triple
+REFERENCE: R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:119
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-SEL-002
+- TYPE: Parent
+  VALUE: TC-FAM-SEL
+
+[REQUIREMENT]
+UID: TC-NAME-003
+STATUS: Proposed
+TITLE: `-march=tc162`
+STATEMENT: >>>
+The target naming contract shall treat `-march=tc162` as ISA selection, resolving to TC1.6.2; TC3xx application-core feature baseline only.
+<<<
+ACCEPTANCE_FACTOR: TC1.6.2; TC3xx application-core feature baseline only
+REFERENCE: R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:120
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-SEL-004
+- TYPE: Parent
+  VALUE: TC-FAM-SEL
+
+[REQUIREMENT]
+UID: TC-NAME-004
+STATUS: Proposed
+TITLE: `-mcpu=tc162p`
+STATEMENT: The target naming contract shall treat `-mcpu=tc162p` as Explicit CPU selection, resolving to TC1.6.2P; implies TC1.6.2.
+ACCEPTANCE_FACTOR: TC1.6.2P; implies TC1.6.2
+REFERENCE: R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:121
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-SEL-004
+- TYPE: Parent
+  VALUE: TC-FAM-SEL
+
+[REQUIREMENT]
+UID: TC-NAME-005
+STATUS: Proposed
+TITLE: `-mcpu=tc334`
+STATEMENT: >>>
+The target naming contract shall treat `-mcpu=tc334` as Exact device alias, resolving to TC1.6.2P if confirmed in device registry.
+<<<
+ACCEPTANCE_FACTOR: TC1.6.2P if confirmed in device registry
+REFERENCE: R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:122
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-SEL-005
+- TYPE: Parent
+  VALUE: TC-FAM-SEL
+
+[REQUIREMENT]
+UID: TC-NAME-006
+STATUS: Proposed
+TITLE: `-mcpu=tc375`
+STATEMENT: >>>
+The target naming contract shall treat `-mcpu=tc375` as Exact device alias, resolving to TC1.6.2P if confirmed in device registry.
+<<<
+ACCEPTANCE_FACTOR: TC1.6.2P if confirmed in device registry
+REFERENCE: R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:123
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-SEL-005
+- TYPE: Parent
+  VALUE: TC-FAM-SEL
+
+[REQUIREMENT]
+UID: TC-NAME-007
+STATUS: Proposed
+TITLE: `-mcpu=tc3xx`
+STATEMENT: >>>
+The target naming contract shall treat `-mcpu=tc3xx` as Broad family alias, resolving to Reject unless approved registry demonstrates uniform ISA and code-generation features; baseline rejects it.
+<<<
+ACCEPTANCE_FACTOR: Reject unless approved registry demonstrates uniform ISA and code-generation features; baseline rejects it
+REFERENCE: R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:124
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-SEL-009
+- TYPE: Parent
+  VALUE: TC-FAM-SEL
+
+[REQUIREMENT]
+UID: TC-NAME-008
+STATUS: Proposed
+TITLE: `-mtune=tc162p`
+STATEMENT: >>>
+The target naming contract shall treat `-mtune=tc162p` as Scheduling selection, resolving to No ISA, ABI or device capability change.
+<<<
+ACCEPTANCE_FACTOR: No ISA, ABI or device capability change
+REFERENCE: R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:125
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-SEL-007
+- TYPE: Parent
+  VALUE: TC-FAM-SEL
+
+[REQUIREMENT]
+UID: TC-NAME-009
+STATUS: Proposed
+TITLE: `-mabi=eabi`
+STATEMENT: >>>
+The target naming contract shall treat `-mabi=eabi` as Default ABI, resolving to Approved EABI D/A calling convention profile.
+<<<
+ACCEPTANCE_FACTOR: Approved EABI D/A calling convention profile
+REFERENCE: R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:126
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-SEL-013
+- TYPE: Parent
+  VALUE: TC-FAM-SEL
+
+[REQUIREMENT]
+UID: TC-NAME-010
+STATUS: Proposed
+TITLE: `-march=tc161` / `-march=tc18`
+STATEMENT: The target naming contract shall treat `-march=tc161` / `-march=tc18` as Unsupported ISA, resolving to Hard diagnostic.
+ACCEPTANCE_FACTOR: Hard diagnostic
+REFERENCE: R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:127
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-SEL-009
+- TYPE: Parent
+  VALUE: TC-FAM-SEL
+
