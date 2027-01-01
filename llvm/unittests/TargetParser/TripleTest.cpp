@@ -1402,6 +1402,19 @@ TEST(TripleTest, ParsedIDs) {
   EXPECT_EQ(Triple::UnknownVendor, T.getVendor());
   EXPECT_EQ(Triple::UnknownOS, T.getOS());
 
+  for (StringRef Name : {"tricore-unknown-none-eabi", "tricore-none-eabi",
+                         "tricore-elf", "tricore-none-elf"}) {
+    T = Triple(Triple::normalize(Name));
+    EXPECT_EQ(Triple::tricore, T.getArch()) << Name;
+    EXPECT_EQ(Triple::UnknownOS, T.getOS()) << Name;
+    EXPECT_TRUE(T.isOSBinFormatELF()) << Name;
+    EXPECT_TRUE(T.isLittleEndian()) << Name;
+    EXPECT_TRUE(T.isArch32Bit()) << Name;
+    EXPECT_EQ("e-m:e-p:32:32-i64:32-f64:32-a:0:32-n32-S64",
+              T.computeDataLayout())
+        << Name;
+  }
+
   T = Triple("xtensa");
   EXPECT_EQ(Triple::xtensa, T.getArch());
   EXPECT_EQ(Triple::UnknownVendor, T.getVendor());

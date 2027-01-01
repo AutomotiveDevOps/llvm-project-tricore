@@ -165,6 +165,8 @@ StringRef Triple::getArchTypeName(ArchType Kind) {
     return "x86_64";
   case xcore:
     return "xcore";
+  case tricore:
+    return "tricore";
   case xtensa:
     return "xtensa";
   }
@@ -380,6 +382,8 @@ StringRef Triple::getArchTypePrefix(ArchType Kind) {
   case dxil:
     return "dx";
 
+  case tricore:
+    return "tricore";
   case xtensa:
     return "xtensa";
   }
@@ -536,6 +540,7 @@ Triple::ArchType Triple::getArchTypeForLLVMName(StringRef Name) {
       .Case("loongarch32", loongarch32)
       .Case("loongarch64", loongarch64)
       .Case("dxil", dxil)
+      .Case("tricore", tricore)
       .Case("xtensa", xtensa)
       .Default(UnknownArch);
 }
@@ -692,6 +697,7 @@ Triple::ArchType Triple::parseArch(StringRef ArchName) {
                   "dxilv1.4", "dxilv1.5", "dxilv1.6", "dxilv1.7", "dxilv1.8",
                   "dxilv1.9", "dxilv1.10"},
                  Triple::dxil)
+          .Case("tricore", Triple::tricore)
           .Case("xtensa", Triple::xtensa)
           .Case("nanomips", Triple::nanomips)
           .Default(Triple::UnknownArch);
@@ -1027,6 +1033,7 @@ static Triple::ObjectFormatType getDefaultFormat(const Triple &T) {
   case Triple::thumbeb:
   case Triple::ve:
   case Triple::xcore:
+  case Triple::tricore:
   case Triple::xtensa:
     return Triple::ELF;
 
@@ -1801,6 +1808,7 @@ unsigned Triple::getArchPointerBitWidth(llvm::Triple::ArchType Arch) {
   case llvm::Triple::wasm32:
   case llvm::Triple::x86:
   case llvm::Triple::xcore:
+  case llvm::Triple::tricore:
   case llvm::Triple::xtensa:
     return 32;
 
@@ -1914,6 +1922,7 @@ Triple Triple::get32BitArchVariant() const {
   case Triple::wasm32:
   case Triple::x86:
   case Triple::xcore:
+  case Triple::tricore:
   case Triple::xtensa:
     // Already 32-bit.
     break;
@@ -2004,6 +2013,7 @@ Triple Triple::get64BitArchVariant() const {
   case Triple::sparcel:
   case Triple::tce:
   case Triple::xcore:
+  case Triple::tricore:
   case Triple::xtensa:
     T.setArch(UnknownArch);
     break;
@@ -2149,6 +2159,7 @@ Triple Triple::getBigEndianArchVariant() const {
   case Triple::xcore:
   case Triple::ve:
   case Triple::csky:
+  case Triple::tricore:
   case Triple::xtensa:
 
   // ARM is intentionally unsupported here, changing the architecture would
@@ -2297,6 +2308,7 @@ bool Triple::isLittleEndian() const {
   case Triple::x86:
   case Triple::x86_64:
   case Triple::xcore:
+  case Triple::tricore:
   case Triple::xtensa:
     return true;
   default:
@@ -2635,6 +2647,7 @@ ExceptionHandling Triple::getDefaultExceptionHandling() const {
   case Triple::nanomips:
   case Triple::systemz:
   case Triple::xcore:
+  case Triple::tricore:
   case Triple::xtensa:
     return ExceptionHandling::DwarfCFI;
   case Triple::ve:
