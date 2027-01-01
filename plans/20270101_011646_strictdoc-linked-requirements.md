@@ -110,7 +110,7 @@ The generated HTML tree is one StrictDoc export product. Commit that tree togeth
 
 ## TODOs
 
-- [ ] Save the approved plan to plans/<YYYYMMDD_HHMMSS>_strictdoc-linked-requirements.md and commit only that file
+- [x] Save the approved plan to plans/<YYYYMMDD_HHMMSS>_strictdoc-linked-requirements.md and commit only that file
 - [ ] Commit plans/00_LLVM_TriCore_TC162_SRS.md so SOURCE line references resolve in git
 - [ ] Add strictdoc_config.py and the shared StrictDoc grammar used by all sss documents
 - [ ] Add reqs/generate_from_srs.py to convert numbered IDs, tables, and shall/must sentences without inventing missing source facts
