@@ -501,7 +501,30 @@ TargetLowering::ConstraintType
 TriCoreTargetLowering::getConstraintType(StringRef Constraint) const {
   if (Constraint == "d" || Constraint == "a")
     return C_RegisterClass;
+  if (Constraint.size() == 3 && Constraint[0] == 'K')
+    return C_Immediate;
   return TargetLowering::getConstraintType(Constraint);
+}
+
+// Ks<w> and Ku<w> are signed and unsigned immediates. The width is one digit in
+// base 36, so that Ksg has 16 bits.
+void TriCoreTargetLowering::LowerAsmOperandForConstraint(
+    SDValue Op, StringRef Constraint, std::vector<SDValue> &Ops,
+    SelectionDAG &DAG) const {
+  unsigned Width;
+  if (Constraint.size() != 3 || Constraint[0] != 'K' ||
+      Constraint.drop_front(2).getAsInteger(36, Width) || Width < 1 ||
+      Width > 16)
+    return TargetLowering::LowerAsmOperandForConstraint(Op, Constraint, Ops,
+                                                        DAG);
+  const auto *C = dyn_cast<ConstantSDNode>(Op);
+  if (!C)
+    return;
+  int64_t Value = C->getSExtValue();
+  if (Constraint[1] == 's' ? isIntN(Width, Value)
+                           : isUIntN(Width, C->getZExtValue()))
+    Ops.push_back(
+        DAG.getSignedTargetConstant(Value, SDLoc(Op), Op.getValueType()));
 }
 
 std::pair<unsigned, const TargetRegisterClass *>
