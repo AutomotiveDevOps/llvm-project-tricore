@@ -46,8 +46,7 @@ static std::vector<DynamicRegisterInfo::Register> GetRegisters_msp430() {
   return registers;
 }
 
-// The data and address registers, then core registers. This order is not
-// verified with an existing stub, so a stub should send a description.
+// The order of QEMU's stub, which sends no description.
 static std::vector<DynamicRegisterInfo::Register> GetRegisters_tricore() {
   const char *reg_set = "general purpose registers";
 
