@@ -64,9 +64,7 @@ RELATIONS:
 [REQUIREMENT]
 UID: TC-ISA-003
 STATUS: Proposed
-TITLE: >>>
-Model implicit operands and side effects including status, carry, saturation and context-control state wherever applicable.
-<<<
+TITLE: Model implicit operands and side effects including status, carry, saturation and context-control state wherever applicable.
 STATEMENT: >>>
 The toolchain shall model implicit operands and side effects including status, carry, saturation and context-control state wherever applicable.
 <<<
@@ -120,9 +118,7 @@ RELATIONS:
 [REQUIREMENT]
 UID: TC-ISA-005
 STATUS: Proposed
-TITLE: >>>
-Record form ID, mnemonic, length, bit mask/value, fields, signedness, scaling, constraints, features, side effects, reference and verification status.
-<<<
+TITLE: Record form ID, mnemonic, length, bit mask/value, fields, signedness, scaling, constraints, features, side effects, reference and verification status.
 STATEMENT: >>>
 The toolchain shall record form ID, mnemonic, length, bit mask/value, fields, signedness, scaling, constraints, features, side effects, reference and verification status.
 <<<
@@ -259,9 +255,7 @@ RELATIONS:
 [REQUIREMENT]
 UID: TC-ISA-010
 STATUS: Proposed
-TITLE: >>>
-Define a semantics coverage disposition per form: generic codegen, target intrinsic, inline/standalone assembly only, or unavailable.
-<<<
+TITLE: Define a semantics coverage disposition per form: generic codegen, target intrinsic, inline/standalone assembly only, or unavailable.
 STATEMENT: >>>
 The toolchain shall define a semantics coverage disposition per form: generic codegen, target intrinsic, inline/standalone assembly only, or unavailable.
 <<<
