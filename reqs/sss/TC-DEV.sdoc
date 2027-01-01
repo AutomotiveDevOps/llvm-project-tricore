@@ -45,9 +45,7 @@ RELATIONS:
 [REQUIREMENT]
 UID: TC-DEV-002
 STATUS: Proposed
-TITLE: >>>
-Represent each supported alias with exact device name, ISA, CPU profile, feature set, source, supported stepping policy and evidence status.
-<<<
+TITLE: Represent each supported alias with exact device name, ISA, CPU profile, feature set, source, supported stepping policy and evidence status.
 STATEMENT: >>>
 The toolchain shall represent each supported alias with exact device name, ISA, CPU profile, feature set, source, supported stepping policy and evidence status.
 <<<
@@ -167,9 +165,7 @@ RELATIONS:
 [REQUIREMENT]
 UID: TC-DEV-006
 STATUS: Proposed
-TITLE: >>>
-Treat checker/lockstep cores as safety mechanisms rather than independently schedulable application CPUs unless explicitly documented otherwise.
-<<<
+TITLE: Treat checker/lockstep cores as safety mechanisms rather than independently schedulable application CPUs unless explicitly documented otherwise.
 STATEMENT: >>>
 The toolchain shall treat checker/lockstep cores as safety mechanisms rather than independently schedulable application CPUs unless explicitly documented otherwise.
 <<<
