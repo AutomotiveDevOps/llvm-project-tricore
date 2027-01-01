@@ -12,7 +12,7 @@ The program defines `unsigned test(unsigned x, unsigned y, unsigned long long z)
 The same seed always gives the same program. Compile it with -fwrapv and
 -fno-strict-aliasing. It does not depend on the sizes of long and pointers.
 
-Reference: plans/20270101_020043_tricore-llvm-backend.md, "QEMU tests";
+Reference: plans/20270101_020043_tricore-llvm-backend.md, "Execution tests";
 TC-QA-007.
 """
 

@@ -6,7 +6,7 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #
 # ===----------------------------------------------------------------------===##
-"""Check the results of the TriCore DSP builtins on QEMU.
+"""Check the results of the TriCore DSP builtins on tricore-sim.
 
 The expected results come from the operation text of volume 2 of the TC1.6.2
 core architecture manual, which this script translates to Python. The manual is
@@ -16,7 +16,7 @@ control flow are transcribed by hand below.
 Example:
   check_dsp_builtins.py --clang build/bin/clang --manual volume2.txt
 
-Reference: plans/20270101_020043_tricore-llvm-backend.md, "QEMU tests";
+Reference: plans/20270101_020043_tricore-llvm-backend.md, "Execution tests";
 TC-EXT-006, TC-QLF-016.
 """
 
@@ -34,6 +34,7 @@ from fractions import Fraction
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 import gen_dsp_builtins
+import simulator
 from run_differential import write
 
 
@@ -432,9 +433,9 @@ def build_and_run(o, name, functions, rows, result):
     elf = source[:-2] + ".elf"
     command = [o.clang, "--target=tricore-none-eabi", f"-mcpu={o.mcpu}", "-O2"]
     command += ["-ffreestanding", "-nostartfiles", "-nostdlib", "-w"]
-    command += ["-T", f"{HERE}/qemu.ld", f"{HERE}/crt0.S", source, "-o", elf]
+    command += ["-T", f"{HERE}/tc375.ld", f"{HERE}/crt0.S", source, "-o", elf]
     subprocess.run(command, check=True)
-    return subprocess.run([*o.qemu, "-kernel", elf], timeout=60).returncode
+    return simulator.run(o.simulator, elf)
 
 
 def check(name, operation, operands, model, o):
@@ -458,8 +459,8 @@ def check(name, operation, operands, model, o):
         return len(rows), None
     if code == 128 + 2 * 16 + 1:
         return 0, None
-    if code >= 128:
-        return len(rows), f"{name}: trap {code}"
+    if isinstance(code, str) or code >= 128:
+        return len(rows), f"{name}: trap or stop: {code}"
     some = rows[(code - 1) * step : code * step]
     row = some[build_and_run(o, name, functions, some, "1 + i") - 1]
     got = 0
@@ -468,7 +469,7 @@ def check(name, operation, operands, model, o):
     i, a, b, d, want = row
     constant = f" {variants[i][0]}={variants[i][1]}" if variants[i][0] else ""
     return len(rows), (
-        f"{name}: a={a:#x} b={b:#x} d={d:#x}{constant}: QEMU {got:#x}, manual {want:#x}"
+        f"{name}: a={a:#x} b={b:#x} d={d:#x}{constant}: simulator {got:#x}, manual {want:#x}"
     )
 
 
@@ -478,8 +479,7 @@ def main():
     )
     p.add_argument("--clang", required=True)
     p.add_argument("--manual", required=True, help="text of volume 2")
-    p.add_argument("--qemu", default="qemu-system-tricore")
-    p.add_argument("--qemu-cpu", default="tc37x")
+    p.add_argument("--simulator", default="tricore-sim", help="of tricore-rs")
     p.add_argument("--mcpu", default="tc162p")
     p.add_argument("--cases", type=int, default=1000, help="for each builtin")
     p.add_argument("--only", default="", help="a regular expression of names")
@@ -487,8 +487,6 @@ def main():
     p.add_argument("--work", default="tricore-dsp")
     o = p.parse_args()
     os.makedirs(o.work, exist_ok=True)
-    o.qemu = [o.qemu, "-M", "tricore_testboard", "-cpu", o.qemu_cpu]
-    o.qemu += ["-display", "none", "-monitor", "none", "-serial", "none"]
 
     inventory = gen_dsp_builtins.TARGET / "TriCoreInventory.csv"
     rows = {r["id"]: r for r in csv.DictReader(open(inventory))}
@@ -518,7 +516,7 @@ def main():
                 failures += 1
                 print(message, flush=True)
     print(f"builtins tested {tested}, results {total}, failures {failures}")
-    print(f"builtins that QEMU does not implement: {len(jobs) - tested}")
+    print(f"builtins that the simulator does not implement: {len(jobs) - tested}")
     return failures != 0
 
 

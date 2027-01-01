@@ -6,20 +6,20 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #
 # ===----------------------------------------------------------------------===##
-"""Run random C programs on QEMU and compare them with the same C on the host.
+"""Run random C programs on tricore-sim and compare them with the same C on the host.
 
 Each program is compiled by the host compiler to get the expected results, and
 by Clang for TriCore at some optimization levels. The TriCore program checks its
-own results on QEMU. With --gcc, a TriCore GCC compiles each program too. If both
-compilers fail, suspect QEMU or the program and not Clang.
+own results on the simulator. With --gcc, a TriCore GCC compiles each program too. If both
+compilers fail, suspect the simulator or the program and not Clang.
 
 A mismatch is a finding to explain. It is not proof that Clang is wrong, because
-QEMU is not the specification. The sources of each failing program are kept.
+the simulator is not the specification. The sources of each failing program are kept.
 
 Example:
   run_differential.py --clang build/bin/clang --seeds 0:1000
 
-Reference: plans/20270101_020043_tricore-llvm-backend.md, "QEMU tests";
+Reference: plans/20270101_020043_tricore-llvm-backend.md, "Execution tests";
 TC-QA-007, TC-QLF-002.
 """
 
@@ -34,6 +34,7 @@ import sys
 
 import gen_float_program
 import gen_program
+import simulator
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LEVELS = ["-O0", "-O1", "-O2", "-O3", "-Os", "-Oz"]
@@ -112,7 +113,7 @@ def inputs(seed, count, is_float):
 
 
 def check_seed(seed, o):
-    """Return (number of runs, messages)."""
+    """Return (number of runs, undefined results of GCC, messages)."""
     d = os.path.join(o.work, str(seed))
     os.makedirs(d, exist_ok=True)
     path = lambda name: os.path.join(d, name)
@@ -126,15 +127,15 @@ def check_seed(seed, o):
         [o.host_cc, "-O1", *CFLAGS, source, path("host.c"), "-o", path("host"), "-lm"]
     )
     if code:
-        return 0, [f"{seed}: host compiler: {err[:300]}"]
+        return 0, 0, [f"{seed}: host compiler: {err[:300]}"]
     code, out, _ = run([path("host")])
     want = [line.split() for line in out.splitlines()]
     if code or len(want) != len(cases):
-        return 0, [f"{seed}: host program: exit {code}"]
+        return 0, 0, [f"{seed}: host program: exit {code}"]
     used = [(*c, w) for c, (w, skipped) in zip(cases, want) if skipped == "0"]
     if not used:
         shutil.rmtree(d)
-        return 0, []
+        return 0, 0, []
     table = "".join("  {%du, %du, %dull, %su},\n" % c for c in used)
     main = write(
         path("main.c"), PROTOTYPE + CASES % ("unsigned want;", table) + TARGET_MAIN
@@ -145,7 +146,7 @@ def check_seed(seed, o):
     jobs = [("clang", level) for level in levels]
     if o.gcc:
         jobs.append(("gcc", levels[0].replace("-Oz", "-Os")))
-    runs, messages = 0, []
+    runs, undefined, messages = 0, 0, []
     for compiler, level in jobs:
         elf = path(f"{compiler}{level}.elf")
         if compiler == "clang":
@@ -156,21 +157,28 @@ def check_seed(seed, o):
         else:
             command = [o.gcc, f"-mcpu={o.gcc_mcpu}"]
             libs = ["-lgcc"]
-        command += [level, *CFLAGS, *BARE, *o.cflags, "-T", f"{HERE}/qemu.ld"]
+        command += [level, *CFLAGS, *BARE, *o.cflags, "-T", f"{HERE}/tc375.ld"]
         command += [o.crt0, source, main, o.runtime, *libs, "-o", elf]
         code, _, err = run(command)
         if code:
             messages.append(f"{seed} {compiler} {level}: compiler: {err[:300]}")
             continue
-        code, _, err = run([*o.qemu, "-kernel", elf], o.timeout)
+        code = simulator.run(o.simulator, elf, o.timeout)
+        if compiler == "gcc" and "undefined result for a bit field" in str(code):
+            # GCC uses EXTR.U with a variable position for (short)(x >> n). The
+            # result is undefined if position + width > 32 (volume 2, EXTR.U).
+            undefined += 1
+            continue
         runs += 1
         if code:
-            what = f"case {code - 1}" if code != "timeout" and code < 128 else code
-            messages.append(f"{seed} {compiler} {level}: WRONG: {what} {err[:200]}")
+            what = code
+            if isinstance(code, int):
+                what = f"case {code - 1}" if code < 128 else f"trap {code}"
+            messages.append(f"{seed} {compiler} {level}: WRONG: {what}")
         os.remove(elf)
     if not messages:
         shutil.rmtree(d)
-    return runs, messages
+    return runs, undefined, messages
 
 
 def main():
@@ -181,8 +189,7 @@ def main():
     p.add_argument("--gcc", help="a TriCore GCC to compare with")
     p.add_argument("--gcc-mcpu", default="tc39xx")
     p.add_argument("--host-cc", default="cc")
-    p.add_argument("--qemu", default="qemu-system-tricore")
-    p.add_argument("--qemu-cpu", default="tc37x")
+    p.add_argument("--simulator", default="tricore-sim", help="of tricore-rs")
     p.add_argument("--mcpu", default="tc162p")
     p.add_argument("--seeds", default="0:100", metavar="FIRST:LAST")
     p.add_argument("--levels", type=int, default=2, help="levels for each program")
@@ -197,8 +204,6 @@ def main():
     if not 1 <= o.cases <= 126 or not 1 <= o.levels <= len(LEVELS):
         p.error("--cases must be 1 to 126 and --levels 1 to 6")
     os.makedirs(o.work, exist_ok=True)
-    o.qemu = [o.qemu, "-M", "tricore_testboard", "-cpu", o.qemu_cpu]
-    o.qemu += ["-display", "none", "-monitor", "none", "-serial", "none"]
     target = [o.clang, "--target=tricore-none-eabi", f"-mcpu={o.mcpu}", "-c"]
     o.crt0 = os.path.join(o.work, "crt0.o")
     o.runtime = os.path.join(o.work, "runtime.o")
@@ -208,14 +213,18 @@ def main():
         [*target, "-O1", "-ffreestanding", runtime_c, "-o", o.runtime], check=True
     )
 
-    runs = failures = 0
+    runs = undefined = failures = 0
     with concurrent.futures.ThreadPoolExecutor(o.jobs) as pool:
-        for n, messages in pool.map(lambda s: check_seed(s, o), range(first, last)):
+        check = lambda seed: check_seed(seed, o)
+        for n, skipped, messages in pool.map(check, range(first, last)):
             runs += n
+            undefined += skipped
             failures += len(messages)
             for m in messages:
                 print(m, flush=True)
     print(f"programs {last - first}, runs {runs}, failures {failures}")
+    if o.gcc:
+        print(f"GCC programs with an undefined result: {undefined}")
     return failures != 0
 
 

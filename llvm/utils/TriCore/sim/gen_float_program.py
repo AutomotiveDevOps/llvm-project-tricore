@@ -15,7 +15,7 @@ arithmetic takes denormal operands as zero and gives zero for denormal results
 can change results for denormal values, so the host program sets `den` if a
 denormal value took part. Do not compare these results.
 
-Reference: plans/20270101_020043_tricore-llvm-backend.md, "QEMU tests";
+Reference: plans/20270101_020043_tricore-llvm-backend.md, "Execution tests";
 TC-QA-007.
 """
 
