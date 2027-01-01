@@ -8,11 +8,11 @@ Requirements: `reqs/sss/*.sdoc`.
 | # | Question | Decision |
 |---|---|---|
 | 1 | Port tricore-oss or write new? | New backend. tricore-oss is audited (TC-SYS-003) but not imported. |
-| 2 | Architecture manuals | `reference/` vol 1 and vol 2 are 0-byte files. Infineon answers command-line downloads with HTTP 202 and no body. Needed from a browser. |
+| 2 | Architecture manuals | Volume 2 (TC1.6.2 Instruction Set, V1.2.2, 2020-01-15) is in `reference/`. Volume 1 is still a 0-byte file and is needed from a browser for core registers, context management, traps and protection. |
 | 3 | Cores | Every core the references document. See "Core research". |
 | 4 | Chip names | Exact names, plus a family name where it covers every documented member. |
 | 5 | No CPU given | Error (TC-SEL-003). |
-| 6 | ABI | EABI v2.3 in `reference/`. |
+| 6 | ABI | EABI v2.9 (2014-06) in `reference/`. It replaces v2.3; the relocation numbers are the same. |
 | 7 | GNU tools | Build and run as an external oracle. No GPL source is copied (TC-CM-001, TC-CM-002). |
 | 8 | Emulator | QEMU TriCore from the Ubuntu package. |
 | 9 | distcc | All usable hosts. See "Build". |
@@ -24,8 +24,8 @@ Requirements: `reqs/sss/*.sdoc`.
 
 | Core | Evidence in `reference/` | Disposition |
 |---|---|---|
-| TC1.6.2P | All TC3xx user manuals and datasheets, `tc3xxx.html` | Implement first |
-| TC1.3 | EABI v2.3 only: ABI, `e_flags`, relocations | ABI known, no ISA text. Gated off until ISA evidence exists |
+| TC1.6.2P | Architecture manual volume 2, all TC3xx user manuals and datasheets | Implement first |
+| TC1.3 | EABI v2.9 only: ABI, `e_flags`, relocations | ABI known, no ISA text. Gated off until ISA evidence exists |
 | TC1.3.1, TC1.6, TC1.6.1 | GNU toolchains only | No manufacturer document. Gated off |
 | TC1.8 | GNU toolchains and TC4xx example code only | No manufacturer document. Rejected |
 
@@ -35,11 +35,14 @@ Family aliases `tc32x`, `tc33x`, `tc35x`, `tc36x`, `tc37x`, `tc38x`, `tc39x` are
 
 ## Encoding evidence rule
 
-No document in `reference/` lists opcodes. Until vol 2 is available:
+The source of every encoding is architecture manual volume 2, V1.2.2.
 
-1. Field layouts for relocatable formats come from EABI v2.3 section 4.4.1.
-2. Opcode values are observed from the output of the GNU assembler, run as a black box, and recorded in an inventory with status `UNVERIFIED`.
-3. An entry becomes `VERIFIED` only against vol 2. Gates G0 and G1 stay open until then (DEC-002, TC-QLF-001).
+1. `llvm/utils/TriCore/extract_isa.py` reads the text of the PDF and writes the inventory, one row per encoding form (TC-ISA-004). The PDF itself is not committed.
+2. The TableGen instruction definitions are generated from the inventory (TC-ISA-006).
+3. The GNU assembler and disassembler run as a black box and are an independent check, because the encodings do not come from them (TC-QLF-001).
+4. A row is `VERIFIED` when the manual and the GNU tools agree on it. It is `MANUAL` when only the manual states it.
+
+First result: 831 forms, no overlapping encodings, and no difference in the bits against the GNU disassembler for 12 random words per form.
 
 ## Build
 
@@ -51,7 +54,7 @@ Release with assertions, `ccache` in front of `distcc`. `10.0.0.59` compiles cor
 - [ ] Build script: ccache, distcc, single-object lint
 - [x] Build GNU binutils as the external oracle (gas, objdump, readelf from the 11.3.0 tree; no linker or GCC yet)
 - [x] Triple `tricore`, ELF machine, relocations, `e_flags` (EABI v2.3 values)
-- [ ] `e_flags` value for TC1.6.2. GNU emits 0x00100000; the EABI v2.3 does not list it (TC-ELF-002)
+- [ ] `e_flags` value for TC1.6.2: EABI v2.9 lists EF_TRICORE_V1_6_2 as 0x00100000, and GNU emits the same (TC-ELF-002)
 - [x] Target parser with core, chip and family registry
 - [ ] Register model and instruction formats
 - [ ] Instruction inventory with evidence status
