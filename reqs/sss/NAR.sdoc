@@ -1,0 +1,147 @@
+[DOCUMENT]
+TITLE: Narrative shall and must obligations
+UID: DOC-NAR
+VERSION: 0.1.0
+DATE: 2027-01-01
+OPTIONS:
+  MARKUP: Markdown
+
+[GRAMMAR]
+IMPORT_FROM_FILE: grammar.sgra
+
+[REQUIREMENT]
+UID: TC-NAR-001
+STATUS: Proposed
+TITLE: It shall provide a reproducible, native Linux-hosted toolchain with bare-metal ELF/EABI interoperability.
+STATEMENT: It shall provide a reproducible, native Linux-hosted toolchain with bare-metal ELF/EABI interoperability.
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:28
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-CM
+
+[REQUIREMENT]
+UID: TC-NAR-002
+STATUS: Proposed
+TITLE: Exact section/page, revision and hash for each applicable ISA encoding and device erratum shall be filled in the impl...
+STATEMENT: >>>
+Exact section/page, revision and hash for each applicable ISA encoding and device erratum shall be filled in the implementation trace ledger before acceptance.
+<<<
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:58
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-CM-009
+- TYPE: Parent
+  VALUE: TC-FAM-CM
+
+[REQUIREMENT]
+UID: TC-NAR-003
+STATUS: Proposed
+TITLE: The authoritative sources control over compiler behavior observed experimentally; unresolved disagreements shall be r...
+STATEMENT: >>>
+The authoritative sources control over compiler behavior observed experimentally; unresolved disagreements shall be recorded and resolved rather than silently copied.
+<<<
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:68
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-CM
+
+[REQUIREMENT]
+UID: TC-NAR-004
+STATUS: Proposed
+TITLE: Their availability and permitted redistribution must be assessed.
+STATEMENT: Their availability and permitted redistribution must be assessed.
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:93
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-CM
+
+[REQUIREMENT]
+UID: TC-NAR-005
+STATUS: Proposed
+TITLE: LLVM's triple parser, ELF object-format detection and Clang driver shall agree on normalization.
+STATEMENT: LLVM's triple parser, ELF object-format detection and Clang driver shall agree on normalization.
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:114
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-SEL
+- TYPE: Parent
+  VALUE: TC-SEL-001
+
+[REQUIREMENT]
+UID: TC-NAR-006
+STATUS: Proposed
+TITLE: The exact commercial-device list must be derived from datasheets and approved silicon records.
+STATEMENT: The exact commercial-device list must be derived from datasheets and approved silicon records.
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:165
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-DEV-001
+- TYPE: Parent
+  VALUE: TC-FAM-DEV
+
+[REQUIREMENT]
+UID: TC-NAR-007
+STATUS: Proposed
+TITLE: The compiler shall not assume a particular proprietary flashing tool.
+STATEMENT: The compiler shall not assume a particular proprietary flashing tool.
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:397
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-HW
+
+[REQUIREMENT]
+UID: TC-NAR-008
+STATUS: Proposed
+TITLE: If no validated FOSS flashing method exists, that limitation must be reported separately from compiler correctness.
+STATEMENT: If no validated FOSS flashing method exists, that limitation must be reported separately from compiler correctness.
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:397
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-HW
+
+[REQUIREMENT]
+UID: TC-NAR-009
+STATUS: Proposed
+TITLE: Each requirement shall have an implementation trace record with the following fields.
+STATEMENT: Each requirement shall have an implementation trace record with the following fields.
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:554
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-CM-009
+- TYPE: Parent
+  VALUE: TC-FAM-CM
+
+[REQUIREMENT]
+UID: TC-NAR-010
+STATUS: Proposed
+TITLE: The ledger shall be machine-validated and generated into a human-readable report.
+STATEMENT: The ledger shall be machine-validated and generated into a human-readable report.
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:554
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-CM-009
+- TYPE: Parent
+  VALUE: TC-FAM-CM
+
+[REQUIREMENT]
+UID: TC-NAR-011
+STATUS: Proposed
+TITLE: References shall use the manufacturer document number first when one is available.
+STATEMENT: References shall use the manufacturer document number first when one is available.
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:687
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-SYS-004
+- TYPE: Parent
+  VALUE: TC-FAM-SYS
+
+[REQUIREMENT]
+UID: TC-NAR-012
+STATUS: Proposed
+TITLE: The implementation project must resolve the named acquisition blockers and produce the evidence specified herein.
+STATEMENT: The implementation project must resolve the named acquisition blockers and produce the evidence specified herein.
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:695
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-CM
+
