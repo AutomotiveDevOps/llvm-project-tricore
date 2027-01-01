@@ -117,6 +117,11 @@ static MCInstPrinter *createTriCoreMCInstPrinter(const Triple &T,
   return new TriCoreInstPrinter(MAI, MII, MRI);
 }
 
+// LTO reads the symbols of module-level inline assembly with this streamer.
+static MCTargetStreamer *createTriCoreNullTargetStreamer(MCStreamer &S) {
+  return new MCTargetStreamer(S);
+}
+
 static MCTargetStreamer *
 createTriCoreObjectTargetStreamer(MCStreamer &S, const MCSubtargetInfo &STI) {
   return new TriCoreTargetELFStreamer(S);
@@ -138,4 +143,6 @@ extern "C" LLVM_EXTERNAL_VISIBILITY void LLVMInitializeTriCoreTargetMC() {
   TargetRegistry::RegisterMCInstrAnalysis(T, createTriCoreMCInstrAnalysis);
   TargetRegistry::RegisterObjectTargetStreamer(
       T, createTriCoreObjectTargetStreamer);
+  TargetRegistry::RegisterNullTargetStreamer(T,
+                                             createTriCoreNullTargetStreamer);
 }

@@ -1,4 +1,4 @@
-; RUN: not llc -mtriple=tricore -mcpu=tc162p < %s -o /dev/null 2>&1 | FileCheck %s
+; RUN: not llc -mtriple=tricore -mcpu=tc162p -filetype=null < %s 2>&1 | FileCheck %s
 
 ; Requirements: TC-ABI-012.
 
