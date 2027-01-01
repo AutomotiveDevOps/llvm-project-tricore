@@ -61,6 +61,7 @@
 #include "clang/Sema/SemaRISCV.h"
 #include "clang/Sema/SemaSYCL.h"
 #include "clang/Sema/SemaSwift.h"
+#include "clang/Sema/SemaTriCore.h"
 #include "clang/Sema/SemaWasm.h"
 #include "clang/Sema/SemaX86.h"
 #include "llvm/ADT/APSInt.h"
@@ -6784,6 +6785,9 @@ static void handleInterruptAttr(Sema &S, Decl *D, const ParsedAttr &AL) {
   case llvm::Triple::riscv64be:
     S.RISCV().handleInterruptAttr(D, AL);
     break;
+  case llvm::Triple::tricore:
+    S.Diag(AL.getLoc(), diag::err_tricore_gnu_interrupt);
+    break;
   default:
     S.ARM().handleInterruptAttr(D, AL);
     break;
@@ -7825,6 +7829,15 @@ ProcessDeclAttribute(Sema &S, Decl *D, const ParsedAttr &AL,
     break;
   case ParsedAttr::AT_AVRSignal:
     S.AVR().handleSignalAttr(D, AL);
+    break;
+  case ParsedAttr::AT_TriCoreInterruptHandler:
+    S.TriCore().handleInterruptHandlerAttr(D, AL);
+    break;
+  case ParsedAttr::AT_TriCoreInterrupt:
+    S.TriCore().handleInterruptAttr(D, AL);
+    break;
+  case ParsedAttr::AT_TriCoreTrap:
+    S.TriCore().handleTrapAttr(D, AL);
     break;
   case ParsedAttr::AT_BPFPreserveAccessIndex:
     S.BPF().handlePreserveAccessIndexAttr(D, AL);

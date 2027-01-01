@@ -16,6 +16,7 @@
 
 #include "ABIInfoImpl.h"
 #include "TargetInfo.h"
+#include "llvm/ADT/StringExtras.h"
 
 using namespace clang;
 using namespace clang::CodeGen;
@@ -46,6 +47,9 @@ class TriCoreTargetCodeGenInfo : public TargetCodeGenInfo {
 public:
   TriCoreTargetCodeGenInfo(CodeGenTypes &CGT)
       : TargetCodeGenInfo(std::make_unique<TriCoreABIInfo>(CGT)) {}
+
+  void setTargetAttributes(const Decl *D, llvm::GlobalValue *GV,
+                           CodeGenModule &CGM) const override;
 };
 
 } // namespace
@@ -101,6 +105,30 @@ RValue TriCoreABIInfo::EmitVAArg(CodeGenFunction &CGF, Address VAListAddr,
                           getContext().getTypeInfoInChars(Ty),
                           CharUnits::fromQuantity(4),
                           /*AllowHigherAlign=*/false, Slot);
+}
+
+// Reference: plans/20270101_020043_tricore-llvm-backend.md, "Interrupt and trap
+// handlers"; TC-ABI-012.
+void TriCoreTargetCodeGenInfo::setTargetAttributes(const Decl *D,
+                                                   llvm::GlobalValue *GV,
+                                                   CodeGenModule &CGM) const {
+  const auto *FD = dyn_cast_or_null<FunctionDecl>(D);
+  if (!FD || GV->isDeclaration())
+    return;
+  auto *F = cast<llvm::Function>(GV);
+  if (FD->hasAttr<TriCoreInterruptHandlerAttr>()) {
+    F->addFnAttr("interrupt", "vector");
+  } else if (FD->hasAttr<TriCoreTrapAttr>()) {
+    F->addFnAttr("interrupt", "trap");
+  } else if (const auto *Interrupt = FD->getAttr<TriCoreInterruptAttr>()) {
+    F->addFnAttr("interrupt", "save");
+    if (Interrupt->getPriority() != TriCoreInterruptAttr::DefaultPriority)
+      F->addFnAttr("interrupt-priority",
+                   llvm::utostr(Interrupt->getPriority()));
+  } else {
+    return;
+  }
+  F->addFnAttr(llvm::Attribute::NoInline);
 }
 
 std::unique_ptr<TargetCodeGenInfo>

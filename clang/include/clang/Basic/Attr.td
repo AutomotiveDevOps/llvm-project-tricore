@@ -487,6 +487,7 @@ def TargetLoongArch : TargetArch<["loongarch32", "loongarch64"]>;
 def TargetMips32 : TargetArch<["mips", "mipsel"]>;
 def TargetAnyMips : TargetArch<["mips", "mipsel", "mips64", "mips64el"]>;
 def TargetMSP430 : TargetArch<["msp430"]>;
+def TargetTriCore : TargetArch<["tricore"]>;
 def TargetM68k : TargetArch<["m68k"]>;
 def TargetRISCV : TargetArch<["riscv32", "riscv64", "riscv32be", "riscv64be"]>;
 def TargetX86 : TargetArch<["x86"]>;
@@ -2262,6 +2263,38 @@ def MSP430Interrupt : InheritableAttr, TargetSpecificAttr<TargetMSP430> {
   let Documentation = [Undocumented];
 }
 
+// Reference: plans/20270101_020043_tricore-llvm-backend.md, "Interrupt and trap
+// handlers"; TC-ABI-012.
+def TriCoreInterruptHandler : InheritableAttr,
+                              TargetSpecificAttr<TargetTriCore> {
+  let Spellings = [GCC<"interrupt_handler">];
+  let Subjects = SubjectList<[Function], ErrorDiag>;
+  let Documentation = [TriCoreInterruptHandlerDocs];
+}
+
+def TriCoreInterrupt : InheritableAttr, TargetSpecificAttr<TargetTriCore> {
+  let Spellings = [Clang<"tricore_interrupt">];
+  let Subjects = SubjectList<[Function], ErrorDiag>;
+  // Without a priority, interrupts stay disabled.
+  let Args = [DefaultIntArgument<"Priority", -1>];
+  let Documentation = [TriCoreInterruptDocs];
+}
+
+def TriCoreTrap : InheritableAttr, TargetSpecificAttr<TargetTriCore> {
+  let Spellings = [Clang<"tricore_trap">];
+  let Subjects = SubjectList<[Function], ErrorDiag>;
+  let Documentation = [TriCoreTrapDocs];
+}
+
+// GCC has another convention of this name, which is an error here.
+def TriCoreGNUInterrupt : Attr, TargetSpecificAttr<TargetTriCore> {
+  let Spellings = [GCC<"interrupt">];
+  let ParseKind = "Interrupt";
+  let SemaHandler = 1;
+  let ASTNode = 0;
+  let Documentation = [InternalOnly];
+}
+
 def Mips16 : InheritableAttr, TargetSpecificAttr<TargetMips32> {
   let Spellings = [GCC<"mips16">];
   let Subjects = SubjectList<[Function], ErrorDiag>;
@@ -2335,6 +2368,8 @@ def Naked : InheritableAttr {
   let Subjects = SubjectList<[Function]>;
   let Documentation = [Undocumented];
 }
+def : MutualExclusions<[TriCoreInterruptHandler, TriCoreInterrupt, TriCoreTrap,
+                        Naked]>;
 
 def NeonPolyVectorType : TypeAttr {
   let Spellings = [Clang<"neon_polyvector_type">];

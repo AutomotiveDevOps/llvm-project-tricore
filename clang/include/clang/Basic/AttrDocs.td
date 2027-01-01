@@ -3526,6 +3526,55 @@ the type is not supported for that value of `__riscv_v_fixed_vlen`.
 }];
 }
 
+def TriCoreInterruptHandlerDocs : Documentation {
+  let Category = DocCatFunction;
+  let Heading = "interrupt_handler (TriCore)";
+  let Content = [{
+Clang supports the GNU style ``__attribute__((interrupt_handler))`` attribute on
+TriCore targets. The function is an interrupt or trap handler. It ends with
+``rslcx`` and ``rfe``, and it does not save the lower context. The code at the
+vector must do that with ``svlcx`` or ``bisr`` before it jumps to the function.
+
+The function must return ``void``. It can have one integer parameter, which is
+the value of D4. It cannot be called directly.
+  }];
+}
+
+def TriCoreInterruptDocs : Documentation {
+  let Category = DocCatFunction;
+  let Heading = "tricore_interrupt";
+  let Content = [{
+The function is an interrupt handler for TriCore. It saves the lower context
+with ``svlcx`` and ends with ``rslcx`` and ``rfe``. The code at the vector must
+only jump to the function.
+
+With an argument from 0 to 255, as in ``__attribute__((tricore_interrupt(20)))``,
+the function starts with ``bisr``. This instruction also sets the priority of
+the CPU to the argument and enables interrupts, so that an interrupt with a
+higher priority can interrupt the handler. Without the argument, interrupts stay
+disabled.
+
+The function must return ``void`` and have no parameters. It cannot be called
+directly.
+  }];
+}
+
+def TriCoreTrapDocs : Documentation {
+  let Category = DocCatFunction;
+  let Heading = "tricore_trap";
+  let Content = [{
+The function is a trap handler for TriCore. It saves the lower context with
+``svlcx`` and ends with ``rslcx`` and ``rfe``. The code at the vector must only
+jump to the function.
+
+The function must return ``void``. It can have one integer parameter, which
+receives the trap identification number (TIN). It cannot be called directly.
+
+``rfe`` returns to the instruction that caused a synchronous trap, except after
+``syscall``. The handler must remove the cause, or the trap occurs again.
+  }];
+}
+
 def AVRInterruptDocs : Documentation {
   let Category = DocCatFunction;
   let Heading = "interrupt (AVR)";

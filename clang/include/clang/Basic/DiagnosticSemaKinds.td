@@ -469,6 +469,15 @@ def warn_arm_interrupt_save_fp_without_vfp_unit : Warning<
    InGroup<DiagGroup<"arm-interrupt-save-fp-no-vfp-unit">>;
 def err_arm_interrupt_called : Error<
   "interrupt service routine cannot be called directly">;
+def err_tricore_handler_signature : Error<
+  "a function with the attribute %0 must return 'void' and have "
+  "%select{no parameters|at most one integer parameter of up to 32 bits}1">;
+def err_tricore_handler_method : Error<
+  "the attribute %0 cannot be applied to a non-static member function">;
+def err_tricore_gnu_interrupt : Error<
+  "the attribute 'interrupt' is not supported for TriCore; use "
+  "'interrupt_handler' if the code at the vector saves the lower context, or "
+  "'tricore_interrupt' if it only jumps to the function">;
 def warn_interrupt_signal_attribute_invalid
     : Warning<"%select{MIPS|MSP430|RISC-V|AVR}0 '%select{interrupt|signal}1' "
               "attribute only applies to functions that have "

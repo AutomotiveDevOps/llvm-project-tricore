@@ -7425,7 +7425,10 @@ ExprResult Sema::BuildResolvedCallExpr(Expr *Fn, NamedDecl *NDecl,
       Diag(Fn->getExprLoc(), diag::err_anyx86_interrupt_called);
       return ExprError();
     }
-    if (FDecl->hasAttr<ARMInterruptAttr>()) {
+    if (FDecl->hasAttr<ARMInterruptAttr>() ||
+        FDecl->hasAttr<TriCoreInterruptHandlerAttr>() ||
+        FDecl->hasAttr<TriCoreInterruptAttr>() ||
+        FDecl->hasAttr<TriCoreTrapAttr>()) {
       Diag(Fn->getExprLoc(), diag::err_arm_interrupt_called);
       return ExprError();
     }

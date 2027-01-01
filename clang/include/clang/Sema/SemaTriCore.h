@@ -21,11 +21,20 @@
 
 namespace clang {
 
+class ParsedAttr;
+
 class SemaTriCore : public SemaBase {
 public:
   SemaTriCore(Sema &S);
 
   bool CheckTriCoreBuiltinFunctionCall(unsigned BuiltinID, CallExpr *TheCall);
+
+  void handleInterruptHandlerAttr(Decl *D, const ParsedAttr &AL);
+  void handleInterruptAttr(Decl *D, const ParsedAttr &AL);
+  void handleTrapAttr(Decl *D, const ParsedAttr &AL);
+
+private:
+  bool checkHandler(const Decl *D, const ParsedAttr &AL, bool AllowParameter);
 };
 
 } // namespace clang
