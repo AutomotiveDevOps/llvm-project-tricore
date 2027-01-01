@@ -1,0 +1,263 @@
+[DOCUMENT]
+TITLE: Acceptance test suites
+UID: DOC-ATS
+VERSION: 0.1.0
+DATE: 2027-01-01
+OPTIONS:
+  MARKUP: Markdown
+
+[GRAMMAR]
+IMPORT_FROM_FILE: grammar.sgra
+
+[REQUIREMENT]
+UID: ATS-00
+STATUS: Proposed
+TITLE: Reference, licensing, inventory and baseline audit
+STATEMENT: Acceptance suite ATS-00 shall verify Reference, licensing, inventory and baseline audit.
+GATE: G0
+ACCEPTANCE_FACTOR: Primary requirement families: SYS, DEV, ISA, ABI, CM. Required gate: G0.
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:452
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-SYS
+- TYPE: Parent
+  VALUE: TC-FAM-DEV
+- TYPE: Parent
+  VALUE: TC-FAM-ISA
+- TYPE: Parent
+  VALUE: TC-FAM-ABI
+- TYPE: Parent
+  VALUE: TC-FAM-CM
+- TYPE: Parent
+  VALUE: TC-GATE-G0
+
+[REQUIREMENT]
+UID: ATS-01
+STATUS: Proposed
+TITLE: Triple, parser, CPU, device and feature selection
+STATEMENT: Acceptance suite ATS-01 shall verify Triple, parser, CPU, device and feature selection.
+GATE: G1/G2/G4
+ACCEPTANCE_FACTOR: Primary requirement families: SEL, DEV. Required gate: G1/G2/G4.
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:453
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-SEL
+- TYPE: Parent
+  VALUE: TC-FAM-DEV
+- TYPE: Parent
+  VALUE: TC-GATE-G1
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+
+[REQUIREMENT]
+UID: ATS-02
+STATUS: Proposed
+TITLE: All legal instruction forms, negative encodings and width selection
+STATEMENT: Acceptance suite ATS-02 shall verify All legal instruction forms, negative encodings and width selection.
+GATE: G1/G4
+ACCEPTANCE_FACTOR: Primary requirement families: ISA, MC. Required gate: G1/G4.
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:454
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-ISA
+- TYPE: Parent
+  VALUE: TC-FAM-MC
+- TYPE: Parent
+  VALUE: TC-GATE-G1
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+
+[REQUIREMENT]
+UID: ATS-03
+STATUS: Proposed
+TITLE: Object format, flags, symbol and relocation registry
+STATEMENT: Acceptance suite ATS-03 shall verify Object format, flags, symbol and relocation registry.
+GATE: G1/G3/G4
+ACCEPTANCE_FACTOR: Primary requirement families: ELF, MC. Required gate: G1/G3/G4.
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:455
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-ELF
+- TYPE: Parent
+  VALUE: TC-FAM-MC
+- TYPE: Parent
+  VALUE: TC-GATE-G1
+- TYPE: Parent
+  VALUE: TC-GATE-G3
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+
+[REQUIREMENT]
+UID: ATS-04
+STATUS: Proposed
+TITLE: Data layout, frontend, generic IR and inline asm
+STATEMENT: Acceptance suite ATS-04 shall verify Data layout, frontend, generic IR and inline asm.
+GATE: G2/G4
+ACCEPTANCE_FACTOR: Primary requirement families: IR, CG. Required gate: G2/G4.
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:456
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-IR
+- TYPE: Parent
+  VALUE: TC-FAM-CG
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+
+[REQUIREMENT]
+UID: ATS-05
+STATUS: Proposed
+TITLE: EABI, CSA, stack and cross-toolchain calls
+STATEMENT: Acceptance suite ATS-05 shall verify EABI, CSA, stack and cross-toolchain calls.
+GATE: G2/G4
+ACCEPTANCE_FACTOR: Primary requirement families: ABI, HW. Required gate: G2/G4.
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:457
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-ABI
+- TYPE: Parent
+  VALUE: TC-FAM-HW
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+
+[REQUIREMENT]
+UID: ATS-06
+STATUS: Proposed
+TITLE: FPU, DSP, intrinsics and atomics
+STATEMENT: Acceptance suite ATS-06 shall verify FPU, DSP, intrinsics and atomics.
+GATE: G2/G4
+ACCEPTANCE_FACTOR: Primary requirement families: EXT, RT. Required gate: G2/G4.
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:458
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-EXT
+- TYPE: Parent
+  VALUE: TC-FAM-RT
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+
+[REQUIREMENT]
+UID: ATS-07
+STATUS: Proposed
+TITLE: LLD, scripts, overflow, archives and LTO
+STATEMENT: Acceptance suite ATS-07 shall verify LLD, scripts, overflow, archives and LTO.
+GATE: G3/G4
+ACCEPTANCE_FACTOR: Primary requirement families: LD, ELF, SEL. Required gate: G3/G4.
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:459
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-LD
+- TYPE: Parent
+  VALUE: TC-FAM-ELF
+- TYPE: Parent
+  VALUE: TC-FAM-SEL
+- TYPE: Parent
+  VALUE: TC-GATE-G3
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+
+[REQUIREMENT]
+UID: ATS-08
+STATUS: Proposed
+TITLE: Runtime, C++ and debug info
+STATEMENT: Acceptance suite ATS-08 shall verify Runtime, C++ and debug info.
+GATE: G2/G3/G4
+ACCEPTANCE_FACTOR: Primary requirement families: RT, CXX, DBG. Required gate: G2/G3/G4.
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:460
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-RT
+- TYPE: Parent
+  VALUE: TC-FAM-CXX
+- TYPE: Parent
+  VALUE: TC-FAM-DBG
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: TC-GATE-G3
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+
+[REQUIREMENT]
+UID: ATS-09
+STATUS: Proposed
+TITLE: Code size, scheduling and silicon errata
+STATEMENT: Acceptance suite ATS-09 shall verify Code size, scheduling and silicon errata.
+GATE: G2/G4
+ACCEPTANCE_FACTOR: Primary requirement families: OPT, DEV. Required gate: G2/G4.
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:461
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-OPT
+- TYPE: Parent
+  VALUE: TC-FAM-DEV
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+
+[REQUIREMENT]
+UID: ATS-10
+STATUS: Proposed
+TITLE: CI, fuzzing, differential tests and portability
+STATEMENT: Acceptance suite ATS-10 shall verify CI, fuzzing, differential tests and portability.
+GATE: G1-G4
+ACCEPTANCE_FACTOR: Primary requirement families: QA, MC. Required gate: G1-G4.
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:462
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-QA
+- TYPE: Parent
+  VALUE: TC-FAM-MC
+- TYPE: Parent
+  VALUE: TC-GATE-G1
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+
+[REQUIREMENT]
+UID: ATS-11
+STATUS: Proposed
+TITLE: Hardware startup, peripherals, multicore and mixed objects
+STATEMENT: Acceptance suite ATS-11 shall verify Hardware startup, peripherals, multicore and mixed objects.
+GATE: G2/G3/G4
+ACCEPTANCE_FACTOR: Primary requirement families: HW, ABI, EXT. Required gate: G2/G3/G4.
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:463
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-HW
+- TYPE: Parent
+  VALUE: TC-FAM-ABI
+- TYPE: Parent
+  VALUE: TC-FAM-EXT
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: TC-GATE-G3
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+
+[REQUIREMENT]
+UID: ATS-12
+STATUS: Proposed
+TITLE: Release provenance, documentation and upstream readiness
+STATEMENT: Acceptance suite ATS-12 shall verify Release provenance, documentation and upstream readiness.
+GATE: G0-G5
+ACCEPTANCE_FACTOR: Primary requirement families: CM, SYS. Required gate: G0-G5.
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:464
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-CM
+- TYPE: Parent
+  VALUE: TC-FAM-SYS
+- TYPE: Parent
+  VALUE: TC-GATE-G0
+- TYPE: Parent
+  VALUE: TC-GATE-G5
+
