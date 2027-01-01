@@ -156,9 +156,7 @@ RELATIONS:
 [REQUIREMENT]
 UID: TC-LD-007
 STATUS: Proposed
-TITLE: >>>
-Support explicit GNU-style linker scripts for memory regions, section placement, alignment, load/run addresses and symbols needed by reference firmware.
-<<<
+TITLE: Support explicit GNU-style linker scripts for memory regions, section placement, alignment, load/run addresses and symbols needed by reference firmware.
 STATEMENT: >>>
 The toolchain shall support explicit GNU-style linker scripts for memory regions, section placement, alignment, load/run addresses and symbols needed by reference firmware.
 <<<
@@ -185,9 +183,7 @@ RELATIONS:
 [REQUIREMENT]
 UID: TC-LD-008
 STATUS: Proposed
-TITLE: >>>
-Support archive extraction, weak/strong resolution, section garbage collection, COMDAT and relocatable linking where applicable.
-<<<
+TITLE: Support archive extraction, weak/strong resolution, section garbage collection, COMDAT and relocatable linking where applicable.
 STATEMENT: >>>
 The toolchain shall support archive extraction, weak/strong resolution, section garbage collection, COMDAT and relocatable linking where applicable.
 <<<
