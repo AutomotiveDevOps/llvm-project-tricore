@@ -432,6 +432,13 @@ void ScalarBitSetTraits<ELFYAML::ELF_EF>::bitset(IO &IO,
     BCaseMask(EF_SPARCV9_PSO, EF_SPARCV9_MM);
     BCaseMask(EF_SPARCV9_TSO, EF_SPARCV9_MM);
     break;
+  case ELF::EM_TRICORE:
+    BCase(EF_TRICORE_PCP);
+    BCase(EF_TRICORE_PCP2);
+    BCase(EF_TRICORE_V1_3);
+    BCase(EF_TRICORE_V1_2);
+    BCase(EF_TRICORE_V1_1);
+    break;
   case ELF::EM_XTENSA:
     BCase(EF_XTENSA_XT_INSN);
     BCaseMask(EF_XTENSA_MACH_NONE, EF_XTENSA_MACH);
@@ -770,6 +777,9 @@ void ScalarEnumerationTraits<ELFYAML::ELF_REL>::enumeration(
     break;
   case ELF::EM_LOONGARCH:
 #include "llvm/BinaryFormat/ELFRelocs/LoongArch.def"
+    break;
+  case ELF::EM_TRICORE:
+#include "llvm/BinaryFormat/ELFRelocs/TriCore.def"
     break;
   case ELF::EM_XTENSA:
 #include "llvm/BinaryFormat/ELFRelocs/Xtensa.def"

@@ -898,6 +898,21 @@ enum {
 #include "ELFRelocs/LoongArch.def"
 };
 
+// TriCore specific e_flags
+// Reference: TriCore EABI v2.3, 4.1.3, Table 7. Later cores have no value there.
+enum : unsigned {
+  EF_TRICORE_PCP = 0x01000000,
+  EF_TRICORE_PCP2 = 0x02000000,
+  EF_TRICORE_V1_3 = 0x20000000,
+  EF_TRICORE_V1_2 = 0x40000000,
+  EF_TRICORE_V1_1 = 0x80000000,
+};
+
+// ELF Relocation types for TriCore
+enum {
+#include "ELFRelocs/TriCore.def"
+};
+
 // Xtensa specific e_flags
 enum : unsigned {
   // Four-bit Xtensa machine type mask.
