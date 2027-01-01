@@ -24,6 +24,7 @@
 #include "llvm/CodeGen/MachineFunction.h"
 #include "llvm/CodeGen/MachineInstrBuilder.h"
 #include "llvm/CodeGen/RegisterScavenging.h"
+#include "llvm/MC/MCDwarf.h"
 #include <algorithm>
 
 using namespace llvm;
@@ -54,10 +55,25 @@ void TriCoreFrameLowering::emitPrologue(MachineFunction &MF,
         .setMIFlag(MachineInstr::FrameSetup);
   };
 
+  // The CFA is the stack pointer at entry. The saved registers are in a context
+  // save area, which this frame information does not describe. RET restores the
+  // stack pointer, so the epilogue needs no frame information.
+  auto BuildCFI = [&](const MCCFIInstruction &CFI) {
+    if (!MF.needsFrameMoves())
+      return;
+    BuildMI(MBB, I, DL, TII.get(TargetOpcode::CFI_INSTRUCTION))
+        .addCFIIndex(MF.addFrameInst(CFI))
+        .setMIFlag(MachineInstr::FrameSetup);
+  };
+
   // The frame pointer holds the stack pointer at entry. That is also the
   // address of the first argument on the stack.
-  if (hasFP(MF))
-    Build(TriCore::MOV_AA_RR, TRI.getFrameRegister(MF)).addReg(TriCore::A10);
+  if (hasFP(MF)) {
+    Register FP = TRI.getFrameRegister(MF);
+    Build(TriCore::MOV_AA_RR, FP).addReg(TriCore::A10);
+    BuildCFI(MCCFIInstruction::createDefCfaRegister(
+        nullptr, TRI.getDwarfRegNum(FP, true)));
+  }
 
   int64_t Size = MFI.getStackSize();
   bool Realign = TRI.hasStackRealignment(MF);
@@ -84,6 +100,8 @@ void TriCoreFrameLowering::emitPrologue(MachineFunction &MF,
         .addReg(TriCore::A10)
         .addReg(TriCore::A15, RegState::Kill);
   }
+  if (!hasFP(MF))
+    BuildCFI(MCCFIInstruction::cfiDefCfaOffset(nullptr, Size));
   if (Realign) {
     // Clear the lower bits of the new stack pointer.
     Build(TriCore::MOV_D_RR, TriCore::D15)

@@ -6,6 +6,7 @@ declare void @use(ptr)
 
 ; CHECK-LABEL: small:
 ; CHECK: sub.a %sp, 16
+; CHECK-NEXT: .cfi_def_cfa_offset 16
 ; CHECK-NEXT: lea %a4, [%sp]4
 ; CHECK-NEXT: call use
 ; CHECK-NEXT: ret
@@ -17,6 +18,7 @@ define void @small() {
 
 ; CHECK-LABEL: medium:
 ; CHECK: lea %sp, [%sp]-4000
+; CHECK-NEXT: .cfi_def_cfa_offset 4000
 ; CHECK-NEXT: mov.aa %a4, %sp
 ; CHECK-NEXT: call use
 ; CHECK-NEXT: ret
@@ -30,6 +32,7 @@ define void @medium() {
 ; CHECK: movh.a %a15, 2
 ; CHECK-NEXT: lea %a15, [%a15]-31064
 ; CHECK-NEXT: sub.a %sp, %sp, %a15
+; CHECK-NEXT: .cfi_def_cfa_offset 100008
 ; CHECK-NEXT: lea %a4, [%sp]8
 ; CHECK-NEXT: call use
 ; CHECK-NEXT: ret
@@ -41,6 +44,7 @@ define void @large() {
 
 ; CHECK-LABEL: dynamic:
 ; CHECK: mov.aa %a14, %sp
+; CHECK-NEXT: .cfi_def_cfa_register %a14
 ; CHECK-NEXT: add %d0, %d4, 7
 ; CHECK-NEXT: andn %d0, %d0, 7
 ; CHECK-NEXT: mov.d %d1, %sp
@@ -57,6 +61,7 @@ define void @dynamic(i32 %n) {
 
 ; CHECK-LABEL: realigned:
 ; CHECK: mov.aa %a14, %sp
+; CHECK-NEXT: .cfi_def_cfa_register %a14
 ; CHECK-NEXT: lea %a15, [%sp]-64
 ; CHECK-NEXT: mov.d %d15, %a15
 ; CHECK-NEXT: insert %d15, %d15, 0, 0, 6
@@ -74,6 +79,7 @@ define void @realigned() {
 
 ; CHECK-LABEL: realigned_dynamic:
 ; CHECK: mov.aa %a14, %sp
+; CHECK-NEXT: .cfi_def_cfa_register %a14
 ; CHECK-NEXT: lea %a15, [%sp]-64
 ; CHECK-NEXT: mov.d %d15, %a15
 ; CHECK-NEXT: insert %d15, %d15, 0, 0, 6
@@ -103,6 +109,7 @@ define void @realigned_dynamic(i32 %n) {
 ; CHECK: movh.a %a15, 1
 ; CHECK-NEXT: lea %a15, [%a15]-15528
 ; CHECK-NEXT: sub.a %sp, %sp, %a15
+; CHECK-NEXT: .cfi_def_cfa_offset 50008
 ; CHECK-NEXT: mov %d0, 1
 ; CHECK-NEXT: addih.a %a2, %sp, 1
 ; CHECK-NEXT: st.w [%a2]-15532, %d0
@@ -122,6 +129,7 @@ define i32 @far_slot() {
 
 ; CHECK-LABEL: frame_address:
 ; CHECK: mov.aa %a14, %sp
+; CHECK-NEXT: .cfi_def_cfa_register %a14
 ; CHECK-NEXT: mov.d %d0, %a14
 ; CHECK-NEXT: mov.a %a2, %d0
 ; CHECK-NEXT: ret

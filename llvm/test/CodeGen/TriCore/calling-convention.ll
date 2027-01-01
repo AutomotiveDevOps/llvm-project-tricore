@@ -95,6 +95,7 @@ define [3 x i32] @return_memory(ptr %p) {
 
 ; CHECK-LABEL: pass_struct:
 ; CHECK: sub.a %sp, 24
+; CHECK-NEXT: .cfi_def_cfa_offset 24
 ; CHECK-NEXT: ld.w %d0, [%a4]16
 ; CHECK-NEXT: st.w [%sp]20, %d0
 ; CHECK-NEXT: ld.w %d0, [%a4]12
@@ -118,6 +119,7 @@ define void @pass_struct(ptr %p) {
 
 ; CHECK-LABEL: call_variadic:
 ; CHECK: sub.a %sp, 16
+; CHECK-NEXT: .cfi_def_cfa_offset 16
 ; CHECK-NEXT: mov %d0, 0
 ; CHECK-NEXT: st.w [%sp]8, %d0
 ; CHECK-NEXT: mov %d0, 3
@@ -134,6 +136,7 @@ define void @call_variadic(ptr %p) {
 
 ; CHECK-LABEL: read_variadic:
 ; CHECK: sub.a %sp, 8
+; CHECK-NEXT: .cfi_def_cfa_offset 8
 ; CHECK-NEXT: lea %a2, [%sp]12
 ; CHECK-NEXT: mov.d %d0, %a2
 ; CHECK-NEXT: st.w [%sp]4, %d0

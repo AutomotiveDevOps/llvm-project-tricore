@@ -181,6 +181,7 @@ define void @sig() {
 
 ; CHECK-LABEL: loc:
 ; CHECK: lea %sp, [%sp]-1200
+; CHECK-NEXT: .cfi_def_cfa_offset 1200
 ; CHECK-NEXT: mov %d15, 1
 ; CHECK-NEXT: mov.aa %a4, %sp
 ; CHECK-NEXT: swap.w [%a4]0, %d15
