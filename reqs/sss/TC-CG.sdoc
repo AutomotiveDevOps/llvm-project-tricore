@@ -319,9 +319,7 @@ RELATIONS:
 [REQUIREMENT]
 UID: TC-CG-014
 STATUS: Proposed
-TITLE: >>>
-Select legal 16-bit encodings when profitable, without altering side effects or violating register/immediate restrictions.
-<<<
+TITLE: Select legal 16-bit encodings when profitable, without altering side effects or violating register/immediate restrictions.
 STATEMENT: >>>
 The toolchain shall select legal 16-bit encodings when profitable, without altering side effects or violating register/immediate restrictions.
 <<<
