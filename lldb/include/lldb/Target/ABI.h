@@ -115,6 +115,11 @@ public:
   // unwinding code to help determine when a stack ends.
   virtual bool CallFrameAddressIsValid(lldb::addr_t cfa) = 0;
 
+  /// True if a call saves nothing on the stack, so that any number of
+  /// consecutive frames can have the same CFA. The unwinder then does not take
+  /// equal CFAs for a loop.
+  virtual bool FramesCanShareCFA() const { return false; }
+
   // Validates a possible PC value and returns true if an opcode can be at
   // "pc".
   virtual bool CodeAddressIsValid(lldb::addr_t pc) = 0;

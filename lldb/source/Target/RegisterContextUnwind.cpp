@@ -754,6 +754,11 @@ bool RegisterContextUnwind::CheckIfLoopingStack() {
   // can have arbitrary number of frames with the same CFA, but more then 2 is
   // very unlikely)
 
+  if (ProcessSP process_sp = m_thread.GetProcess())
+    if (ABISP abi_sp = process_sp->GetABI();
+        abi_sp && abi_sp->FramesCanShareCFA())
+      return false;
+
   RegisterContextUnwind::SharedPtr next_frame = GetNextFrame();
   if (next_frame) {
     RegisterContextUnwind::SharedPtr next_next_frame =

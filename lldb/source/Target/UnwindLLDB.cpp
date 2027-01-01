@@ -285,7 +285,7 @@ UnwindLLDB::CursorSP UnwindLLDB::GetOneMoreFrame(ABI *abi) {
   }
   // Infinite loop where the current cursor is the same as the previous one...
   if (prev_frame->start_pc == cursor_sp->start_pc &&
-      prev_frame->cfa == cursor_sp->cfa) {
+      prev_frame->cfa == cursor_sp->cfa && !(abi && abi->FramesCanShareCFA())) {
     LLDB_LOGF(log,
               "th%d pc of this frame is the same as the previous frame and "
               "CFAs for both frames are identical -- stopping unwind",
