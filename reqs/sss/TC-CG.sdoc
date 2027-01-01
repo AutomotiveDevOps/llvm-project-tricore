@@ -1,0 +1,439 @@
+[DOCUMENT]
+TITLE: Code generation, arithmetic and register allocation
+UID: DOC-TC-CG
+VERSION: 0.1.0
+DATE: 2027-01-01
+OPTIONS:
+  MARKUP: Markdown
+
+[GRAMMAR]
+IMPORT_FROM_FILE: grammar.sgra
+
+[REQUIREMENT]
+UID: TC-CG-001
+STATUS: Proposed
+TITLE: Implement a functional LLVM target machine, subtarget, register info, instruction info, lowering and assembly printer.
+STATEMENT: >>>
+The toolchain shall implement a functional LLVM target machine, subtarget, register info, instruction info, lowering and assembly printer.
+<<<
+GATE: G2
+METHOD: T
+ACCEPTANCE_FACTOR: `llc` compiles the target smoke suite with machine verifier enabled.
+AF_UID: AF-TC-CG-001
+REFERENCE: R09,R19
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:269
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-CG
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: ATS-04
+- TYPE: Parent
+  VALUE: R09
+- TYPE: Parent
+  VALUE: R19
+
+[REQUIREMENT]
+UID: TC-CG-002
+STATUS: Proposed
+TITLE: Provide at least one complete production instruction-selection path; SelectionDAG is an acceptable initial choice.
+STATEMENT: >>>
+The toolchain shall provide at least one complete production instruction-selection path; SelectionDAG is an acceptable initial choice.
+<<<
+GATE: G2
+METHOD: T
+ACCEPTANCE_FACTOR: All baseline IR lowering tests pass without unsupported generic legalization or fallback to another architecture.
+AF_UID: AF-TC-CG-002
+REFERENCE: R09,R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:270
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-CG
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: ATS-04
+- TYPE: Parent
+  VALUE: R09
+- TYPE: Parent
+  VALUE: R20
+
+[REQUIREMENT]
+UID: TC-CG-003
+STATUS: Proposed
+TITLE: Lower integer add/subtract, multiply, division, remainder, comparisons, logic and shifts for supported widths.
+STATEMENT: >>>
+The toolchain shall lower integer add/subtract, multiply, division, remainder, comparisons, logic and shifts for supported widths.
+<<<
+GATE: G2
+METHOD: T
+ACCEPTANCE_FACTOR: Directed boundary tests and deterministic differential execution match a defined-behavior reference.
+AF_UID: AF-TC-CG-003
+REFERENCE: R02,R09
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:271
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-CG
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: ATS-04
+- TYPE: Parent
+  VALUE: R02
+- TYPE: Parent
+  VALUE: R09
+
+[REQUIREMENT]
+UID: TC-CG-004
+STATUS: Proposed
+TITLE: Lower sign/zero extension, truncation, bit manipulation and carry/borrow chains.
+STATEMENT: The toolchain shall lower sign/zero extension, truncation, bit manipulation and carry/borrow chains.
+GATE: G2
+METHOD: T
+ACCEPTANCE_FACTOR: IR and execution tests cover carry propagation, sign extremes and cross-word operations.
+AF_UID: AF-TC-CG-004
+REFERENCE: R02,R09
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:272
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-CG
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: ATS-04
+- TYPE: Parent
+  VALUE: R02
+- TYPE: Parent
+  VALUE: R09
+
+[REQUIREMENT]
+UID: TC-CG-005
+STATUS: Proposed
+TITLE: Lower aligned and unaligned memory operations according to hardware legality and IR alignment.
+STATEMENT: The toolchain shall lower aligned and unaligned memory operations according to hardware legality and IR alignment.
+GATE: G2
+METHOD: T,D
+ACCEPTANCE_FACTOR: All supported widths and alignments pass; no illegal unaligned access is generated.
+AF_UID: AF-TC-CG-005
+REFERENCE: R01,R02,R09
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:273
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-CG
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: ATS-04
+- TYPE: Parent
+  VALUE: R01
+- TYPE: Parent
+  VALUE: R02
+- TYPE: Parent
+  VALUE: R09
+
+[REQUIREMENT]
+UID: TC-CG-006
+STATUS: Proposed
+TITLE: Lower pointer arithmetic, global addresses, constants, frame indices and relocatable address construction.
+STATEMENT: >>>
+The toolchain shall lower pointer arithmetic, global addresses, constants, frame indices and relocatable address construction.
+<<<
+GATE: G2
+METHOD: T
+ACCEPTANCE_FACTOR: Boundary constants and addresses, including high/low carry cases, link and execute correctly.
+AF_UID: AF-TC-CG-006
+REFERENCE: R02,R03 §4.4
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:274
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-CG
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: ATS-04
+- TYPE: Parent
+  VALUE: R02
+- TYPE: Parent
+  VALUE: R03
+
+[REQUIREMENT]
+UID: TC-CG-007
+STATUS: Proposed
+TITLE: Lower control flow, select, phi, switches, jump tables and indirect branches.
+STATEMENT: The toolchain shall lower control flow, select, phi, switches, jump tables and indirect branches.
+GATE: G2
+METHOD: T
+ACCEPTANCE_FACTOR: Conditional edge tests, dense/sparse switches and indirect control-flow fixtures pass.
+AF_UID: AF-TC-CG-007
+REFERENCE: R02,R09
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:275
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-CG
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: ATS-04
+- TYPE: Parent
+  VALUE: R02
+- TYPE: Parent
+  VALUE: R09
+
+[REQUIREMENT]
+UID: TC-CG-008
+STATUS: Proposed
+TITLE: Implement register allocation for separate address/data classes and legal pairs.
+STATEMENT: The toolchain shall implement register allocation for separate address/data classes and legal pairs.
+GATE: G2
+METHOD: T
+ACCEPTANCE_FACTOR: Register-pressure MIR tests verify copy insertion, coalescing, spills, reloads and no illegal class assignment.
+AF_UID: AF-TC-CG-008
+REFERENCE: R01,R02,R09
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:276
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-CG
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: ATS-04
+- TYPE: Parent
+  VALUE: R01
+- TYPE: Parent
+  VALUE: R02
+- TYPE: Parent
+  VALUE: R09
+
+[REQUIREMENT]
+UID: TC-CG-009
+STATUS: Proposed
+TITLE: Expand all target pseudos before MC emission.
+STATEMENT: The toolchain shall expand all target pseudos before MC emission.
+GATE: G2
+METHOD: T
+ACCEPTANCE_FACTOR: Machine verifier and object emission tests find zero unresolved pseudos; each pseudo has expansion tests.
+AF_UID: AF-TC-CG-009
+REFERENCE: R09,R19
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:277
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-CG
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: ATS-04
+- TYPE: Parent
+  VALUE: R09
+- TYPE: Parent
+  VALUE: R19
+
+[REQUIREMENT]
+UID: TC-CG-010
+STATUS: Proposed
+TITLE: Support large stack frames, dynamic stack allocation and offsets outside single-instruction range.
+STATEMENT: The toolchain shall support large stack frames, dynamic stack allocation and offsets outside single-instruction range.
+GATE: G2
+METHOD: T,D
+ACCEPTANCE_FACTOR: Frame-size sweep, alloca and stack-canary tests pass without immediate truncation.
+AF_UID: AF-TC-CG-010
+REFERENCE: R02,R03
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:278
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-CG
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: ATS-04
+- TYPE: Parent
+  VALUE: R02
+- TYPE: Parent
+  VALUE: R03
+
+[REQUIREMENT]
+UID: TC-CG-011
+STATUS: Proposed
+TITLE: Implement correct constant materialization for all legal scalar bit patterns.
+STATEMENT: The toolchain shall implement correct constant materialization for all legal scalar bit patterns.
+GATE: G2
+METHOD: T
+ACCEPTANCE_FACTOR: Boundary vectors plus at least 10,000 deterministic random 32-bit constants reproduce exact bits.
+AF_UID: AF-TC-CG-011
+REFERENCE: R02
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:279
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-CG
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: ATS-04
+- TYPE: Parent
+  VALUE: R02
+
+[REQUIREMENT]
+UID: TC-CG-012
+STATUS: Proposed
+TITLE: Lower memory intrinsics with correct overlap, alignment and volatility semantics.
+STATEMENT: The toolchain shall lower memory intrinsics with correct overlap, alignment and volatility semantics.
+GATE: G2
+METHOD: T
+ACCEPTANCE_FACTOR: `memcpy`, `memmove`, `memset` tests cover zero length, overlap where legal, alignment and runtime-call variants.
+AF_UID: AF-TC-CG-012
+REFERENCE: R09
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:280
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-CG
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: ATS-04
+- TYPE: Parent
+  VALUE: R09
+
+[REQUIREMENT]
+UID: TC-CG-013
+STATUS: Proposed
+TITLE: Implement branch reach handling for long functions and distant symbols.
+STATEMENT: The toolchain shall implement branch reach handling for long functions and distant symbols.
+GATE: G4
+METHOD: T
+ACCEPTANCE_FACTOR: Constructed range-boundary programs link/execute correctly or issue an explicit error where no legal expansion exists.
+AF_UID: AF-TC-CG-013
+REFERENCE: R02,R03
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:281
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-CG
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-04
+- TYPE: Parent
+  VALUE: R02
+- TYPE: Parent
+  VALUE: R03
+
+[REQUIREMENT]
+UID: TC-CG-014
+STATUS: Proposed
+TITLE: >>>
+Select legal 16-bit encodings when profitable, without altering side effects or violating register/immediate restrictions.
+<<<
+STATEMENT: >>>
+The toolchain shall select legal 16-bit encodings when profitable, without altering side effects or violating register/immediate restrictions.
+<<<
+GATE: G4
+METHOD: T
+ACCEPTANCE_FACTOR: Size-mode tests and encoding equivalence fixtures pass; optimization corpus reports 16/32-bit mix.
+AF_UID: AF-TC-CG-014
+REFERENCE: R02,R09
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:282
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-CG
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-04
+- TYPE: Parent
+  VALUE: R02
+- TYPE: Parent
+  VALUE: R09
+
+[REQUIREMENT]
+UID: TC-CG-015
+STATUS: Proposed
+TITLE: Use hardware loop instructions only when iteration, branch, register and architectural constraints are satisfied.
+STATEMENT: >>>
+The toolchain shall use hardware loop instructions only when iteration, branch, register and architectural constraints are satisfied.
+<<<
+GATE: G4
+METHOD: T
+ACCEPTANCE_FACTOR: Zero/one/many iteration and nested loop tests pass; ineligible loops retain legal ordinary control flow.
+AF_UID: AF-TC-CG-015
+REFERENCE: R02
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:283
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-CG
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-04
+- TYPE: Parent
+  VALUE: R02
+
+[REQUIREMENT]
+UID: TC-CG-016
+STATUS: Proposed
+TITLE: Provide correct code for `-O0`, `-O1`, `-O2`, `-O3`, `-Os` and `-Oz`.
+STATEMENT: The toolchain shall provide correct code for `-O0`, `-O1`, `-O2`, `-O3`, `-Os` and `-Oz`.
+GATE: G4
+METHOD: T
+ACCEPTANCE_FACTOR: All applicable functional corpus tests pass at each level; no correctness failure is waived as an optimization issue.
+AF_UID: AF-TC-CG-016
+REFERENCE: R09,R10
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:284
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-CG
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-04
+- TYPE: Parent
+  VALUE: R09
+- TYPE: Parent
+  VALUE: R10
+
+[REQUIREMENT]
+UID: TC-CG-017
+STATUS: Proposed
+TITLE: Preserve architectural special-register and status dependencies through optimization and scheduling.
+STATEMENT: The toolchain shall preserve architectural special-register and status dependencies through optimization and scheduling.
+GATE: G4
+METHOD: T
+ACCEPTANCE_FACTOR: MIR/assembly regression tests cover hazards, flags, system operations and inline asm clobber interactions.
+AF_UID: AF-TC-CG-017
+REFERENCE: R01,R02
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:285
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-CG
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-04
+- TYPE: Parent
+  VALUE: R01
+- TYPE: Parent
+  VALUE: R02
+
+[REQUIREMENT]
+UID: TC-CG-018
+STATUS: Proposed
+TITLE: Support a documented set of LLVM instrumentation features and explicitly identify unavailable features.
+STATEMENT: >>>
+The toolchain shall support a documented set of LLVM instrumentation features and explicitly identify unavailable features.
+<<<
+GATE: G4
+METHOD: T,I
+ACCEPTANCE_FACTOR: Supported instrumented programs compile/run; unsupported target instrumentation fails before miscompilation.
+AF_UID: AF-TC-CG-018
+REFERENCE: R19,R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:286
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-CG
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-04
+- TYPE: Parent
+  VALUE: R19
+- TYPE: Parent
+  VALUE: R20
+
