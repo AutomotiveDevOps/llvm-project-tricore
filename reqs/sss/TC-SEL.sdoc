@@ -64,9 +64,7 @@ RELATIONS:
 [REQUIREMENT]
 UID: TC-SEL-003
 STATUS: Proposed
-TITLE: >>>
-Require explicit ISA or CPU selection for code generation and assembly, except where a supported ELF input establishes the ISA unambiguously for inspection.
-<<<
+TITLE: Require explicit ISA or CPU selection for code generation and assembly, except where a supported ELF input establishes the ISA unambiguously for inspection.
 STATEMENT: >>>
 The toolchain shall require explicit ISA or CPU selection for code generation and assembly, except where a supported ELF input establishes the ISA unambiguously for inspection.
 <<<
@@ -303,9 +301,7 @@ RELATIONS:
 [REQUIREMENT]
 UID: TC-SEL-012
 STATUS: Proposed
-TITLE: >>>
-Supply target-specific predefined macros for architecture, selected CPU, and approved exact device alias with documented names and values.
-<<<
+TITLE: Supply target-specific predefined macros for architecture, selected CPU, and approved exact device alias with documented names and values.
 STATEMENT: >>>
 The toolchain shall supply target-specific predefined macros for architecture, selected CPU, and approved exact device alias with documented names and values.
 <<<
