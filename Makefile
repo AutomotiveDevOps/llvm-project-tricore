@@ -18,8 +18,9 @@
 #
 # make deb distributes the compiling with distcc when distcc is installed and
 # has a host other than this one, in DISTCC_HOSTS, ~/.distcc/hosts or
-# /etc/distcc/hosts. Each host needs distccd and the same major version of GCC;
-# a host without that compiler is skipped and the file is compiled here.
+# /etc/distcc/hosts. It then compiles with clang-21, which this machine and
+# each host need; a file that a host cannot compile is compiled here.
+# DISTCC_CC and DISTCC_CXX name another compiler.
 #
 # Each run stages into a new folder in the build tree. To start afresh or to
 # free the space, delete build-deb, build-win and build-dist.
@@ -79,10 +80,11 @@ deb: export CCACHE_PREFIX = distcc
 else
 DISTCC_ARGS := -DCMAKE_C_COMPILER_LAUNCHER=distcc -DCMAKE_CXX_COMPILER_LAUNCHER=distcc
 endif
-# The versioned names stop a host from using another GCC under the name c++.
+# A name with a version stops a host from using another compiler as plain c++.
 # -j counts the slots of every host, so what runs only here is limited apart.
-GCC_MAJOR := $(shell gcc -dumpversion | cut -d. -f1)
-DISTCC_ARGS += -DCMAKE_C_COMPILER=gcc-$(GCC_MAJOR) -DCMAKE_CXX_COMPILER=g++-$(GCC_MAJOR) \
+DISTCC_CC  ?= clang-21
+DISTCC_CXX ?= clang++-21
+DISTCC_ARGS += -DCMAKE_C_COMPILER=$(DISTCC_CC) -DCMAKE_CXX_COMPILER=$(DISTCC_CXX) \
 	-DLLVM_PARALLEL_LINK_JOBS=$(shell nproc) -DLLVM_PARALLEL_TABLEGEN_JOBS=$(shell nproc)
 DEB_JOBS := -j $(shell distcc -j)
 endif
