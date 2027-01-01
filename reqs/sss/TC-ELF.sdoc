@@ -37,9 +37,7 @@ RELATIONS:
 [REQUIREMENT]
 UID: TC-ELF-002
 STATUS: Proposed
-TITLE: >>>
-Implement TC1.6.2 ELF flag values and merge semantics using documented extensions, not guessed values from the older EABI.
-<<<
+TITLE: Implement TC1.6.2 ELF flag values and merge semantics using documented extensions, not guessed values from the older EABI.
 STATEMENT: >>>
 The toolchain shall implement TC1.6.2 ELF flag values and merge semantics using documented extensions, not guessed values from the older EABI.
 <<<
@@ -68,9 +66,7 @@ RELATIONS:
 [REQUIREMENT]
 UID: TC-ELF-003
 STATUS: Proposed
-TITLE: >>>
-Maintain a versioned relocation registry with numeric type, symbolic name, expression, field layout, overflow policy and addend representation.
-<<<
+TITLE: Maintain a versioned relocation registry with numeric type, symbolic name, expression, field layout, overflow policy and addend representation.
 STATEMENT: >>>
 The toolchain shall maintain a versioned relocation registry with numeric type, symbolic name, expression, field layout, overflow policy and addend representation.
 <<<
@@ -199,9 +195,7 @@ RELATIONS:
 [REQUIREMENT]
 UID: TC-ELF-008
 STATUS: Proposed
-TITLE: >>>
-Support target object processing by `llvm-ar`, `llvm-ranlib`, `llvm-nm`, `llvm-size`, `llvm-objcopy` and `llvm-strip` where applicable.
-<<<
+TITLE: Support target object processing by `llvm-ar`, `llvm-ranlib`, `llvm-nm`, `llvm-size`, `llvm-objcopy` and `llvm-strip` where applicable.
 STATEMENT: >>>
 The toolchain shall support target object processing by `llvm-ar`, `llvm-ranlib`, `llvm-nm`, `llvm-size`, `llvm-objcopy` and `llvm-strip` where applicable.
 <<<
