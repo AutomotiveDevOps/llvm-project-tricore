@@ -178,7 +178,7 @@ def requirement(
         "[REQUIREMENT]\n",
         f"UID: {uid}\n",
         "STATUS: Proposed\n",
-        field_block("TITLE", title),
+        f"TITLE: {plain(title).replace(chr(10), ' ').strip()}\n",
         field_block("STATEMENT", statement),
         field_block("RATIONALE", rationale),
         field_block("COMMENT", comment),
