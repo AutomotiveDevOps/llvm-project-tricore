@@ -54,7 +54,7 @@ Release with assertions, `ccache` in front of `distcc`. `10.0.0.59` compiles cor
 - [ ] Build script: ccache, distcc, single-object lint
 - [x] Build GNU binutils as the external oracle (gas, objdump, readelf from the 11.3.0 tree; no linker or GCC yet)
 - [x] Triple `tricore`, ELF machine, relocations, `e_flags` (EABI v2.3 values)
-- [ ] `e_flags` value for TC1.6.2: EABI v2.9 lists EF_TRICORE_V1_6_2 as 0x00100000, and GNU emits the same (TC-ELF-002)
+- [x] `e_flags` value for TC1.6.2: EABI v2.9 lists EF_TRICORE_V1_6_2 as 0x00100000, and GNU emits the same (TC-ELF-002)
 - [x] Target parser with core, chip and family registry
 - [ ] Register model and instruction formats
 - [ ] Instruction inventory with evidence status

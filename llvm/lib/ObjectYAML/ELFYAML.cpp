@@ -433,6 +433,10 @@ void ScalarBitSetTraits<ELFYAML::ELF_EF>::bitset(IO &IO,
     BCaseMask(EF_SPARCV9_TSO, EF_SPARCV9_MM);
     break;
   case ELF::EM_TRICORE:
+    BCase(EF_TRICORE_V1_6_2);
+    BCase(EF_TRICORE_V1_6_1);
+    BCase(EF_TRICORE_V1_6);
+    BCase(EF_TRICORE_V1_3_1);
     BCase(EF_TRICORE_PCP);
     BCase(EF_TRICORE_PCP2);
     BCase(EF_TRICORE_V1_3);

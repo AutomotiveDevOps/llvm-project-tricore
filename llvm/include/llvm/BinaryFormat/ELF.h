@@ -899,8 +899,12 @@ enum {
 };
 
 // TriCore specific e_flags
-// Reference: TriCore EABI v2.3, 4.1.3, Table 7. Later cores have no value there.
+// Reference: TriCore EABI v2.9, EF_TRICORE_* e_flags table.
 enum : unsigned {
+  EF_TRICORE_V1_6_2 = 0x00100000,
+  EF_TRICORE_V1_6_1 = 0x00200000,
+  EF_TRICORE_V1_6 = 0x00400000,
+  EF_TRICORE_V1_3_1 = 0x00800000,
   EF_TRICORE_PCP = 0x01000000,
   EF_TRICORE_PCP2 = 0x02000000,
   EF_TRICORE_V1_3 = 0x20000000,

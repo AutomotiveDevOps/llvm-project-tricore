@@ -1,5 +1,5 @@
 ## Check the TriCore machine, file format, e_flags and relocation names.
-## Reference: TriCore EABI v2.3, 4.1.3 Table 7 and 4.4.2 Table 13.
+## Reference: TriCore EABI v2.9, e_flags and relocation type tables.
 
 # RUN: yaml2obj %s -o %t
 # RUN: llvm-readobj -h -r %t | FileCheck %s
@@ -8,6 +8,7 @@
 # CHECK:      Format: elf32-tricore
 # CHECK-NEXT: Arch: tricore
 # CHECK:      Machine: EM_TRICORE (0x2C)
+# CHECK:      Flags [ (0x100000)
 # CHECK:      0x0 R_TRICORE_NONE
 # CHECK-NEXT: 0x4 R_TRICORE_32REL
 # CHECK-NEXT: 0x8 R_TRICORE_24REL
@@ -18,7 +19,7 @@
 # CHECK-NEXT: 0x1C R_TRICORE_PCPTEXT
 # CHECK-NEXT: 0x20 Unknown
 
-# YAML: Flags: [ EF_TRICORE_V1_3 ]
+# YAML: Flags: [ EF_TRICORE_V1_6_2 ]
 
 --- !ELF
 FileHeader:
@@ -26,7 +27,7 @@ FileHeader:
   Data:    ELFDATA2LSB
   Type:    ET_REL
   Machine: EM_TRICORE
-  Flags:   [ EF_TRICORE_V1_3 ]
+  Flags:   [ EF_TRICORE_V1_6_2 ]
 Sections:
   - Name: .text
     Type: SHT_PROGBITS
