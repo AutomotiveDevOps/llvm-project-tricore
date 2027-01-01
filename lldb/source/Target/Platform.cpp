@@ -2121,6 +2121,13 @@ llvm::ArrayRef<uint8_t> Platform::SoftwareTrapOpcodeBytes(const ArchSpec &arch,
         llvm::ArrayRef<uint8_t>(g_msp430_opcode, sizeof(g_msp430_opcode));
   } break;
 
+  case llvm::Triple::tricore: {
+    // The 16-bit DEBUG instruction.
+    static const uint8_t g_tricore_opcode[] = {0x00, 0xa0};
+    trap_opcode =
+        llvm::ArrayRef<uint8_t>(g_tricore_opcode, sizeof(g_tricore_opcode));
+  } break;
+
   case llvm::Triple::systemz: {
     static const uint8_t g_hex_opcode[] = {0x00, 0x01};
     trap_opcode = llvm::ArrayRef<uint8_t>(g_hex_opcode, sizeof(g_hex_opcode));
