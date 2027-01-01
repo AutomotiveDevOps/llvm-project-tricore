@@ -57,7 +57,7 @@ Release with assertions, `ccache` in front of `distcc`. `10.0.0.59` compiles cor
 - [x] `e_flags` value for TC1.6.2: EABI v2.9 lists EF_TRICORE_V1_6_2 as 0x00100000, and GNU emits the same (TC-ELF-002)
 - [x] Target parser with core, chip and family registry
 - [ ] Register model and instruction formats
-- [ ] Instruction inventory with evidence status
+- [x] Instruction inventory with evidence status
 - [ ] MC: emitter, printer, parser, disassembler, fixups, ELF writer
 - [ ] Codegen: calling convention, frame lowering, selection, branch relaxation
 - [ ] LLD: relocations, range checks, flag merge

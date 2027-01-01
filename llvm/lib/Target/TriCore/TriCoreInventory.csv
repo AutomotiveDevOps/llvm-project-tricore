@@ -1,0 +1,832 @@
+id,mnemonic,operands,format,mode,size,mask,value,fields,immediates,defs,uses,memory,flags_read,flags_written,privilege,unit,page,status
+ABS_RR,ABS,"D[c], D[b]",RR,,32,0x0fff0fff,0x01c0000b,c@28:4 b@12:4,,Dc,Db,,,V SV AV SAV,,CPU,3-2,MANUAL
+ABS_B_RR,ABS.B,"D[c], D[b]",RR,,32,0x0fff0fff,0x05c0000b,c@28:4 b@12:4,,Dc,Db,,,V SV AV SAV,,CPU,3-3,MANUAL
+ABS_H_RR,ABS.H,"D[c], D[b]",RR,,32,0x0fff0fff,0x07c0000b,c@28:4 b@12:4,,Dc,Db,,,V SV AV SAV,,CPU,3-3,MANUAL
+ABSDIF_RC,ABSDIF,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x01c0008b,c@28:4 const9@12:9 a@8:4,const9=s:9,Dc,Da,,,V SV AV SAV,,CPU,3-5,MANUAL
+ABSDIF_RR,ABSDIF,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x00e0000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,V SV AV SAV,,CPU,3-5,MANUAL
+ABSDIF_B_RR,ABSDIF.B,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x04e0000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,V SV AV SAV,,CPU,3-6,MANUAL
+ABSDIF_H_RR,ABSDIF.H,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x06e0000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,V SV AV SAV,,CPU,3-6,MANUAL
+ABSDIFS_RC,ABSDIFS,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x01e0008b,c@28:4 const9@12:9 a@8:4,const9=s:9,Dc,Da,,,V SV AV SAV,,CPU,3-8,MANUAL
+ABSDIFS_RR,ABSDIFS,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x00f0000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,V SV AV SAV,,CPU,3-8,MANUAL
+ABSDIFS_H_RR,ABSDIFS.H,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x06f0000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,V SV AV SAV,,CPU,3-9,MANUAL
+ABSS_RR,ABSS,"D[c], D[b]",RR,,32,0x0fff0fff,0x01d0000b,c@28:4 b@12:4,,Dc,Db,,,V SV AV SAV,,CPU,3-10,MANUAL
+ABSS_H_RR,ABSS.H,"D[c], D[b]",RR,,32,0x0fff0fff,0x07d0000b,c@28:4 b@12:4,,Dc,Db,,,V SV AV SAV,,CPU,3-11,MANUAL
+ADD_SRC_D15Di,ADD,"D[15], D[a], const4",SRC,,16,0x00ff,0x009a,const4@12:4 a@8:4,const4=s:4,D15,Da,,,V SV AV SAV,,CPU,3-12,MANUAL
+ADD_SRC_DD15i,ADD,"D[a], D[15], const4",SRC,,16,0x00ff,0x0092,const4@12:4 a@8:4,const4=s:4,Da,D15,,,V SV AV SAV,,CPU,3-12,MANUAL
+ADD_SRC_Di,ADD,"D[a], const4",SRC,,16,0x00ff,0x00c2,const4@12:4 a@8:4,const4=s:4,Da,Da,,,V SV AV SAV,,CPU,3-12,MANUAL
+ADD_SRR_D15DD,ADD,"D[15], D[a], D[b]",SRR,,16,0x00ff,0x001a,b@12:4 a@8:4,,D15,Da Db,,,V SV AV SAV,,CPU,3-13,MANUAL
+ADD_SRR_DD,ADD,"D[a], D[b]",SRR,,16,0x00ff,0x0042,b@12:4 a@8:4,,Da,Da Db,,,V SV AV SAV,,CPU,3-13,MANUAL
+ADD_SRR_DD15D,ADD,"D[a], D[15], D[b]",SRR,,16,0x00ff,0x0012,b@12:4 a@8:4,,Da,D15 Db,,,V SV AV SAV,,CPU,3-13,MANUAL
+ADD_RC,ADD,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x0000008b,c@28:4 const9@12:9 a@8:4,const9=s:9,Dc,Da,,,V SV AV SAV,,CPU,3-12,MANUAL
+ADD_RR,ADD,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0000000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,V SV AV SAV,,CPU,3-12,MANUAL
+ADD_A_SRC,ADD.A,"A[a], const4",SRC,,16,0x00ff,0x00b0,const4@12:4 a@8:4,const4=s:4,Aa,Aa,,,,,CPU,3-15,MANUAL
+ADD_A_SRR,ADD.A,"A[a], A[b]",SRR,,16,0x00ff,0x0030,b@12:4 a@8:4,,Aa,Aa Ab,,,,,CPU,3-15,MANUAL
+ADD_A_RR,ADD.A,"A[c], A[a], A[b]",RR,,32,0x0fff00ff,0x00100001,c@28:4 b@12:4 a@8:4,,Ac,Aa Ab,,,,,CPU,3-15,MANUAL
+ADD_B_RR,ADD.B,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0400000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,V SV AV SAV,,CPU,3-16,MANUAL
+ADD_F_RRR,ADD.F,"D[c], D[d], D[a]",RRR,,32,0x00fff0ff,0x0021006b,c@28:4 d@24:4 a@8:4,,Dc,Da Dd,,,FS FI FV FU FX,,FPU,3-404,MANUAL
+ADD_H_RR,ADD.H,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0600000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,V SV AV SAV,,CPU,3-16,MANUAL
+ADDC_RC,ADDC,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x00a0008b,c@28:4 const9@12:9 a@8:4,const9=s:9,Dc,Da,,C,C V SV AV SAV,,CPU,3-18,MANUAL
+ADDC_RR,ADDC,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0050000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,C,C V SV AV SAV,,CPU,3-18,MANUAL
+ADDI_RLC,ADDI,"D[c], D[a], const16",RLC,,32,0x000000ff,0x0000001b,c@28:4 const16@12:16 a@8:4,const16=s:16,Dc,Da,,,V SV AV SAV,,CPU,3-19,MANUAL
+ADDIH_RLC,ADDIH,"D[c], D[a], const16",RLC,,32,0x000000ff,0x0000009b,c@28:4 const16@12:16 a@8:4,const16=u:16,Dc,Da,,,V SV AV SAV,,CPU,3-20,MANUAL
+ADDIH_A_RLC,ADDIH.A,"A[c], A[a], const16",RLC,,32,0x000000ff,0x00000011,c@28:4 const16@12:16 a@8:4,const16=u:16,Ac,Aa,,,,,CPU,3-21,MANUAL
+ADDS_SRR,ADDS,"D[a], D[b]",SRR,,16,0x00ff,0x0022,b@12:4 a@8:4,,Da,Da Db,,,V SV AV SAV,,CPU,3-22,MANUAL
+ADDS_RC,ADDS,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x0040008b,c@28:4 const9@12:9 a@8:4,const9=s:9,Dc,Da,,,V SV AV SAV,,CPU,3-22,MANUAL
+ADDS_RR,ADDS,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0020000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,V SV AV SAV,,CPU,3-22,MANUAL
+ADDS_H_RR,ADDS.H,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0620000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,V SV AV SAV,,CPU,3-24,MANUAL
+ADDS_HU_RR,ADDS.HU,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0630000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,V SV AV SAV,,CPU,3-24,MANUAL
+ADDS_U_RC,ADDS.U,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x0060008b,c@28:4 const9@12:9 a@8:4,const9=s:9,Dc,Da,,,V SV AV SAV,,CPU,3-26,MANUAL
+ADDS_U_RR,ADDS.U,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0030000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,V SV AV SAV,,CPU,3-26,MANUAL
+ADDSC_A_SRRS,ADDSC.A,"A[a], A[b], D[15], n",SRRS,,16,0x003f,0x0010,b@12:4 a@8:4 n@6:2,n=u:2,Aa,Ab D15,,,,,CPU,3-27,MANUAL
+ADDSC_A_RR,ADDSC.A,"A[c], A[b], D[a], n",RR,,32,0x0ffc00ff,0x06000001,c@28:4 n@16:2 b@12:4 a@8:4,n=u:2,Ac,Ab Da,,,,,CPU,3-27,MANUAL
+ADDSC_AT_RR,ADDSC.AT,"A[c], A[b], D[a]",RR,,32,0x0fff00ff,0x06200001,c@28:4 b@12:4 a@8:4,,Ac,Ab Da,,,,,CPU,3-27,MANUAL
+ADDX_RC,ADDX,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x0080008b,c@28:4 const9@12:9 a@8:4,const9=s:9,Dc,Da,,,C V SV AV SAV,,CPU,3-29,MANUAL
+ADDX_RR,ADDX,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0040000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,C V SV AV SAV,,CPU,3-29,MANUAL
+AND_SC,AND,"D[15], const8",SC,,16,0x00ff,0x0016,const8@8:8,const8=u:8,D15,D15,,,,,CPU,3-30,MANUAL
+AND_SRR,AND,"D[a], D[b]",SRR,,16,0x00ff,0x0026,b@12:4 a@8:4,,Da,Da Db,,,,,CPU,3-30,MANUAL
+AND_RC,AND,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x0100008f,c@28:4 const9@12:9 a@8:4,const9=u:9,Dc,Da,,,,,CPU,3-30,MANUAL
+AND_RR,AND,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0080000f,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,,,CPU,3-30,MANUAL
+AND_AND_T_BIT,AND.AND.T,"D[c], D[a], pos1, D[b], pos2",BIT,,32,0x006000ff,0x00000047,c@28:4 pos2@23:5 pos1@16:5 b@12:4 a@8:4,pos2=u:5 pos1=u:5,Dc,Da Db Dc,,,,,CPU,3-32,MANUAL
+AND_ANDN_T_BIT,AND.ANDN.T,"D[c], D[a], pos1, D[b], pos2",BIT,,32,0x006000ff,0x00600047,c@28:4 pos2@23:5 pos1@16:5 b@12:4 a@8:4,pos2=u:5 pos1=u:5,Dc,Da Db Dc,,,,,CPU,3-32,MANUAL
+AND_EQ_RC,AND.EQ,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x0400008b,c@28:4 const9@12:9 a@8:4,const9=s:9,Dc,Da Dc,,,,,CPU,3-34,MANUAL
+AND_EQ_RR,AND.EQ,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0200000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db Dc,,,,,CPU,3-34,MANUAL
+AND_GE_RC,AND.GE,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x0480008b,c@28:4 const9@12:9 a@8:4,const9=s:9,Dc,Da Dc,,,,,CPU,3-35,MANUAL
+AND_GE_RR,AND.GE,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0240000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db Dc,,,,,CPU,3-35,MANUAL
+AND_GE_U_RC,AND.GE.U,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x04a0008b,c@28:4 const9@12:9 a@8:4,const9=u:9,Dc,Da Dc,,,,,CPU,3-35,MANUAL
+AND_GE_U_RR,AND.GE.U,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0250000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db Dc,,,,,CPU,3-35,MANUAL
+AND_LT_RC,AND.LT,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x0440008b,c@28:4 const9@12:9 a@8:4,const9=s:9,Dc,Da Dc,,,,,CPU,3-37,MANUAL
+AND_LT_RR,AND.LT,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0220000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db Dc,,,,,CPU,3-37,MANUAL
+AND_LT_U_RC,AND.LT.U,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x0460008b,c@28:4 const9@12:9 a@8:4,const9=u:9,Dc,Da Dc,,,,,CPU,3-37,MANUAL
+AND_LT_U_RR,AND.LT.U,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0230000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db Dc,,,,,CPU,3-37,MANUAL
+AND_NE_RC,AND.NE,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x0420008b,c@28:4 const9@12:9 a@8:4,const9=s:9,Dc,Da Dc,,,,,CPU,3-39,MANUAL
+AND_NE_RR,AND.NE,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0210000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db Dc,,,,,CPU,3-39,MANUAL
+AND_NOR_T_BIT,AND.NOR.T,"D[c], D[a], pos1, D[b], pos2",BIT,,32,0x006000ff,0x00400047,c@28:4 pos2@23:5 pos1@16:5 b@12:4 a@8:4,pos2=u:5 pos1=u:5,Dc,Da Db Dc,,,,,CPU,3-32,MANUAL
+AND_OR_T_BIT,AND.OR.T,"D[c], D[a], pos1, D[b], pos2",BIT,,32,0x006000ff,0x00200047,c@28:4 pos2@23:5 pos1@16:5 b@12:4 a@8:4,pos2=u:5 pos1=u:5,Dc,Da Db Dc,,,,,CPU,3-32,MANUAL
+AND_T_BIT,AND.T,"D[c], D[a], pos1, D[b], pos2",BIT,,32,0x006000ff,0x00000087,c@28:4 pos2@23:5 pos1@16:5 b@12:4 a@8:4,pos2=u:5 pos1=u:5,Dc,Da Db,,,,,CPU,3-40,MANUAL
+ANDN_RC,ANDN,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x01c0008f,c@28:4 const9@12:9 a@8:4,const9=u:9,Dc,Da,,,,,CPU,3-41,MANUAL
+ANDN_RR,ANDN,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x00e0000f,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,,,CPU,3-41,MANUAL
+ANDN_T_BIT,ANDN.T,"D[c], D[a], pos1, D[b], pos2",BIT,,32,0x006000ff,0x00600087,c@28:4 pos2@23:5 pos1@16:5 b@12:4 a@8:4,pos2=u:5 pos1=u:5,Dc,Da Db,,,,,CPU,3-42,MANUAL
+BISR_SC,BISR,const8,SC,,16,0x00ff,0x00e0,const8@8:8,const8=u:8,,A11 A2 A3 A4 A5 A6 A7 D0 D1 D2 D3 D4 D5 D6 D7,rw,,,Supervisor,CPU,3-43,MANUAL
+BISR_RC,BISR,const9,RC,,32,0xffe00fff,0x000000ad,const9@12:9,const9=u:9,,A11 A2 A3 A4 A5 A6 A7 D0 D1 D2 D3 D4 D5 D6 D7,rw,,,Supervisor,CPU,3-43,MANUAL
+BMERGE_RR,BMERGE,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0010004b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,,,CPU,3-45,MANUAL
+BSPLIT_RR,BSPLIT,"E[c], D[a]",RR,,32,0x0ffff0ff,0x0090004b,c@28:4 a@8:4,,Ec,Da,,,,,CPU,3-46,MANUAL
+CACHEA_I_BO,CACHEA.I,"A[b], off10",BO,OFF,32,0x0fc00fff,0x0b800089,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4,off10=s:10,,Ab,,,,Supervisor,CPU,3-47,MANUAL
+CACHEA_I_BO_BREV,CACHEA.I,P[b],BO,BREV,32,0xffff0fff,0x038000a9,b@12:4,,Pb,Pb,,,,Supervisor,CPU,3-47,MANUAL
+CACHEA_I_BO_CIRC,CACHEA.I,"P[b], off10",BO,CIRC,32,0x0fc00fff,0x078000a9,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4,off10=s:10,Pb,Pb,,,,Supervisor,CPU,3-47,MANUAL
+CACHEA_I_BO_POST,CACHEA.I,"A[b], off10",BO,POST,32,0x0fc00fff,0x03800089,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4,off10=s:10,Ab,Ab,,,,Supervisor,CPU,3-47,MANUAL
+CACHEA_I_BO_PRE,CACHEA.I,"A[b], off10",BO,PRE,32,0x0fc00fff,0x07800089,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4,off10=s:10,Ab,Ab,,,,Supervisor,CPU,3-48,MANUAL
+CACHEA_W_BO,CACHEA.W,"A[b], off10",BO,OFF,32,0x0fc00fff,0x0b000089,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4,off10=s:10,,Ab,,,,,CPU,3-49,MANUAL
+CACHEA_W_BO_BREV,CACHEA.W,P[b],BO,BREV,32,0xffff0fff,0x030000a9,b@12:4,,Pb,Pb,,,,,CPU,3-49,MANUAL
+CACHEA_W_BO_CIRC,CACHEA.W,"P[b], off10",BO,CIRC,32,0x0fc00fff,0x070000a9,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4,off10=s:10,Pb,Pb,,,,,CPU,3-49,MANUAL
+CACHEA_W_BO_POST,CACHEA.W,"A[b], off10",BO,POST,32,0x0fc00fff,0x03000089,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4,off10=s:10,Ab,Ab,,,,,CPU,3-49,MANUAL
+CACHEA_W_BO_PRE,CACHEA.W,"A[b], off10",BO,PRE,32,0x0fc00fff,0x07000089,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4,off10=s:10,Ab,Ab,,,,,CPU,3-50,MANUAL
+CACHEA_WI_BO,CACHEA.WI,"A[b], off10",BO,OFF,32,0x0fc00fff,0x0b400089,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4,off10=s:10,,Ab,,,,,CPU,3-51,MANUAL
+CACHEA_WI_BO_BREV,CACHEA.WI,P[b],BO,BREV,32,0xffff0fff,0x034000a9,b@12:4,,Pb,Pb,,,,,CPU,3-51,MANUAL
+CACHEA_WI_BO_CIRC,CACHEA.WI,"P[b], off10",BO,CIRC,32,0x0fc00fff,0x074000a9,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4,off10=s:10,Pb,Pb,,,,,CPU,3-51,MANUAL
+CACHEA_WI_BO_POST,CACHEA.WI,"A[b], off10",BO,POST,32,0x0fc00fff,0x03400089,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4,off10=s:10,Ab,Ab,,,,,CPU,3-51,MANUAL
+CACHEA_WI_BO_PRE,CACHEA.WI,"A[b], off10",BO,PRE,32,0x0fc00fff,0x07400089,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4,off10=s:10,Ab,Ab,,,,,CPU,3-52,MANUAL
+CACHEI_I_BO,CACHEI.I,"A[b], off10",BO,OFF,32,0x0fc00fff,0x0a800089,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4,off10=s:10,,Ab,,,,Supervisor,CPU,3-55,MANUAL
+CACHEI_I_BO_POST,CACHEI.I,"A[b], off10",BO,POST,32,0x0fc00fff,0x02800089,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4,off10=s:10,Ab,Ab,,,,Supervisor,CPU,3-55,MANUAL
+CACHEI_I_BO_PRE,CACHEI.I,"A[b], off10",BO,PRE,32,0x0fc00fff,0x06800089,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4,off10=s:10,Ab,Ab,,,,Supervisor,CPU,3-55,MANUAL
+CACHEI_W_BO,CACHEI.W,"A[b], off10",BO,OFF,32,0x0fc00fff,0x0ac00089,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4,off10=s:10,,Ab,,,,,CPU,3-53,MANUAL
+CACHEI_W_BO_POST,CACHEI.W,"A[b], off10",BO,POST,32,0x0fc00fff,0x02c00089,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4,off10=s:10,Ab,Ab,,,,,CPU,3-53,MANUAL
+CACHEI_W_BO_PRE,CACHEI.W,"A[b], off10",BO,PRE,32,0x0fc00fff,0x06c00089,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4,off10=s:10,Ab,Ab,,,,,CPU,3-53,MANUAL
+CACHEI_WI_BO,CACHEI.WI,"A[b], off10",BO,OFF,32,0x0fc00fff,0x0bc00089,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4,off10=s:10,,Ab,,,,,CPU,3-57,MANUAL
+CACHEI_WI_BO_POST,CACHEI.WI,"A[b], off10",BO,POST,32,0x0fc00fff,0x03c00089,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4,off10=s:10,Ab,Ab,,,,,CPU,3-57,MANUAL
+CACHEI_WI_BO_PRE,CACHEI.WI,"A[b], off10",BO,PRE,32,0x0fc00fff,0x07c00089,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4,off10=s:10,Ab,Ab,,,,,CPU,3-57,MANUAL
+CADD_SRC,CADD,"D[a], D[15], const4",SRC,,16,0x00ff,0x008a,const4@12:4 a@8:4,const4=s:4,Da,D15 Da,,,V SV AV SAV,,CPU,3-59,MANUAL
+CADD_RCR,CADD,"D[c], D[d], D[a], const9",RCR,,32,0x00e000ff,0x000000ab,c@28:4 d@24:4 const9@12:9 a@8:4,const9=s:9,Dc,Da Dd,,,V SV AV SAV,,CPU,3-59,MANUAL
+CADD_RRR,CADD,"D[c], D[d], D[a], D[b]",RRR,,32,0x00ff00ff,0x0000002b,c@28:4 d@24:4 b@12:4 a@8:4,,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-59,MANUAL
+CADDN_SRC,CADDN,"D[a], D[15], const4",SRC,,16,0x00ff,0x00ca,const4@12:4 a@8:4,const4=s:4,Da,D15 Da,,,V SV AV SAV,,CPU,3-61,MANUAL
+CADDN_RCR,CADDN,"D[c], D[d], D[a], const9",RCR,,32,0x00e000ff,0x002000ab,c@28:4 d@24:4 const9@12:9 a@8:4,const9=s:9,Dc,Da Dd,,,V SV AV SAV,,CPU,3-61,MANUAL
+CADDN_RRR,CADDN,"D[c], D[d], D[a], D[b]",RRR,,32,0x00ff00ff,0x0010002b,c@28:4 d@24:4 b@12:4 a@8:4,,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-61,MANUAL
+CALL_SB,CALL,disp8,SB,,16,0x00ff,0x005c,disp8@8:8,disp8=s*2:8,A11,A10 A11 A12 A13 A14 A15 D10 D11 D12 D13 D14 D15 D8 D9,rw,C V SV AV SAV,,,CPU,3-63,MANUAL
+CALL_B,CALL,disp24,B,,32,0x000000ff,0x0000006d,disp24[15:0]@16:16 disp24[23:16]@8:8,disp24=s*2:24,A11,A10 A11 A12 A13 A14 A15 D10 D11 D12 D13 D14 D15 D8 D9,rw,C V SV AV SAV,,,CPU,3-63,MANUAL
+CALLA_B,CALLA,disp24,B,,32,0x000000ff,0x000000ed,disp24[15:0]@16:16 disp24[23:16]@8:8,disp24=abs24:24,A11,A10 A11 A12 A13 A14 A15 D10 D11 D12 D13 D14 D15 D8 D9,rw,C V SV AV SAV,,,CPU,3-65,MANUAL
+CALLI_RR,CALLI,A[a],RR,,32,0xfffff0ff,0x0000002d,a@8:4,,A11,A10 A11 A12 A13 A14 A15 Aa D10 D11 D12 D13 D14 D15 D8 D9,rw,C V SV AV SAV,,,CPU,3-66,MANUAL
+CLO_RR,CLO,"D[c], D[a]",RR,,32,0x0ffff0ff,0x01c0000f,c@28:4 a@8:4,,Dc,Da,,,,,CPU,3-67,MANUAL
+CLO_H_RR,CLO.H,"D[c], D[a]",RR,,32,0x0ffff0ff,0x07d0000f,c@28:4 a@8:4,,Dc,Da,,,,,CPU,3-68,MANUAL
+CLS_RR,CLS,"D[c], D[a]",RR,,32,0x0ffff0ff,0x01d0000f,c@28:4 a@8:4,,Dc,Da,,,,,CPU,3-69,MANUAL
+CLS_H_RR,CLS.H,"D[c], D[a]",RR,,32,0x0ffff0ff,0x07e0000f,c@28:4 a@8:4,,Dc,Da,,,,,CPU,3-70,MANUAL
+CLZ_RR,CLZ,"D[c], D[a]",RR,,32,0x0ffff0ff,0x01b0000f,c@28:4 a@8:4,,Dc,Da,,,,,CPU,3-71,MANUAL
+CLZ_H_RR,CLZ.H,"D[c], D[a]",RR,,32,0x0ffff0ff,0x07c0000f,c@28:4 a@8:4,,Dc,Da,,,,,CPU,3-72,MANUAL
+CMOV_SRC,CMOV,"D[a], D[15], const4",SRC,,16,0x00ff,0x00aa,const4@12:4 a@8:4,const4=s:4,Da,D15 Da,,,,,CPU,3-73,MANUAL
+CMOV_SRR,CMOV,"D[a], D[15], D[b]",SRR,,16,0x00ff,0x002a,b@12:4 a@8:4,,Da,D15 Da Db,,,,,CPU,3-73,MANUAL
+CMOVN_SRC,CMOVN,"D[a], D[15], const4",SRC,,16,0x00ff,0x00ea,const4@12:4 a@8:4,const4=s:4,Da,D15 Da,,,,,CPU,3-74,MANUAL
+CMOVN_SRR,CMOVN,"D[a], D[15], D[b]",SRR,,16,0x00ff,0x006a,b@12:4 a@8:4,,Da,D15 Da Db,,,,,CPU,3-74,MANUAL
+CMP_F_RR,CMP.F,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0001004b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,FS FI,,FPU,3-405,MANUAL
+CMPSWAP_W_BO,CMPSWAP.W,"A[b], off10, E[a]",BO,OFF,32,0x0fc000ff,0x08c00049,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Ea,Ab Ea,rw,,,,CPU,3-75,MANUAL
+CMPSWAP_W_BO_BREV,CMPSWAP.W,"P[b], E[a]",BO,BREV,32,0xffff00ff,0x00c00069,b@12:4 a@8:4,,Ea Pb,Ea Pb,rw,,,,CPU,3-75,MANUAL
+CMPSWAP_W_BO_CIRC,CMPSWAP.W,"P[b], off10, E[a]",BO,CIRC,32,0x0fc000ff,0x04c00069,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Ea Pb,Ea Pb,rw,,,,CPU,3-75,MANUAL
+CMPSWAP_W_BO_POST,CMPSWAP.W,"A[b], off10, E[a]",BO,POST,32,0x0fc000ff,0x00c00049,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Ab Ea,Ab Ea,rw,,,,CPU,3-76,MANUAL
+CMPSWAP_W_BO_PRE,CMPSWAP.W,"A[b], off10, E[a]",BO,PRE,32,0x0fc000ff,0x04c00049,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Ab Ea,Ab Ea,rw,,,,CPU,3-76,MANUAL
+CRC32_B_RR,CRC32.B,"D[c], D[b], D[a]",RR,,32,0x0fff00ff,0x0060004b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,,,CPU,3-77,MANUAL
+CRC32B_W_RR,CRC32B.W,"D[c], D[b], D[a]",RR,,32,0x0fff00ff,0x0030004b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,,,CPU,3-78,MANUAL
+CRC32L_W_RR,CRC32L.W,"D[c], D[b], D[a]",RR,,32,0x0fff00ff,0x0070004b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,,,CPU,3-78,MANUAL
+CRCN_RRR,CRCN,"D[c], D[d], D[a], D[b]",RRR,,32,0x00ff00ff,0x0010006b,c@28:4 d@24:4 b@12:4 a@8:4,,Dc,Da Db Dd,,,,,CPU,3-80,MANUAL
+CSUB_RRR,CSUB,"D[c], D[d], D[a], D[b]",RRR,,32,0x00ff00ff,0x0020002b,c@28:4 d@24:4 b@12:4 a@8:4,,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-82,MANUAL
+CSUBN_RRR,CSUBN,"D[c], D[d], D[a], D[b]",RRR,,32,0x00ff00ff,0x0030002b,c@28:4 d@24:4 b@12:4 a@8:4,,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-83,MANUAL
+DEBUG_SR,DEBUG,,SR,,16,0xffff,0xa000,,,,,,,,,CPU,3-84,MANUAL
+DEBUG_SYS,DEBUG,,SYS,,32,0xffffffff,0x0100000d,,,,,,,,,CPU,3-84,MANUAL
+DEXTR_RRPW,DEXTR,"D[c], D[a], D[b], pos",RRPW,,32,0x007f00ff,0x00000077,c@28:4 pos@23:5 b@12:4 a@8:4,pos=u:5,Dc,Da Db,,,,,CPU,3-85,MANUAL
+DEXTR_RRRR,DEXTR,"D[c], D[a], D[b], D[d]",RRRR,,32,0x00ff00ff,0x00800017,c@28:4 d@24:4 b@12:4 a@8:4,,Dc,Da Db Dd,,,,,CPU,3-85,MANUAL
+DISABLE_SYS_D,DISABLE,D[a],SYS,,32,0xfffff0ff,0x03c0000d,a@8:4,,Da,,,,,"User-1, Supervisor",CPU,3-86,MANUAL
+DISABLE_SYS_i,DISABLE,,SYS,,32,0xffffffff,0x0340000d,,,,,,,,"User-1, Supervisor",CPU,3-86,MANUAL
+DIV_RR,DIV,"E[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0201004b,c@28:4 b@12:4 a@8:4,,Ec,Da Db,,,V SV AV,,CPU,3-90,MANUAL
+DIV_F_RR,DIV.F,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0051004b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,FS FI FV FZ FU FX,,FPU,3-406,MANUAL
+DIV_U_RR,DIV.U,"E[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0211004b,c@28:4 b@12:4 a@8:4,,Ec,Da Db,,,V SV AV,,CPU,3-90,MANUAL
+DSYNC_SYS,DSYNC,,SYS,,32,0xffffffff,0x0480000d,,,,,,,,,CPU,3-87,MANUAL
+DVADJ_RRR,DVADJ,"E[c], E[d], D[b]",RRR,,32,0x00ff0fff,0x00d0006b,c@28:4 d@24:4 b@12:4,,Ec,Db Ed,,,,,CPU,3-88,MANUAL
+DVINIT_RR,DVINIT,"E[c], D[a], D[b]",RR,,32,0x0fff00ff,0x01a0004b,c@28:4 b@12:4 a@8:4,,Ec,Da Db,,,V SV AV,,CPU,3-93,MANUAL
+DVINIT_B_RR,DVINIT.B,"E[c], D[a], D[b]",RR,,32,0x0fff00ff,0x05a0004b,c@28:4 b@12:4 a@8:4,,Ec,Da Db,,,V SV AV,,CPU,3-92,MANUAL
+DVINIT_BU_RR,DVINIT.BU,"E[c], D[a], D[b]",RR,,32,0x0fff00ff,0x04a0004b,c@28:4 b@12:4 a@8:4,,Ec,Da Db,,,V SV AV,,CPU,3-93,MANUAL
+DVINIT_H_RR,DVINIT.H,"E[c], D[a], D[b]",RR,,32,0x0fff00ff,0x03a0004b,c@28:4 b@12:4 a@8:4,,Ec,Da Db,,,V SV AV,,CPU,3-93,MANUAL
+DVINIT_HU_RR,DVINIT.HU,"E[c], D[a], D[b]",RR,,32,0x0fff00ff,0x02a0004b,c@28:4 b@12:4 a@8:4,,Ec,Da Db,,,V SV AV,,CPU,3-93,MANUAL
+DVINIT_U_RR,DVINIT.U,"E[c], D[a], D[b]",RR,,32,0x0fff00ff,0x00a0004b,c@28:4 b@12:4 a@8:4,,Ec,Da Db,,,V SV AV,,CPU,3-93,MANUAL
+DVSTEP_RRR,DVSTEP,"E[c], E[d], D[b]",RRR,,32,0x00ff0fff,0x00f0006b,c@28:4 d@24:4 b@12:4,,Ec,Db Ed,,,,,CPU,3-95,MANUAL
+DVSTEP_U_RRR,DVSTEP.U,"E[c], E[d], D[b]",RRR,,32,0x00ff0fff,0x00e0006b,c@28:4 d@24:4 b@12:4,,Ec,Db Ed,,,,,CPU,3-95,MANUAL
+ENABLE_SYS,ENABLE,,SYS,,32,0xffffffff,0x0300000d,,,,,,,,"User-1, Supervisor",CPU,3-97,MANUAL
+EQ_SRC,EQ,"D[15], D[a], const4",SRC,,16,0x00ff,0x00ba,const4@12:4 a@8:4,const4=s:4,D15,Da,,,,,CPU,3-98,MANUAL
+EQ_SRR,EQ,"D[15], D[a], D[b]",SRR,,16,0x00ff,0x003a,b@12:4 a@8:4,,D15,Da Db,,,,,CPU,3-98,MANUAL
+EQ_RC,EQ,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x0200008b,c@28:4 const9@12:9 a@8:4,const9=s:9,Dc,Da,,,,,CPU,3-98,MANUAL
+EQ_RR,EQ,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0100000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,,,CPU,3-98,MANUAL
+EQ_A_RR,EQ.A,"D[c], A[a], A[b]",RR,,32,0x0fff00ff,0x04000001,c@28:4 b@12:4 a@8:4,,Dc,Aa Ab,,,,,CPU,3-100,MANUAL
+EQ_B_RR,EQ.B,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0500000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,,,CPU,3-101,MANUAL
+EQ_H_RR,EQ.H,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0700000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,,,CPU,3-101,MANUAL
+EQ_W_RR,EQ.W,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0900000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,,,CPU,3-101,MANUAL
+EQANY_B_RC,EQANY.B,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x0ac0008b,c@28:4 const9@12:9 a@8:4,const9=s:9,Dc,Da,,,,,CPU,3-103,MANUAL
+EQANY_B_RR,EQANY.B,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0560000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,,,CPU,3-103,MANUAL
+EQANY_H_RC,EQANY.H,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x0ec0008b,c@28:4 const9@12:9 a@8:4,const9=s:9,Dc,Da,,,,,CPU,3-103,MANUAL
+EQANY_H_RR,EQANY.H,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0760000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,,,CPU,3-103,MANUAL
+EQZ_A_RR,EQZ.A,"D[c], A[a]",RR,,32,0x0ffff0ff,0x04800001,c@28:4 a@8:4,,Dc,Aa,,,,,CPU,3-105,MANUAL
+EXTR_RRPW,EXTR,"D[c], D[a], pos, width",RRPW,,32,0x0060f0ff,0x00400037,c@28:4 pos@23:5 width@16:5 a@8:4,pos=u:5 width=u:5,Dc,Da,,,,,CPU,3-106,MANUAL
+EXTR_RRRR,EXTR,"D[c], D[a], E[d]",RRRR,,32,0x00fff0ff,0x00400017,c@28:4 d@24:4 a@8:4,,Dc,Da Ed,,,,,CPU,3-106,MANUAL
+EXTR_RRRW,EXTR,"D[c], D[a], D[d], width",RRRW,,32,0x00e0f0ff,0x00400057,c@28:4 d@24:4 width@16:5 a@8:4,width=u:5,Dc,Da Dd,,,,,CPU,3-106,MANUAL
+EXTR_U_RRPW,EXTR.U,"D[c], D[a], pos, width",RRPW,,32,0x0060f0ff,0x00600037,c@28:4 pos@23:5 width@16:5 a@8:4,pos=u:5 width=u:5,Dc,Da,,,,,CPU,3-106,MANUAL
+EXTR_U_RRRR,EXTR.U,"D[c], D[a], E[d]",RRRR,,32,0x00fff0ff,0x00600017,c@28:4 d@24:4 a@8:4,,Dc,Da Ed,,,,,CPU,3-106,MANUAL
+EXTR_U_RRRW,EXTR.U,"D[c], D[a], D[d], width",RRRW,,32,0x00e0f0ff,0x00600057,c@28:4 d@24:4 width@16:5 a@8:4,width=u:5,Dc,Da Dd,,,,,CPU,3-107,MANUAL
+FCALL_B,FCALL,disp24,B,,32,0x000000ff,0x00000061,disp24[15:0]@16:16 disp24[23:16]@8:8,disp24=s*2:24,A10 A11,A10 A11,w,,,,CPU,3-108,MANUAL
+FCALLA_B,FCALLA,disp24,B,,32,0x000000ff,0x000000e1,disp24[15:0]@16:16 disp24[23:16]@8:8,disp24=abs24:24,A10 A11,A10 A11,w,,,,CPU,3-109,MANUAL
+FCALLI_RR,FCALLI,A[a],RR,,32,0xfffff0ff,0x0010002d,a@8:4,,A10 A11,A10 A11 Aa,w,,,,CPU,3-110,MANUAL
+FRET_SR,FRET,,SR,,16,0xffff,0x7000,,,A10 A11,A10 A11,r,,,,CPU,3-111,MANUAL
+FRET_SYS,FRET,,SYS,,32,0xffffffff,0x00c0000d,,,A10 A11,A10 A11,r,,,,CPU,3-111,MANUAL
+FTOHP_RR,FTOHP,"D[c], D[a]",RR,,32,0x0ffff0ff,0x0251004b,c@28:4 a@8:4,,Da Dc,Da,,,FS FI FV FU FX,,FPU,3-413,MANUAL
+FTOI_RR,FTOI,"D[c], D[a]",RR,,32,0x0ffff0ff,0x0101004b,c@28:4 a@8:4,,Dc,Da,,,FS FI FX,,FPU,3-407,MANUAL
+FTOIZ_RR,FTOIZ,"D[c], D[a]",RR,,32,0x0ffff0ff,0x0131004b,c@28:4 a@8:4,,Dc,Da,,,FS FI FX,,FPU,3-408,MANUAL
+FTOQ31_RR,FTOQ31,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0111004b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,FS FI FX,,FPU,3-409,MANUAL
+FTOQ31Z_RR,FTOQ31Z,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0181004b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,FS FI FX,,FPU,3-410,MANUAL
+FTOU_RR,FTOU,"D[c], D[a]",RR,,32,0x0ffff0ff,0x0121004b,c@28:4 a@8:4,,Dc,Da,,,FS FI FX,,FPU,3-411,MANUAL
+FTOUZ_RR,FTOUZ,"D[c], D[a]",RR,,32,0x0ffff0ff,0x0171004b,c@28:4 a@8:4,,Dc,Da,,,FS FI FX,,FPU,3-412,MANUAL
+GE_RC,GE,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x0280008b,c@28:4 const9@12:9 a@8:4,const9=s:9,Dc,Da,,,,,CPU,3-112,MANUAL
+GE_RR,GE,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0140000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,,,CPU,3-112,MANUAL
+GE_A_RR,GE.A,"D[c], A[a], A[b]",RR,,32,0x0fff00ff,0x04300001,c@28:4 b@12:4 a@8:4,,Dc,Aa Ab,,,,,CPU,3-114,MANUAL
+GE_U_RC,GE.U,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x02a0008b,c@28:4 const9@12:9 a@8:4,const9=u:9,Dc,Da,,,,,CPU,3-112,MANUAL
+GE_U_RR,GE.U,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0150000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,,,CPU,3-112,MANUAL
+HPTOF_RR,HPTOF,"D[c], D[a]",RR,,32,0x0ffff0ff,0x0241004b,c@28:4 a@8:4,,Dc,Da,,,FS FI,,FPU,3-415,MANUAL
+IMASK_RCPW,IMASK,"E[c], const4, pos, width",RCPW,,32,0x00600fff,0x002000b7,c@28:4 pos@23:5 width@16:5 const4@12:4,pos=u:5 width=u:5 const4=u:4,Ec,,,,,,CPU,3-115,MANUAL
+IMASK_RCRW,IMASK,"E[c], const4, D[d], width",RCRW,,32,0x00e00fff,0x002000d7,c@28:4 d@24:4 width@16:5 const4@12:4,width=u:5 const4=u:4,Ec,Dd,,,,,CPU,3-115,MANUAL
+IMASK_RRPW,IMASK,"E[c], D[b], pos, width",RRPW,,32,0x00600fff,0x00200037,c@28:4 pos@23:5 width@16:5 b@12:4,pos=u:5 width=u:5,Ec,Db,,,,,CPU,3-115,MANUAL
+IMASK_RRRW,IMASK,"E[c], D[b], D[d], width",RRRW,,32,0x00e00fff,0x00200057,c@28:4 d@24:4 width@16:5 b@12:4,width=u:5,Ec,Db Dd,,,,,CPU,3-115,MANUAL
+INS_T_BIT,INS.T,"D[c], D[a], pos1, D[b], pos2",BIT,,32,0x006000ff,0x00000067,c@28:4 pos2@23:5 pos1@16:5 b@12:4 a@8:4,pos2=u:5 pos1=u:5,Dc,Da Db,,,,,CPU,3-117,MANUAL
+INSERT_RCPW,INSERT,"D[c], D[a], const4, pos, width",RCPW,,32,0x006000ff,0x000000b7,c@28:4 pos@23:5 width@16:5 const4@12:4 a@8:4,pos=u:5 width=u:5 const4=u:4,Dc,Da,,,,,CPU,3-118,MANUAL
+INSERT_RCRR,INSERT,"D[c], D[a], const4, E[d]",RCRR,,32,0x00ff00ff,0x00000097,c@28:4 d@24:4 const4@12:4 a@8:4,const4=u:4,Dc,Da Ed,,,,,CPU,3-118,MANUAL
+INSERT_RCRW,INSERT,"D[c], D[a], const4, D[d], width",RCRW,,32,0x00e000ff,0x000000d7,c@28:4 d@24:4 width@16:5 const4@12:4 a@8:4,width=u:5 const4=u:4,Dc,Da Dd,,,,,CPU,3-118,MANUAL
+INSERT_RRPW,INSERT,"D[c], D[a], D[b], pos, width",RRPW,,32,0x006000ff,0x00000037,c@28:4 pos@23:5 width@16:5 b@12:4 a@8:4,pos=u:5 width=u:5,Dc,Da Db,,,,,CPU,3-118,MANUAL
+INSERT_RRRR,INSERT,"D[c], D[a], D[b], E[d]",RRRR,,32,0x00ff00ff,0x00000017,c@28:4 d@24:4 b@12:4 a@8:4,,Dc,Da Db Ed,,,,,CPU,3-119,MANUAL
+INSERT_RRRW,INSERT,"D[c], D[a], D[b], D[d], width",RRRW,,32,0x00e000ff,0x00000057,c@28:4 d@24:4 width@16:5 b@12:4 a@8:4,width=u:5,Dc,Da Db Dd,,,,,CPU,3-119,MANUAL
+INSN_T_BIT,INSN.T,"D[c], D[a], pos1, D[b], pos2",BIT,,32,0x006000ff,0x00200067,c@28:4 pos2@23:5 pos1@16:5 b@12:4 a@8:4,pos2=u:5 pos1=u:5,Dc,Da Db,,,,,CPU,3-117,MANUAL
+ISYNC_SYS,ISYNC,,SYS,,32,0xffffffff,0x04c0000d,,,,,,,,,CPU,3-120,MANUAL
+ITOF_RR,ITOF,"D[c], D[a]",RR,,32,0x0ffff0ff,0x0141004b,c@28:4 a@8:4,,Dc,Da,,,FS FX,,FPU,3-417,MANUAL
+IXMAX_RRR,IXMAX,"E[c], E[d], D[b]",RRR,,32,0x00ff0fff,0x00a0006b,c@28:4 d@24:4 b@12:4,,Ec,Db Ed,,,,,CPU,3-121,MANUAL
+IXMAX_U_RRR,IXMAX.U,"E[c], E[d], D[b]",RRR,,32,0x00ff0fff,0x00b0006b,c@28:4 d@24:4 b@12:4,,Ec,Db Ed,,,,,CPU,3-121,MANUAL
+IXMIN_RRR,IXMIN,"E[c], E[d], D[b]",RRR,,32,0x00ff0fff,0x0080006b,c@28:4 d@24:4 b@12:4,,Ec,Db Ed,,,,,CPU,3-123,MANUAL
+IXMIN_U_RRR,IXMIN.U,"E[c], E[d], D[b]",RRR,,32,0x00ff0fff,0x0090006b,c@28:4 d@24:4 b@12:4,,Ec,Db Ed,,,,,CPU,3-123,MANUAL
+J_SB,J,disp8,SB,,16,0x00ff,0x003c,disp8@8:8,disp8=s*2:8,,,,,,,CPU,3-125,MANUAL
+J_B,J,disp24,B,,32,0x000000ff,0x0000001d,disp24[15:0]@16:16 disp24[23:16]@8:8,disp24=s*2:24,,,,,,,CPU,3-125,MANUAL
+JA_B,JA,disp24,B,,32,0x000000ff,0x0000009d,disp24[15:0]@16:16 disp24[23:16]@8:8,disp24=abs24:24,,,,,,,CPU,3-126,MANUAL
+JEQ_SBC_D15ii,JEQ,"D[15], const4, disp4",SBC,,16,0x00ff,0x001e,const4@12:4 disp4@8:4,const4=s:4 disp4=u*2:4,,D15,,,,,CPU,3-127,MANUAL
+JEQ_SBC_D15ii16,JEQ,"D[15], const4, disp4",SBC,,16,0x00ff,0x009e,const4@12:4 disp4@8:4,const4=s:4 disp4=u*2+32:4,,D15,,,,,CPU,3-127,MANUAL
+JEQ_SBR_D15Di,JEQ,"D[15], D[b], disp4",SBR,,16,0x00ff,0x003e,b@12:4 disp4@8:4,disp4=u*2:4,,D15 Db,,,,,CPU,3-127,MANUAL
+JEQ_SBR_D15Di16,JEQ,"D[15], D[b], disp4",SBR,,16,0x00ff,0x00be,b@12:4 disp4@8:4,disp4=u*2+32:4,,D15 Db,,,,,CPU,3-127,MANUAL
+JEQ_BRC,JEQ,"D[a], const4, disp15",BRC,,32,0x800000ff,0x000000df,disp15@16:15 const4@12:4 a@8:4,disp15=s*2:15 const4=s:4,,Da,,,,,CPU,3-127,MANUAL
+JEQ_BRR,JEQ,"D[a], D[b], disp15",BRR,,32,0x800000ff,0x0000005f,disp15@16:15 b@12:4 a@8:4,disp15=s*2:15,,Da Db,,,,,CPU,3-127,MANUAL
+JEQ_A_BRR,JEQ.A,"A[a], A[b], disp15",BRR,,32,0x800000ff,0x0000007d,disp15@16:15 b@12:4 a@8:4,disp15=s*2:15,,Aa Ab,,,,,CPU,3-129,MANUAL
+JGE_BRC,JGE,"D[a], const4, disp15",BRC,,32,0x800000ff,0x000000ff,disp15@16:15 const4@12:4 a@8:4,disp15=s*2:15 const4=s:4,,Da,,,,,CPU,3-130,MANUAL
+JGE_BRR,JGE,"D[a], D[b], disp15",BRR,,32,0x800000ff,0x0000007f,disp15@16:15 b@12:4 a@8:4,disp15=s*2:15,,Da Db,,,,,CPU,3-130,MANUAL
+JGE_U_BRC,JGE.U,"D[a], const4, disp15",BRC,,32,0x800000ff,0x800000ff,disp15@16:15 const4@12:4 a@8:4,disp15=s*2:15 const4=u:4,,Da,,,,,CPU,3-130,MANUAL
+JGE_U_BRR,JGE.U,"D[a], D[b], disp15",BRR,,32,0x800000ff,0x8000007f,disp15@16:15 b@12:4 a@8:4,disp15=s*2:15,,Da Db,,,,,CPU,3-130,MANUAL
+JGEZ_SBR,JGEZ,"D[b], disp4",SBR,,16,0x00ff,0x00ce,b@12:4 disp4@8:4,disp4=u*2:4,,Db,,,,,CPU,3-132,MANUAL
+JGTZ_SBR,JGTZ,"D[b], disp4",SBR,,16,0x00ff,0x004e,b@12:4 disp4@8:4,disp4=u*2:4,,Db,,,,,CPU,3-133,MANUAL
+JI_SR,JI,A[a],SR,,16,0xf0ff,0x00dc,a@8:4,,,Aa,,,,,CPU,3-134,MANUAL
+JI_RR,JI,A[a],RR,,32,0xfffff0ff,0x0030002d,a@8:4,,,Aa,,,,,CPU,3-134,MANUAL
+JL_B,JL,disp24,B,,32,0x000000ff,0x0000005d,disp24[15:0]@16:16 disp24[23:16]@8:8,disp24=s*2:24,A11,,,,,,CPU,3-135,MANUAL
+JLA_B,JLA,disp24,B,,32,0x000000ff,0x000000dd,disp24[15:0]@16:16 disp24[23:16]@8:8,disp24=abs24:24,A11,,,,,,CPU,3-136,MANUAL
+JLEZ_SBR,JLEZ,"D[b], disp4",SBR,,16,0x00ff,0x008e,b@12:4 disp4@8:4,disp4=u*2:4,,Db,,,,,CPU,3-137,MANUAL
+JLI_RR,JLI,A[a],RR,,32,0xfffff0ff,0x0020002d,a@8:4,,A11,Aa,,,,,CPU,3-138,MANUAL
+JLT_BRC,JLT,"D[a], const4, disp15",BRC,,32,0x800000ff,0x000000bf,disp15@16:15 const4@12:4 a@8:4,disp15=s*2:15 const4=s:4,,Da,,,,,CPU,3-139,MANUAL
+JLT_BRR,JLT,"D[a], D[b], disp15",BRR,,32,0x800000ff,0x0000003f,disp15@16:15 b@12:4 a@8:4,disp15=s*2:15,,Da Db,,,,,CPU,3-139,MANUAL
+JLT_U_BRC,JLT.U,"D[a], const4, disp15",BRC,,32,0x800000ff,0x800000bf,disp15@16:15 const4@12:4 a@8:4,disp15=s*2:15 const4=u:4,,Da,,,,,CPU,3-139,MANUAL
+JLT_U_BRR,JLT.U,"D[a], D[b], disp15",BRR,,32,0x800000ff,0x8000003f,disp15@16:15 b@12:4 a@8:4,disp15=s*2:15,,Da Db,,,,,CPU,3-139,MANUAL
+JLTZ_SBR,JLTZ,"D[b], disp4",SBR,,16,0x00ff,0x000e,b@12:4 disp4@8:4,disp4=u*2:4,,Db,,,,,CPU,3-141,MANUAL
+JNE_SBC_D15ii,JNE,"D[15], const4, disp4",SBC,,16,0x00ff,0x005e,const4@12:4 disp4@8:4,const4=s:4 disp4=u*2:4,,D15,,,,,CPU,3-142,MANUAL
+JNE_SBC_D15ii16,JNE,"D[15], const4, disp4",SBC,,16,0x00ff,0x00de,const4@12:4 disp4@8:4,const4=s:4 disp4=u*2+32:4,,D15,,,,,CPU,3-142,MANUAL
+JNE_SBR_D15Di,JNE,"D[15], D[b], disp4",SBR,,16,0x00ff,0x007e,b@12:4 disp4@8:4,disp4=u*2:4,,D15 Db,,,,,CPU,3-142,MANUAL
+JNE_SBR_D15Di16,JNE,"D[15], D[b], disp4",SBR,,16,0x00ff,0x00fe,b@12:4 disp4@8:4,disp4=u*2+32:4,,D15 Db,,,,,CPU,3-142,MANUAL
+JNE_BRC,JNE,"D[a], const4, disp15",BRC,,32,0x800000ff,0x800000df,disp15@16:15 const4@12:4 a@8:4,disp15=s*2:15 const4=s:4,,Da,,,,,CPU,3-142,MANUAL
+JNE_BRR,JNE,"D[a], D[b], disp15",BRR,,32,0x800000ff,0x8000005f,disp15@16:15 b@12:4 a@8:4,disp15=s*2:15,,Da Db,,,,,CPU,3-142,MANUAL
+JNE_A_BRR,JNE.A,"A[a], A[b], disp15",BRR,,32,0x800000ff,0x8000007d,disp15@16:15 b@12:4 a@8:4,disp15=s*2:15,,Aa Ab,,,,,CPU,3-144,MANUAL
+JNED_BRC,JNED,"D[a], const4, disp15",BRC,,32,0x800000ff,0x8000009f,disp15@16:15 const4@12:4 a@8:4,disp15=s*2:15 const4=s:4,Da,Da,,,,,CPU,3-145,MANUAL
+JNED_BRR,JNED,"D[a], D[b], disp15",BRR,,32,0x800000ff,0x8000001f,disp15@16:15 b@12:4 a@8:4,disp15=s*2:15,Da,Da Db,,,,,CPU,3-145,MANUAL
+JNEI_BRC,JNEI,"D[a], const4, disp15",BRC,,32,0x800000ff,0x0000009f,disp15@16:15 const4@12:4 a@8:4,disp15=s*2:15 const4=s:4,Da,Da,,,,,CPU,3-146,MANUAL
+JNEI_BRR,JNEI,"D[a], D[b], disp15",BRR,,32,0x800000ff,0x0000001f,disp15@16:15 b@12:4 a@8:4,disp15=s*2:15,Da,Da Db,,,,,CPU,3-146,MANUAL
+JNZ_SB,JNZ,"D[15], disp8",SB,,16,0x00ff,0x00ee,disp8@8:8,disp8=s*2:8,,D15,,,,,CPU,3-147,MANUAL
+JNZ_SBR,JNZ,"D[b], disp4",SBR,,16,0x00ff,0x00f6,b@12:4 disp4@8:4,disp4=u*2:4,,Db,,,,,CPU,3-147,MANUAL
+JNZ_A_SBR,JNZ.A,"A[b], disp4",SBR,,16,0x00ff,0x007c,b@12:4 disp4@8:4,disp4=u*2:4,,Ab,,,,,CPU,3-148,MANUAL
+JNZ_A_BRR,JNZ.A,"A[a], disp15",BRR,,32,0x8000f0ff,0x800000bd,disp15@16:15 a@8:4,disp15=s*2:15,,Aa,,,,,CPU,3-148,MANUAL
+JNZ_T_SBRN,JNZ.T,"D[15], n, disp4",SBRN,,16,0x00ff,0x00ae,n@12:4 disp4@8:4,n=u:4 disp4=u*2:4,,D15,,,,,CPU,3-149,MANUAL
+JNZ_T_BRN,JNZ.T,"D[a], n, disp15",BRN,,32,0x8000007f,0x8000006f,disp15@16:15 n[3:0]@12:4 a@8:4 n[4]@7:1,disp15=s*2:15 n=u:5,,Da,,,,,CPU,3-149,MANUAL
+JZ_SB,JZ,"D[15], disp8",SB,,16,0x00ff,0x006e,disp8@8:8,disp8=s*2:8,,D15,,,,,CPU,3-150,MANUAL
+JZ_SBR,JZ,"D[b], disp4",SBR,,16,0x00ff,0x0076,b@12:4 disp4@8:4,disp4=u*2:4,,Db,,,,,CPU,3-150,MANUAL
+JZ_A_SBR,JZ.A,"A[b], disp4",SBR,,16,0x00ff,0x00bc,b@12:4 disp4@8:4,disp4=u*2:4,,Ab,,,,,CPU,3-151,MANUAL
+JZ_A_BRR,JZ.A,"A[a], disp15",BRR,,32,0x8000f0ff,0x000000bd,disp15@16:15 a@8:4,disp15=s*2:15,,Aa,,,,,CPU,3-151,MANUAL
+JZ_T_SBRN,JZ.T,"D[15], n, disp4",SBRN,,16,0x00ff,0x002e,n@12:4 disp4@8:4,n=u:4 disp4=u*2:4,,D15,,,,,CPU,3-152,MANUAL
+JZ_T_BRN,JZ.T,"D[a], n, disp15",BRN,,32,0x8000007f,0x0000006f,disp15@16:15 n[3:0]@12:4 a@8:4 n[4]@7:1,disp15=s*2:15 n=u:5,,Da,,,,,CPU,3-152,MANUAL
+LD_A_SC,LD.A,"A[15], A[10], const8",SC,,16,0x00ff,0x00d8,const8@8:8,const8=u*4:8,A15,A10,r,,,,CPU,3-154,MANUAL
+LD_A_SLR,LD.A,"A[c], A[b]",SLR,,16,0x00ff,0x00d4,b@12:4 c@8:4,,Ac,Ab,r,,,,CPU,3-154,MANUAL
+LD_A_SLR_POST,LD.A,"A[c], A[b]",SLR,POST,16,0x00ff,0x00c4,b@12:4 c@8:4,,Ab Ac,Ab,r,,,,CPU,3-154,MANUAL
+LD_A_SLRO,LD.A,"A[c], A[15], off4",SLRO,,16,0x00ff,0x00c8,off4@12:4 c@8:4,off4=u*4:4,Ac,A15,r,,,,CPU,3-155,MANUAL
+LD_A_SRO,LD.A,"A[15], A[b], off4",SRO,,16,0x00ff,0x00cc,b@12:4 off4@8:4,off4=u*4:4,A15,Ab,r,,,,CPU,3-155,MANUAL
+LD_A_ABS,LD.A,"A[a], off18",ABS,ABS,32,0x0c0000ff,0x08000085,off18[9:6]@28:4 off18[13:10]@22:4 off18[5:0]@16:6 off18[17:14]@12:4 a@8:4,off18=abs18:18,Aa,,r,,,,CPU,3-153,MANUAL
+LD_A_BO,LD.A,"A[a], A[b], off10",BO,OFF,32,0x0fc000ff,0x09800009,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Aa,Ab,r,,,,CPU,3-153,MANUAL
+LD_A_BO_BREV,LD.A,"A[a], P[b]",BO,BREV,32,0xffff00ff,0x01800029,b@12:4 a@8:4,,Aa Pb,Pb,r,,,,CPU,3-153,MANUAL
+LD_A_BO_CIRC,LD.A,"A[a], P[b], off10",BO,CIRC,32,0x0fc000ff,0x05800029,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Aa Pb,Pb,r,,,,CPU,3-153,MANUAL
+LD_A_BO_POST,LD.A,"A[a], A[b], off10",BO,POST,32,0x0fc000ff,0x01800009,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Aa Ab,Ab,r,,,,CPU,3-154,MANUAL
+LD_A_BO_PRE,LD.A,"A[a], A[b], off10",BO,PRE,32,0x0fc000ff,0x05800009,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Aa Ab,Ab,r,,,,CPU,3-154,MANUAL
+LD_A_BOL,LD.A,"A[a], A[b], off16",BOL,LOFF,32,0x000000ff,0x00000099,off16[9:6]@28:4 off16[15:10]@22:6 off16[5:0]@16:6 b@12:4 a@8:4,off16=s:16,Aa,Ab,r,,,,CPU,3-154,MANUAL
+LD_B_ABS,LD.B,"D[a], off18",ABS,ABS,32,0x0c0000ff,0x00000005,off18[9:6]@28:4 off18[13:10]@22:4 off18[5:0]@16:6 off18[17:14]@12:4 a@8:4,off18=abs18:18,Da,,r,,,,CPU,3-156,MANUAL
+LD_B_BO,LD.B,"D[a], A[b], off10",BO,OFF,32,0x0fc000ff,0x08000009,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Da,Ab,r,,,,CPU,3-156,MANUAL
+LD_B_BO_BREV,LD.B,"D[a], P[b]",BO,BREV,32,0xffff00ff,0x00000029,b@12:4 a@8:4,,Da Pb,Pb,r,,,,CPU,3-156,MANUAL
+LD_B_BO_CIRC,LD.B,"D[a], P[b], off10",BO,CIRC,32,0x0fc000ff,0x04000029,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Da Pb,Pb,r,,,,CPU,3-156,MANUAL
+LD_B_BO_POST,LD.B,"D[a], A[b], off10",BO,POST,32,0x0fc000ff,0x00000009,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Ab Da,Ab,r,,,,CPU,3-157,MANUAL
+LD_B_BO_PRE,LD.B,"D[a], A[b], off10",BO,PRE,32,0x0fc000ff,0x04000009,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Ab Da,Ab,r,,,,CPU,3-157,MANUAL
+LD_B_BOL,LD.B,"D[a], A[b], off16",BOL,LOFF,32,0x000000ff,0x00000079,off16[9:6]@28:4 off16[15:10]@22:6 off16[5:0]@16:6 b@12:4 a@8:4,off16=s:16,Da,Ab,r,,,,CPU,3-157,MANUAL
+LD_BU_SLR,LD.BU,"D[c], A[b]",SLR,,16,0x00ff,0x0014,b@12:4 c@8:4,,Dc,Ab,r,,,,CPU,3-159,MANUAL
+LD_BU_SLR_POST,LD.BU,"D[c], A[b]",SLR,POST,16,0x00ff,0x0004,b@12:4 c@8:4,,Ab Dc,Ab,r,,,,CPU,3-159,MANUAL
+LD_BU_SLRO,LD.BU,"D[c], A[15], off4",SLRO,,16,0x00ff,0x0008,off4@12:4 c@8:4,off4=u:4,Dc,A15,r,,,,CPU,3-159,MANUAL
+LD_BU_SRO,LD.BU,"D[15], A[b], off4",SRO,,16,0x00ff,0x000c,b@12:4 off4@8:4,off4=u:4,D15,Ab,r,,,,CPU,3-159,MANUAL
+LD_BU_ABS,LD.BU,"D[a], off18",ABS,ABS,32,0x0c0000ff,0x04000005,off18[9:6]@28:4 off18[13:10]@22:4 off18[5:0]@16:6 off18[17:14]@12:4 a@8:4,off18=abs18:18,Da,,r,,,,CPU,3-157,MANUAL
+LD_BU_BO,LD.BU,"D[a], A[b], off10",BO,OFF,32,0x0fc000ff,0x08400009,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Da,Ab,r,,,,CPU,3-157,MANUAL
+LD_BU_BO_BREV,LD.BU,"D[a], P[b]",BO,BREV,32,0xffff00ff,0x00400029,b@12:4 a@8:4,,Da Pb,Pb,r,,,,CPU,3-157,MANUAL
+LD_BU_BO_CIRC,LD.BU,"D[a], P[b], off10",BO,CIRC,32,0x0fc000ff,0x04400029,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Da Pb,Pb,r,,,,CPU,3-158,MANUAL
+LD_BU_BO_POST,LD.BU,"D[a], A[b], off10",BO,POST,32,0x0fc000ff,0x00400009,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Ab Da,Ab,r,,,,CPU,3-158,MANUAL
+LD_BU_BO_PRE,LD.BU,"D[a], A[b], off10",BO,PRE,32,0x0fc000ff,0x04400009,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Ab Da,Ab,r,,,,CPU,3-158,MANUAL
+LD_BU_BOL,LD.BU,"D[a], A[b], off16",BOL,LOFF,32,0x000000ff,0x00000039,off16[9:6]@28:4 off16[15:10]@22:6 off16[5:0]@16:6 b@12:4 a@8:4,off16=s:16,Da,Ab,r,,,,CPU,3-158,MANUAL
+LD_D_ABS,LD.D,"E[a], off18",ABS,ABS,32,0x0c0000ff,0x04000085,off18[9:6]@28:4 off18[13:10]@22:4 off18[5:0]@16:6 off18[17:14]@12:4 a@8:4,off18=abs18:18,Ea,,r,,,,CPU,3-160,MANUAL
+LD_D_BO,LD.D,"E[a], A[b], off10",BO,OFF,32,0x0fc000ff,0x09400009,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Ea,Ab,r,,,,CPU,3-160,MANUAL
+LD_D_BO_BREV,LD.D,"E[a], P[b]",BO,BREV,32,0xffff00ff,0x01400029,b@12:4 a@8:4,,Ea Pb,Pb,r,,,,CPU,3-160,MANUAL
+LD_D_BO_CIRC,LD.D,"E[a], P[b], off10",BO,CIRC,32,0x0fc000ff,0x05400029,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Ea Pb,Pb,r,,,,CPU,3-160,MANUAL
+LD_D_BO_POST,LD.D,"E[a], A[b], off10",BO,POST,32,0x0fc000ff,0x01400009,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Ab Ea,Ab,r,,,,CPU,3-161,MANUAL
+LD_D_BO_PRE,LD.D,"E[a], A[b], off10",BO,PRE,32,0x0fc000ff,0x05400009,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Ab Ea,Ab,r,,,,CPU,3-161,MANUAL
+LD_DA_ABS,LD.DA,"P[a], off18",ABS,ABS,32,0x0c0000ff,0x0c000085,off18[9:6]@28:4 off18[13:10]@22:4 off18[5:0]@16:6 off18[17:14]@12:4 a@8:4,off18=abs18:18,Pa,,r,,,,CPU,3-162,MANUAL
+LD_DA_BO,LD.DA,"P[a], A[b], off10",BO,OFF,32,0x0fc000ff,0x09c00009,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Pa,Ab,r,,,,CPU,3-162,MANUAL
+LD_DA_BO_BREV,LD.DA,"P[a], P[b]",BO,BREV,32,0xffff00ff,0x01c00029,b@12:4 a@8:4,,Pa Pb,Pb,r,,,,CPU,3-162,MANUAL
+LD_DA_BO_CIRC,LD.DA,"P[a], P[b], off10",BO,CIRC,32,0x0fc000ff,0x05c00029,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Pa Pb,Pb,r,,,,CPU,3-162,MANUAL
+LD_DA_BO_POST,LD.DA,"P[a], A[b], off10",BO,POST,32,0x0fc000ff,0x01c00009,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Ab Pa,Ab,r,,,,CPU,3-163,MANUAL
+LD_DA_BO_PRE,LD.DA,"P[a], A[b], off10",BO,PRE,32,0x0fc000ff,0x05c00009,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Ab Pa,Ab,r,,,,CPU,3-163,MANUAL
+LD_H_SLR,LD.H,"D[c], A[b]",SLR,,16,0x00ff,0x0094,b@12:4 c@8:4,,Dc,Ab,r,,,,CPU,3-165,MANUAL
+LD_H_SLR_POST,LD.H,"D[c], A[b]",SLR,POST,16,0x00ff,0x0084,b@12:4 c@8:4,,Ab Dc,Ab,r,,,,CPU,3-165,MANUAL
+LD_H_SLRO,LD.H,"D[c], A[15], off4",SLRO,,16,0x00ff,0x0088,off4@12:4 c@8:4,off4=u*2:4,Dc,A15,r,,,,CPU,3-165,MANUAL
+LD_H_SRO,LD.H,"D[15], A[b], off4",SRO,,16,0x00ff,0x008c,b@12:4 off4@8:4,off4=u*2:4,D15,Ab,r,,,,CPU,3-166,MANUAL
+LD_H_ABS,LD.H,"D[a], off18",ABS,ABS,32,0x0c0000ff,0x08000005,off18[9:6]@28:4 off18[13:10]@22:4 off18[5:0]@16:6 off18[17:14]@12:4 a@8:4,off18=abs18:18,Da,,r,,,,CPU,3-164,MANUAL
+LD_H_BO,LD.H,"D[a], A[b], off10",BO,OFF,32,0x0fc000ff,0x08800009,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Da,Ab,r,,,,CPU,3-164,MANUAL
+LD_H_BO_BREV,LD.H,"D[a], P[b]",BO,BREV,32,0xffff00ff,0x00800029,b@12:4 a@8:4,,Da Pb,Pb,r,,,,CPU,3-164,MANUAL
+LD_H_BO_CIRC,LD.H,"D[a], P[b], off10",BO,CIRC,32,0x0fc000ff,0x04800029,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Da Pb,Pb,r,,,,CPU,3-164,MANUAL
+LD_H_BO_POST,LD.H,"D[a], A[b], off10",BO,POST,32,0x0fc000ff,0x00800009,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Ab Da,Ab,r,,,,CPU,3-165,MANUAL
+LD_H_BO_PRE,LD.H,"D[a], A[b], off10",BO,PRE,32,0x0fc000ff,0x04800009,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Ab Da,Ab,r,,,,CPU,3-165,MANUAL
+LD_H_BOL,LD.H,"D[a], A[b], off16",BOL,LOFF,32,0x000000ff,0x000000c9,off16[9:6]@28:4 off16[15:10]@22:6 off16[5:0]@16:6 b@12:4 a@8:4,off16=s:16,Da,Ab,r,,,,CPU,3-165,MANUAL
+LD_HU_ABS,LD.HU,"D[a], off18",ABS,ABS,32,0x0c0000ff,0x0c000005,off18[9:6]@28:4 off18[13:10]@22:4 off18[5:0]@16:6 off18[17:14]@12:4 a@8:4,off18=abs18:18,Da,,r,,,,CPU,3-166,MANUAL
+LD_HU_BO,LD.HU,"D[a], A[b], off10",BO,OFF,32,0x0fc000ff,0x08c00009,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Da,Ab,r,,,,CPU,3-166,MANUAL
+LD_HU_BO_BREV,LD.HU,"D[a], P[b]",BO,BREV,32,0xffff00ff,0x00c00029,b@12:4 a@8:4,,Da Pb,Pb,r,,,,CPU,3-166,MANUAL
+LD_HU_BO_CIRC,LD.HU,"D[a], P[b], off10",BO,CIRC,32,0x0fc000ff,0x04c00029,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Da Pb,Pb,r,,,,CPU,3-166,MANUAL
+LD_HU_BO_POST,LD.HU,"D[a], A[b], off10",BO,POST,32,0x0fc000ff,0x00c00009,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Ab Da,Ab,r,,,,CPU,3-167,MANUAL
+LD_HU_BO_PRE,LD.HU,"D[a], A[b], off10",BO,PRE,32,0x0fc000ff,0x04c00009,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Ab Da,Ab,r,,,,CPU,3-167,MANUAL
+LD_HU_BOL,LD.HU,"D[a], A[b], off16",BOL,LOFF,32,0x000000ff,0x000000b9,off16[9:6]@28:4 off16[15:10]@22:6 off16[5:0]@16:6 b@12:4 a@8:4,off16=s:16,Da,Ab,r,,,,CPU,3-167,MANUAL
+LD_Q_ABS,LD.Q,"D[a], off18",ABS,ABS,32,0x0c0000ff,0x00000045,off18[9:6]@28:4 off18[13:10]@22:4 off18[5:0]@16:6 off18[17:14]@12:4 a@8:4,off18=abs18:18,Da,,r,,,,CPU,3-168,MANUAL
+LD_Q_BO,LD.Q,"D[a], A[b], off10",BO,OFF,32,0x0fc000ff,0x0a000009,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Da,Ab,r,,,,CPU,3-168,MANUAL
+LD_Q_BO_BREV,LD.Q,"D[a], P[b]",BO,BREV,32,0xffff00ff,0x02000029,b@12:4 a@8:4,,Da Pb,Pb,r,,,,CPU,3-168,MANUAL
+LD_Q_BO_CIRC,LD.Q,"D[a], P[b], off10",BO,CIRC,32,0x0fc000ff,0x06000029,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Da Pb,Pb,r,,,,CPU,3-168,MANUAL
+LD_Q_BO_POST,LD.Q,"D[a], A[b], off10",BO,POST,32,0x0fc000ff,0x02000009,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Ab Da,Ab,r,,,,CPU,3-169,MANUAL
+LD_Q_BO_PRE,LD.Q,"D[a], A[b], off10",BO,PRE,32,0x0fc000ff,0x06000009,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Ab Da,Ab,r,,,,CPU,3-169,MANUAL
+LD_W_SC,LD.W,"D[15], A[10], const8",SC,,16,0x00ff,0x0058,const8@8:8,const8=u*4:8,D15,A10,r,,,,CPU,3-171,MANUAL
+LD_W_SLR,LD.W,"D[c], A[b]",SLR,,16,0x00ff,0x0054,b@12:4 c@8:4,,Dc,Ab,r,,,,CPU,3-171,MANUAL
+LD_W_SLR_POST,LD.W,"D[c], A[b]",SLR,POST,16,0x00ff,0x0044,b@12:4 c@8:4,,Ab Dc,Ab,r,,,,CPU,3-171,MANUAL
+LD_W_SLRO,LD.W,"D[c], A[15], off4",SLRO,,16,0x00ff,0x0048,off4@12:4 c@8:4,off4=u*4:4,Dc,A15,r,,,,CPU,3-172,MANUAL
+LD_W_SRO,LD.W,"D[15], A[b], off4",SRO,,16,0x00ff,0x004c,b@12:4 off4@8:4,off4=u*4:4,D15,Ab,r,,,,CPU,3-172,MANUAL
+LD_W_ABS,LD.W,"D[a], off18",ABS,ABS,32,0x0c0000ff,0x00000085,off18[9:6]@28:4 off18[13:10]@22:4 off18[5:0]@16:6 off18[17:14]@12:4 a@8:4,off18=abs18:18,Da,,r,,,,CPU,3-170,MANUAL
+LD_W_BO,LD.W,"D[a], A[b], off10",BO,OFF,32,0x0fc000ff,0x09000009,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Da,Ab,r,,,,CPU,3-170,MANUAL
+LD_W_BO_BREV,LD.W,"D[a], P[b]",BO,BREV,32,0xffff00ff,0x01000029,b@12:4 a@8:4,,Da Pb,Pb,r,,,,CPU,3-170,MANUAL
+LD_W_BO_CIRC,LD.W,"D[a], P[b], off10",BO,CIRC,32,0x0fc000ff,0x05000029,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Da Pb,Pb,r,,,,CPU,3-170,MANUAL
+LD_W_BO_POST,LD.W,"D[a], A[b], off10",BO,POST,32,0x0fc000ff,0x01000009,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Ab Da,Ab,r,,,,CPU,3-171,MANUAL
+LD_W_BO_PRE,LD.W,"D[a], A[b], off10",BO,PRE,32,0x0fc000ff,0x05000009,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Ab Da,Ab,r,,,,CPU,3-171,MANUAL
+LD_W_BOL,LD.W,"D[a], A[b], off16",BOL,LOFF,32,0x000000ff,0x00000019,off16[9:6]@28:4 off16[15:10]@22:6 off16[5:0]@16:6 b@12:4 a@8:4,off16=s:16,Da,Ab,r,,,,CPU,3-171,MANUAL
+LDLCX_ABS,LDLCX,off18,ABS,ABS,32,0x0c000fff,0x08000015,off18[9:6]@28:4 off18[13:10]@22:4 off18[5:0]@16:6 off18[17:14]@12:4,off18=abs18:18,,,r,,,,CPU,3-173,MANUAL
+LDLCX_BO,LDLCX,"A[b], off10",BO,OFF,32,0x0fc00fff,0x09000049,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4,off10=s:10,,Ab,r,,,,CPU,3-173,MANUAL
+LDMST_ABS,LDMST,"off18, E[a]",ABS,ABS,32,0x0c0000ff,0x040000e5,off18[9:6]@28:4 off18[13:10]@22:4 off18[5:0]@16:6 off18[17:14]@12:4 a@8:4,off18=abs18:18,,Ea,rw,,,,CPU,3-174,MANUAL
+LDMST_BO,LDMST,"A[b], off10, E[a]",BO,OFF,32,0x0fc000ff,0x08400049,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,,Ab Ea,rw,,,,CPU,3-174,MANUAL
+LDMST_BO_BREV,LDMST,"P[b], E[a]",BO,BREV,32,0xffff00ff,0x00400069,b@12:4 a@8:4,,Pb,Ea Pb,rw,,,,CPU,3-174,MANUAL
+LDMST_BO_CIRC,LDMST,"P[b], off10, E[a]",BO,CIRC,32,0x0fc000ff,0x04400069,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Pb,Ea Pb,rw,,,,CPU,3-174,MANUAL
+LDMST_BO_POST,LDMST,"A[b], off10, E[a]",BO,POST,32,0x0fc000ff,0x00400049,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Ab,Ab Ea,rw,,,,CPU,3-175,MANUAL
+LDMST_BO_PRE,LDMST,"A[b], off10, E[a]",BO,PRE,32,0x0fc000ff,0x04400049,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Ab,Ab Ea,rw,,,,CPU,3-175,MANUAL
+LDUCX_ABS,LDUCX,off18,ABS,ABS,32,0x0c000fff,0x0c000015,off18[9:6]@28:4 off18[13:10]@22:4 off18[5:0]@16:6 off18[17:14]@12:4,off18=abs18:18,,,r,,,,CPU,3-176,MANUAL
+LDUCX_BO,LDUCX,"A[b], off10",BO,OFF,32,0x0fc00fff,0x09400049,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4,off10=s:10,,Ab,r,,,,CPU,3-176,MANUAL
+LEA_ABS,LEA,"A[a], off18",ABS,ABS,32,0x0c0000ff,0x000000c5,off18[9:6]@28:4 off18[13:10]@22:4 off18[5:0]@16:6 off18[17:14]@12:4 a@8:4,off18=abs18:18,Aa,,,,,,CPU,3-177,MANUAL
+LEA_BO,LEA,"A[a], A[b], off10",BO,OFF,32,0x0fc000ff,0x0a000049,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Aa,Ab,,,,,CPU,3-177,MANUAL
+LEA_BOL,LEA,"A[a], A[b], off16",BOL,LOFF,32,0x000000ff,0x000000d9,off16[9:6]@28:4 off16[15:10]@22:6 off16[5:0]@16:6 b@12:4 a@8:4,off16=s:16,Aa,Ab,,,,,CPU,3-177,MANUAL
+LHA_ABS,LHA,"A[a], off18",ABS,ABS,32,0x0c0000ff,0x040000c5,off18[9:6]@28:4 off18[13:10]@22:4 off18[5:0]@16:6 off18[17:14]@12:4 a@8:4,off18=abs18h:18,Aa,,,,,,CPU,3-178,MANUAL
+LOOP_SBR,LOOP,"A[b], disp4",SBR,,16,0x00ff,0x00fc,b@12:4 disp4@8:4,disp4=u*2-32:4,Ab,Ab,,,,,CPU,3-179,MANUAL
+LOOP_BRR,LOOP,"A[b], disp15",BRR,,32,0x80000fff,0x000000fd,disp15@16:15 b@12:4,disp15=s*2:15,Ab,Ab,,,,,CPU,3-179,MANUAL
+LOOPU_BRR,LOOPU,disp15,BRR,,32,0x8000ffff,0x800000fd,disp15@16:15,disp15=s*2:15,,,,,,,CPU,3-180,MANUAL
+LT_SRC,LT,"D[15], D[a], const4",SRC,,16,0x00ff,0x00fa,const4@12:4 a@8:4,const4=s:4,D15,Da,,,,,CPU,3-181,MANUAL
+LT_SRR,LT,"D[15], D[a], D[b]",SRR,,16,0x00ff,0x007a,b@12:4 a@8:4,,D15,Da Db,,,,,CPU,3-181,MANUAL
+LT_RC,LT,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x0240008b,c@28:4 const9@12:9 a@8:4,const9=s:9,Dc,Da,,,,,CPU,3-181,MANUAL
+LT_RR,LT,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0120000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,,,CPU,3-181,MANUAL
+LT_A_RR,LT.A,"D[c], A[a], A[b]",RR,,32,0x0fff00ff,0x04200001,c@28:4 b@12:4 a@8:4,,Dc,Aa Ab,,,,,CPU,3-183,MANUAL
+LT_B_RR,LT.B,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0520000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,,,CPU,3-184,MANUAL
+LT_BU_RR,LT.BU,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0530000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,,,CPU,3-184,MANUAL
+LT_H_RR,LT.H,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0720000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,,,CPU,3-185,MANUAL
+LT_HU_RR,LT.HU,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0730000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,,,CPU,3-185,MANUAL
+LT_U_RC,LT.U,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x0260008b,c@28:4 const9@12:9 a@8:4,const9=u:9,Dc,Da,,,,,CPU,3-182,MANUAL
+LT_U_RR,LT.U,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0130000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,,,CPU,3-182,MANUAL
+LT_W_RR,LT.W,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0920000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,,,CPU,3-186,MANUAL
+LT_WU_RR,LT.WU,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0930000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,,,CPU,3-186,MANUAL
+MADD_RCR_DDDi,MADD,"D[c], D[d], D[a], const9",RCR,,32,0x00e000ff,0x00200013,c@28:4 d@24:4 const9@12:9 a@8:4,const9=s:9,Dc,Da Dd,,,V SV AV SAV,,CPU,3-187,MANUAL
+MADD_RCR_EEDi,MADD,"E[c], E[d], D[a], const9",RCR,,32,0x00e000ff,0x00600013,c@28:4 d@24:4 const9@12:9 a@8:4,const9=s:9,Ec,Da Ed,,,V SV AV SAV,,CPU,3-187,MANUAL
+MADD_RRR2_DDDD,MADD,"D[c], D[d], D[a], D[b]",RRR2,,32,0x00ff00ff,0x000a0003,c@28:4 d@24:4 b@12:4 a@8:4,,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-187,MANUAL
+MADD_RRR2_EEDD,MADD,"E[c], E[d], D[a], D[b]",RRR2,,32,0x00ff00ff,0x006a0003,c@28:4 d@24:4 b@12:4 a@8:4,,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-187,MANUAL
+MADD_F_RRR,MADD.F,"D[c], D[d], D[a], D[b]",RRR,,32,0x00ff00ff,0x0061006b,c@28:4 d@24:4 b@12:4 a@8:4,,Dc,Da Db Dd,,,FS FI FV FU FX,,FPU,3-418,MANUAL
+MADD_H_RRR1_EEDDLLi,MADD.H,"E[c], E[d], D[a], D[b] LL, n",RRR1,,32,0x00fc00ff,0x00680083,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-190,MANUAL
+MADD_H_RRR1_EEDDLUi,MADD.H,"E[c], E[d], D[a], D[b] LU, n",RRR1,,32,0x00fc00ff,0x00640083,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-190,MANUAL
+MADD_H_RRR1_EEDDULi,MADD.H,"E[c], E[d], D[a], D[b] UL, n",RRR1,,32,0x00fc00ff,0x00600083,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-190,MANUAL
+MADD_H_RRR1_EEDDUUi,MADD.H,"E[c], E[d], D[a], D[b] UU, n",RRR1,,32,0x00fc00ff,0x006c0083,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-191,MANUAL
+MADD_Q_RRR1_DDDDLi,MADD.Q,"D[c], D[d], D[a], D[b] L, n",RRR1,,32,0x00fc00ff,0x00040043,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-194,MANUAL
+MADD_Q_RRR1_DDDDUi,MADD.Q,"D[c], D[d], D[a], D[b] U, n",RRR1,,32,0x00fc00ff,0x00000043,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-194,MANUAL
+MADD_Q_RRR1_DDDDi,MADD.Q,"D[c], D[d], D[a], D[b], n",RRR1,,32,0x00fc00ff,0x00080043,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-194,MANUAL
+MADD_Q_RRR1_DDDLDLi,MADD.Q,"D[c], D[d], D[a] L, D[b] L, n",RRR1,,32,0x00fc00ff,0x00140043,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-195,MANUAL
+MADD_Q_RRR1_DDDUDUi,MADD.Q,"D[c], D[d], D[a] U, D[b] U, n",RRR1,,32,0x00fc00ff,0x00100043,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-195,MANUAL
+MADD_Q_RRR1_EEDDLi,MADD.Q,"E[c], E[d], D[a], D[b] L, n",RRR1,,32,0x00fc00ff,0x00640043,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-194,MANUAL
+MADD_Q_RRR1_EEDDUi,MADD.Q,"E[c], E[d], D[a], D[b] U, n",RRR1,,32,0x00fc00ff,0x00600043,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-195,MANUAL
+MADD_Q_RRR1_EEDDi,MADD.Q,"E[c], E[d], D[a], D[b], n",RRR1,,32,0x00fc00ff,0x006c0043,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-194,MANUAL
+MADD_Q_RRR1_EEDLDLi,MADD.Q,"E[c], E[d], D[a] L, D[b] L, n",RRR1,,32,0x00fc00ff,0x00740043,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-195,MANUAL
+MADD_Q_RRR1_EEDUDUi,MADD.Q,"E[c], E[d], D[a] U, D[b] U, n",RRR1,,32,0x00fc00ff,0x00700043,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-196,MANUAL
+MADD_U_RCR,MADD.U,"E[c], E[d], D[a], const9",RCR,,32,0x00e000ff,0x00400013,c@28:4 d@24:4 const9@12:9 a@8:4,const9=u:9,Ec,Da Ed,,,V SV AV SAV,,CPU,3-200,MANUAL
+MADD_U_RRR2,MADD.U,"E[c], E[d], D[a], D[b]",RRR2,,32,0x00ff00ff,0x00680003,c@28:4 d@24:4 b@12:4 a@8:4,,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-200,MANUAL
+MADDM_H_RRR1_EEDDLLi,MADDM.H,"E[c], E[d], D[a], D[b] LL, n",RRR1,,32,0x00fc00ff,0x00780083,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-202,MANUAL
+MADDM_H_RRR1_EEDDLUi,MADDM.H,"E[c], E[d], D[a], D[b] LU, n",RRR1,,32,0x00fc00ff,0x00740083,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-202,MANUAL
+MADDM_H_RRR1_EEDDULi,MADDM.H,"E[c], E[d], D[a], D[b] UL, n",RRR1,,32,0x00fc00ff,0x00700083,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-202,MANUAL
+MADDM_H_RRR1_EEDDUUi,MADDM.H,"E[c], E[d], D[a], D[b] UU, n",RRR1,,32,0x00fc00ff,0x007c0083,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-203,MANUAL
+MADDMS_H_RRR1_EEDDLLi,MADDMS.H,"E[c], E[d], D[a], D[b] LL, n",RRR1,,32,0x00fc00ff,0x00f80083,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-203,MANUAL
+MADDMS_H_RRR1_EEDDLUi,MADDMS.H,"E[c], E[d], D[a], D[b] LU, n",RRR1,,32,0x00fc00ff,0x00f40083,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-203,MANUAL
+MADDMS_H_RRR1_EEDDULi,MADDMS.H,"E[c], E[d], D[a], D[b] UL, n",RRR1,,32,0x00fc00ff,0x00f00083,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-203,MANUAL
+MADDMS_H_RRR1_EEDDUUi,MADDMS.H,"E[c], E[d], D[a], D[b] UU, n",RRR1,,32,0x00fc00ff,0x00fc0083,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-204,MANUAL
+MADDR_H_RRR1_DDDDLLi,MADDR.H,"D[c], D[d], D[a], D[b] LL, n",RRR1,,32,0x00fc00ff,0x00380083,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-205,MANUAL
+MADDR_H_RRR1_DDDDLUi,MADDR.H,"D[c], D[d], D[a], D[b] LU, n",RRR1,,32,0x00fc00ff,0x00340083,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-205,MANUAL
+MADDR_H_RRR1_DDDDULi,MADDR.H,"D[c], D[d], D[a], D[b] UL, n",RRR1,,32,0x00fc00ff,0x00300083,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-205,MANUAL
+MADDR_H_RRR1_DDDDUUi,MADDR.H,"D[c], D[d], D[a], D[b] UU, n",RRR1,,32,0x00fc00ff,0x003c0083,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-206,MANUAL
+MADDR_H_RRR1_DEDDULi,MADDR.H,"D[c], E[d], D[a], D[b] UL, n",RRR1,,32,0x00fc00ff,0x00780043,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Ed,,,V SV AV SAV,,CPU,3-206,MANUAL
+MADDR_Q_RRR1_DDDLDLi,MADDR.Q,"D[c], D[d], D[a] L, D[b] L, n",RRR1,,32,0x00fc00ff,0x001c0043,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-209,MANUAL
+MADDR_Q_RRR1_DDDUDUi,MADDR.Q,"D[c], D[d], D[a] U, D[b] U, n",RRR1,,32,0x00fc00ff,0x00180043,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-209,MANUAL
+MADDRS_H_RRR1_DDDDLLi,MADDRS.H,"D[c], D[d], D[a], D[b] LL, n",RRR1,,32,0x00fc00ff,0x00b80083,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-206,MANUAL
+MADDRS_H_RRR1_DDDDLUi,MADDRS.H,"D[c], D[d], D[a], D[b] LU, n",RRR1,,32,0x00fc00ff,0x00b40083,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-207,MANUAL
+MADDRS_H_RRR1_DDDDULi,MADDRS.H,"D[c], D[d], D[a], D[b] UL, n",RRR1,,32,0x00fc00ff,0x00b00083,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-207,MANUAL
+MADDRS_H_RRR1_DDDDUUi,MADDRS.H,"D[c], D[d], D[a], D[b] UU, n",RRR1,,32,0x00fc00ff,0x00bc0083,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-208,MANUAL
+MADDRS_H_RRR1_DEDDULi,MADDRS.H,"D[c], E[d], D[a], D[b] UL, n",RRR1,,32,0x00fc00ff,0x00f80043,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Ed,,,V SV AV SAV,,CPU,3-207,MANUAL
+MADDRS_Q_RRR1_DDDLDLi,MADDRS.Q,"D[c], D[d], D[a] L, D[b] L, n",RRR1,,32,0x00fc00ff,0x009c0043,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-209,MANUAL
+MADDRS_Q_RRR1_DDDUDUi,MADDRS.Q,"D[c], D[d], D[a] U, D[b] U, n",RRR1,,32,0x00fc00ff,0x00980043,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-209,MANUAL
+MADDS_RCR_DDDi,MADDS,"D[c], D[d], D[a], const9",RCR,,32,0x00e000ff,0x00a00013,c@28:4 d@24:4 const9@12:9 a@8:4,const9=s:9,Dc,Da Dd,,,V SV AV SAV,,CPU,3-187,MANUAL
+MADDS_RCR_EEDi,MADDS,"E[c], E[d], D[a], const9",RCR,,32,0x00e000ff,0x00e00013,c@28:4 d@24:4 const9@12:9 a@8:4,const9=s:9,Ec,Da Ed,,,V SV AV SAV,,CPU,3-188,MANUAL
+MADDS_RRR2_DDDD,MADDS,"D[c], D[d], D[a], D[b]",RRR2,,32,0x00ff00ff,0x008a0003,c@28:4 d@24:4 b@12:4 a@8:4,,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-188,MANUAL
+MADDS_RRR2_EEDD,MADDS,"E[c], E[d], D[a], D[b]",RRR2,,32,0x00ff00ff,0x00ea0003,c@28:4 d@24:4 b@12:4 a@8:4,,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-188,MANUAL
+MADDS_H_RRR1_EEDDLLi,MADDS.H,"E[c], E[d], D[a], D[b] LL, n",RRR1,,32,0x00fc00ff,0x00e80083,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-191,MANUAL
+MADDS_H_RRR1_EEDDLUi,MADDS.H,"E[c], E[d], D[a], D[b] LU, n",RRR1,,32,0x00fc00ff,0x00e40083,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-191,MANUAL
+MADDS_H_RRR1_EEDDULi,MADDS.H,"E[c], E[d], D[a], D[b] UL, n",RRR1,,32,0x00fc00ff,0x00e00083,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-192,MANUAL
+MADDS_H_RRR1_EEDDUUi,MADDS.H,"E[c], E[d], D[a], D[b] UU, n",RRR1,,32,0x00fc00ff,0x00ec0083,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-192,MANUAL
+MADDS_Q_RRR1_DDDDLi,MADDS.Q,"D[c], D[d], D[a], D[b] L, n",RRR1,,32,0x00fc00ff,0x00840043,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-196,MANUAL
+MADDS_Q_RRR1_DDDDUi,MADDS.Q,"D[c], D[d], D[a], D[b] U, n",RRR1,,32,0x00fc00ff,0x00800043,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-197,MANUAL
+MADDS_Q_RRR1_DDDDi,MADDS.Q,"D[c], D[d], D[a], D[b], n",RRR1,,32,0x00fc00ff,0x00880043,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-196,MANUAL
+MADDS_Q_RRR1_DDDLDLi,MADDS.Q,"D[c], D[d], D[a] L, D[b] L, n",RRR1,,32,0x00fc00ff,0x00940043,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-197,MANUAL
+MADDS_Q_RRR1_DDDUDUi,MADDS.Q,"D[c], D[d], D[a] U, D[b] U, n",RRR1,,32,0x00fc00ff,0x00900043,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-197,MANUAL
+MADDS_Q_RRR1_EEDDLi,MADDS.Q,"E[c], E[d], D[a], D[b] L, n",RRR1,,32,0x00fc00ff,0x00e40043,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-196,MANUAL
+MADDS_Q_RRR1_EEDDUi,MADDS.Q,"E[c], E[d], D[a], D[b] U, n",RRR1,,32,0x00fc00ff,0x00e00043,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-197,MANUAL
+MADDS_Q_RRR1_EEDDi,MADDS.Q,"E[c], E[d], D[a], D[b], n",RRR1,,32,0x00fc00ff,0x00ec0043,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-196,MANUAL
+MADDS_Q_RRR1_EEDLDLi,MADDS.Q,"E[c], E[d], D[a] L, D[b] L, n",RRR1,,32,0x00fc00ff,0x00f40043,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-197,MANUAL
+MADDS_Q_RRR1_EEDUDUi,MADDS.Q,"E[c], E[d], D[a] U, D[b] U, n",RRR1,,32,0x00fc00ff,0x00f00043,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-198,MANUAL
+MADDS_U_RCR_DDDi,MADDS.U,"D[c], D[d], D[a], const9",RCR,,32,0x00e000ff,0x00800013,c@28:4 d@24:4 const9@12:9 a@8:4,const9=u:9,Dc,Da Dd,,,V SV AV SAV,,CPU,3-200,MANUAL
+MADDS_U_RCR_EEDi,MADDS.U,"E[c], E[d], D[a], const9",RCR,,32,0x00e000ff,0x00c00013,c@28:4 d@24:4 const9@12:9 a@8:4,const9=u:9,Ec,Da Ed,,,V SV AV SAV,,CPU,3-200,MANUAL
+MADDS_U_RRR2_DDDD,MADDS.U,"D[c], D[d], D[a], D[b]",RRR2,,32,0x00ff00ff,0x00880003,c@28:4 d@24:4 b@12:4 a@8:4,,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-200,MANUAL
+MADDS_U_RRR2_EEDD,MADDS.U,"E[c], E[d], D[a], D[b]",RRR2,,32,0x00ff00ff,0x00e80003,c@28:4 d@24:4 b@12:4 a@8:4,,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-201,MANUAL
+MADDSU_H_RRR1_EEDDLLi,MADDSU.H,"E[c], E[d], D[a], D[b] LL, n",RRR1,,32,0x00fc00ff,0x006800c3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-211,MANUAL
+MADDSU_H_RRR1_EEDDLUi,MADDSU.H,"E[c], E[d], D[a], D[b] LU, n",RRR1,,32,0x00fc00ff,0x006400c3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-211,MANUAL
+MADDSU_H_RRR1_EEDDULi,MADDSU.H,"E[c], E[d], D[a], D[b] UL, n",RRR1,,32,0x00fc00ff,0x006000c3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-211,MANUAL
+MADDSU_H_RRR1_EEDDUUi,MADDSU.H,"E[c], E[d], D[a], D[b] UU, n",RRR1,,32,0x00fc00ff,0x006c00c3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-212,MANUAL
+MADDSUM_H_RRR1_EEDDLLi,MADDSUM.H,"E[c], E[d], D[a], D[b] LL, n",RRR1,,32,0x00fc00ff,0x007800c3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-215,MANUAL
+MADDSUM_H_RRR1_EEDDLUi,MADDSUM.H,"E[c], E[d], D[a], D[b] LU, n",RRR1,,32,0x00fc00ff,0x007400c3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-215,MANUAL
+MADDSUM_H_RRR1_EEDDULi,MADDSUM.H,"E[c], E[d], D[a], D[b] UL, n",RRR1,,32,0x00fc00ff,0x007000c3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-215,MANUAL
+MADDSUM_H_RRR1_EEDDUUi,MADDSUM.H,"E[c], E[d], D[a], D[b] UU, n",RRR1,,32,0x00fc00ff,0x007c00c3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-216,MANUAL
+MADDSUMS_H_RRR1_EEDDLLi,MADDSUMS.H,"E[c], E[d], D[a], D[b] LL, n",RRR1,,32,0x00fc00ff,0x00f800c3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-216,MANUAL
+MADDSUMS_H_RRR1_EEDDLUi,MADDSUMS.H,"E[c], E[d], D[a], D[b] LU, n",RRR1,,32,0x00fc00ff,0x00f400c3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-216,MANUAL
+MADDSUMS_H_RRR1_EEDDULi,MADDSUMS.H,"E[c], E[d], D[a], D[b] UL, n",RRR1,,32,0x00fc00ff,0x00f000c3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-216,MANUAL
+MADDSUMS_H_RRR1_EEDDUUi,MADDSUMS.H,"E[c], E[d], D[a], D[b] UU, n",RRR1,,32,0x00fc00ff,0x00fc00c3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-217,MANUAL
+MADDSUR_H_RRR1_DDDDLLi,MADDSUR.H,"D[c], D[d], D[a], D[b] LL, n",RRR1,,32,0x00fc00ff,0x003800c3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-218,MANUAL
+MADDSUR_H_RRR1_DDDDLUi,MADDSUR.H,"D[c], D[d], D[a], D[b] LU, n",RRR1,,32,0x00fc00ff,0x003400c3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-218,MANUAL
+MADDSUR_H_RRR1_DDDDULi,MADDSUR.H,"D[c], D[d], D[a], D[b] UL, n",RRR1,,32,0x00fc00ff,0x003000c3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-218,MANUAL
+MADDSUR_H_RRR1_DDDDUUi,MADDSUR.H,"D[c], D[d], D[a], D[b] UU, n",RRR1,,32,0x00fc00ff,0x003c00c3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-219,MANUAL
+MADDSURS_H_RRR1_DDDDLLi,MADDSURS.H,"D[c], D[d], D[a], D[b] LL, n",RRR1,,32,0x00fc00ff,0x00b800c3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-219,MANUAL
+MADDSURS_H_RRR1_DDDDLUi,MADDSURS.H,"D[c], D[d], D[a], D[b] LU, n",RRR1,,32,0x00fc00ff,0x00b400c3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-219,MANUAL
+MADDSURS_H_RRR1_DDDDULi,MADDSURS.H,"D[c], D[d], D[a], D[b] UL, n",RRR1,,32,0x00fc00ff,0x00b000c3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-220,MANUAL
+MADDSURS_H_RRR1_DDDDUUi,MADDSURS.H,"D[c], D[d], D[a], D[b] UU, n",RRR1,,32,0x00fc00ff,0x00bc00c3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-220,MANUAL
+MADDSUS_H_RRR1_EEDDLLi,MADDSUS.H,"E[c], E[d], D[a], D[b] LL, n",RRR1,,32,0x00fc00ff,0x00e800c3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-212,MANUAL
+MADDSUS_H_RRR1_EEDDLUi,MADDSUS.H,"E[c], E[d], D[a], D[b] LU, n",RRR1,,32,0x00fc00ff,0x00e400c3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-212,MANUAL
+MADDSUS_H_RRR1_EEDDULi,MADDSUS.H,"E[c], E[d], D[a], D[b] UL, n",RRR1,,32,0x00fc00ff,0x00e000c3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-213,MANUAL
+MADDSUS_H_RRR1_EEDDUUi,MADDSUS.H,"E[c], E[d], D[a], D[b] UU, n",RRR1,,32,0x00fc00ff,0x00ec00c3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-213,MANUAL
+MAX_RC,MAX,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x0340008b,c@28:4 const9@12:9 a@8:4,const9=s:9,Dc,Da,,,,,CPU,3-222,MANUAL
+MAX_RR,MAX,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x01a0000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,,,CPU,3-222,MANUAL
+MAX_B_RR,MAX.B,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x05a0000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,,,CPU,3-224,MANUAL
+MAX_BU_RR,MAX.BU,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x05b0000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,,,CPU,3-224,MANUAL
+MAX_H_RR,MAX.H,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x07a0000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,,,CPU,3-225,MANUAL
+MAX_HU_RR,MAX.HU,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x07b0000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,,,CPU,3-225,MANUAL
+MAX_U_RC,MAX.U,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x0360008b,c@28:4 const9@12:9 a@8:4,const9=u:9,Dc,Da,,,,,CPU,3-222,MANUAL
+MAX_U_RR,MAX.U,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x01b0000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,,,CPU,3-222,MANUAL
+MFCR_RLC,MFCR,"D[c], const16",RLC,,32,0x00000fff,0x0000004d,c@28:4 const16@12:16,const16=u:16,Dc,,,C V SV AV SAV,,,CPU,3-226,MANUAL
+MIN_RC,MIN,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x0300008b,c@28:4 const9@12:9 a@8:4,const9=s:9,Dc,Da,,,,,CPU,3-227,MANUAL
+MIN_RR,MIN,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0180000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,,,CPU,3-227,MANUAL
+MIN_B_RR,MIN.B,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0580000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,,,CPU,3-229,MANUAL
+MIN_BU_RR,MIN.BU,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0590000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,,,CPU,3-229,MANUAL
+MIN_H_RR,MIN.H,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0780000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,,,CPU,3-230,MANUAL
+MIN_HU_RR,MIN.HU,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0790000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,,,CPU,3-230,MANUAL
+MIN_U_RC,MIN.U,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x0320008b,c@28:4 const9@12:9 a@8:4,const9=u:9,Dc,Da,,,,,CPU,3-227,MANUAL
+MIN_U_RR,MIN.U,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0190000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,,,CPU,3-227,MANUAL
+MOV_SC,MOV,"D[15], const8",SC,,16,0x00ff,0x00da,const8@8:8,const8=u:8,D15,,,,,,CPU,3-231,MANUAL
+MOV_SRC_Di,MOV,"D[a], const4",SRC,,16,0x00ff,0x0082,const4@12:4 a@8:4,const4=s:4,Da,,,,,,CPU,3-232,MANUAL
+MOV_SRC_Ei,MOV,"E[a], const4",SRC,,16,0x00ff,0x00d2,const4@12:4 a@8:4,const4=s:4,Ea,,,,,,CPU,3-232,MANUAL
+MOV_SRR,MOV,"D[a], D[b]",SRR,,16,0x00ff,0x0002,b@12:4 a@8:4,,Da,Db,,,,,CPU,3-232,MANUAL
+MOV_RLC_Di,MOV,"D[c], const16",RLC,,32,0x00000fff,0x0000003b,c@28:4 const16@12:16,const16=s:16,Dc,,,,,,CPU,3-231,MANUAL
+MOV_RLC_Ei,MOV,"E[c], const16",RLC,,32,0x00000fff,0x000000fb,c@28:4 const16@12:16,const16=s:16,Ec,,,,,,CPU,3-231,MANUAL
+MOV_RR_DD,MOV,"D[c], D[b]",RR,,32,0x0fff0fff,0x01f0000b,c@28:4 b@12:4,,Dc,Db,,,,,CPU,3-231,MANUAL
+MOV_RR_ED,MOV,"E[c], D[b]",RR,,32,0x0fff0fff,0x0800000b,c@28:4 b@12:4,,Ec,Db,,,,,CPU,3-231,MANUAL
+MOV_RR_EDD,MOV,"E[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0810000b,c@28:4 b@12:4 a@8:4,,Ec,Da Db,,,,,CPU,3-231,MANUAL
+MOV_A_SRC,MOV.A,"A[a], const4",SRC,,16,0x00ff,0x00a0,const4@12:4 a@8:4,const4=u:4,Aa,,,,,,CPU,3-234,MANUAL
+MOV_A_SRR,MOV.A,"A[a], D[b]",SRR,,16,0x00ff,0x0060,b@12:4 a@8:4,,Aa,Db,,,,,CPU,3-234,MANUAL
+MOV_A_RR,MOV.A,"A[c], D[b]",RR,,32,0x0fff0fff,0x06300001,c@28:4 b@12:4,,Ac,Db,,,,,CPU,3-234,MANUAL
+MOV_AA_SRR,MOV.AA,"A[a], A[b]",SRR,,16,0x00ff,0x0040,b@12:4 a@8:4,,Aa,Ab,,,,,CPU,3-235,MANUAL
+MOV_AA_RR,MOV.AA,"A[c], A[b]",RR,,32,0x0fff0fff,0x00000001,c@28:4 b@12:4,,Ac,Ab,,,,,CPU,3-235,MANUAL
+MOV_D_SRR,MOV.D,"D[a], A[b]",SRR,,16,0x00ff,0x0080,b@12:4 a@8:4,,Da,Ab,,,,,CPU,3-236,MANUAL
+MOV_D_RR,MOV.D,"D[c], A[b]",RR,,32,0x0fff0fff,0x04c00001,c@28:4 b@12:4,,Dc,Ab,,,,,CPU,3-236,MANUAL
+MOV_U_RLC,MOV.U,"D[c], const16",RLC,,32,0x00000fff,0x000000bb,c@28:4 const16@12:16,const16=u:16,Dc,,,,,,CPU,3-237,MANUAL
+MOVH_RLC,MOVH,"D[c], const16",RLC,,32,0x00000fff,0x0000007b,c@28:4 const16@12:16,const16=u:16,Dc,,,,,,CPU,3-238,MANUAL
+MOVH_A_RLC,MOVH.A,"A[c], const16",RLC,,32,0x00000fff,0x00000091,c@28:4 const16@12:16,const16=u:16,Ac,,,,,,CPU,3-239,MANUAL
+MSUB_RCR_DDDi,MSUB,"D[c], D[d], D[a], const9",RCR,,32,0x00e000ff,0x00200033,c@28:4 d@24:4 const9@12:9 a@8:4,const9=s:9,Dc,Da Dd,,,V SV AV SAV,,CPU,3-240,MANUAL
+MSUB_RCR_EEDi,MSUB,"E[c], E[d], D[a], const9",RCR,,32,0x00e000ff,0x00600033,c@28:4 d@24:4 const9@12:9 a@8:4,const9=s:9,Ec,Da Ed,,,V SV AV SAV,,CPU,3-240,MANUAL
+MSUB_RRR2_DDDD,MSUB,"D[c], D[d], D[a], D[b]",RRR2,,32,0x00ff00ff,0x000a0023,c@28:4 d@24:4 b@12:4 a@8:4,,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-240,MANUAL
+MSUB_RRR2_EEDD,MSUB,"E[c], E[d], D[a], D[b]",RRR2,,32,0x00ff00ff,0x006a0023,c@28:4 d@24:4 b@12:4 a@8:4,,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-240,MANUAL
+MSUB_F_RRR,MSUB.F,"D[c], D[d], D[a], D[b]",RRR,,32,0x00ff00ff,0x0071006b,c@28:4 d@24:4 b@12:4 a@8:4,,Dc,Da Db Dd,,,FS FI FV FU FX,,FPU,3-420,MANUAL
+MSUB_H_RRR1_EEDDLLi,MSUB.H,"E[c], E[d], D[a], D[b] LL, n",RRR1,,32,0x00fc00ff,0x006800a3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-243,MANUAL
+MSUB_H_RRR1_EEDDLUi,MSUB.H,"E[c], E[d], D[a], D[b] LU, n",RRR1,,32,0x00fc00ff,0x006400a3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-243,MANUAL
+MSUB_H_RRR1_EEDDULi,MSUB.H,"E[c], E[d], D[a], D[b] UL, n",RRR1,,32,0x00fc00ff,0x006000a3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-243,MANUAL
+MSUB_H_RRR1_EEDDUUi,MSUB.H,"E[c], E[d], D[a], D[b] UU, n",RRR1,,32,0x00fc00ff,0x006c00a3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-244,MANUAL
+MSUB_Q_RRR1_DDDDLi,MSUB.Q,"D[c], D[d], D[a], D[b] L, n",RRR1,,32,0x00fc00ff,0x00040063,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-246,MANUAL
+MSUB_Q_RRR1_DDDDUi,MSUB.Q,"D[c], D[d], D[a], D[b] U, n",RRR1,,32,0x00fc00ff,0x00000063,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-247,MANUAL
+MSUB_Q_RRR1_DDDDi,MSUB.Q,"D[c], D[d], D[a], D[b], n",RRR1,,32,0x00fc00ff,0x00080063,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-246,MANUAL
+MSUB_Q_RRR1_DDDLDLi,MSUB.Q,"D[c], D[d], D[a] L, D[b] L, n",RRR1,,32,0x00fc00ff,0x00140063,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-247,MANUAL
+MSUB_Q_RRR1_DDDUDUi,MSUB.Q,"D[c], D[d], D[a] U, D[b] U, n",RRR1,,32,0x00fc00ff,0x00100063,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-247,MANUAL
+MSUB_Q_RRR1_EEDDLi,MSUB.Q,"E[c], E[d], D[a], D[b] L, n",RRR1,,32,0x00fc00ff,0x00640063,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-246,MANUAL
+MSUB_Q_RRR1_EEDDUi,MSUB.Q,"E[c], E[d], D[a], D[b] U, n",RRR1,,32,0x00fc00ff,0x00600063,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-247,MANUAL
+MSUB_Q_RRR1_EEDDi,MSUB.Q,"E[c], E[d], D[a], D[b], n",RRR1,,32,0x00fc00ff,0x006c0063,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-246,MANUAL
+MSUB_Q_RRR1_EEDLDLi,MSUB.Q,"E[c], E[d], D[a] L, D[b] L, n",RRR1,,32,0x00fc00ff,0x00740063,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-247,MANUAL
+MSUB_Q_RRR1_EEDUDUi,MSUB.Q,"E[c], E[d], D[a] U, D[b] U, n",RRR1,,32,0x00fc00ff,0x00700063,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-248,MANUAL
+MSUB_U_RCR,MSUB.U,"E[c], E[d], D[a], const9",RCR,,32,0x00e000ff,0x00400033,c@28:4 d@24:4 const9@12:9 a@8:4,const9=u:9,Ec,Da Ed,,,V SV AV SAV,,CPU,3-252,MANUAL
+MSUB_U_RRR2,MSUB.U,"E[c], E[d], D[a], D[b]",RRR2,,32,0x00ff00ff,0x00680023,c@28:4 d@24:4 b@12:4 a@8:4,,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-252,MANUAL
+MSUBAD_H_RRR1_EEDDLLi,MSUBAD.H,"E[c], E[d], D[a], D[b] LL, n",RRR1,,32,0x00fc00ff,0x006800e3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-254,MANUAL
+MSUBAD_H_RRR1_EEDDLUi,MSUBAD.H,"E[c], E[d], D[a], D[b] LU, n",RRR1,,32,0x00fc00ff,0x006400e3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-254,MANUAL
+MSUBAD_H_RRR1_EEDDULi,MSUBAD.H,"E[c], E[d], D[a], D[b] UL, n",RRR1,,32,0x00fc00ff,0x006000e3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-254,MANUAL
+MSUBAD_H_RRR1_EEDDUUi,MSUBAD.H,"E[c], E[d], D[a], D[b] UU, n",RRR1,,32,0x00fc00ff,0x006c00e3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-255,MANUAL
+MSUBADM_H_RRR1_EEDDLLi,MSUBADM.H,"E[c], E[d], D[a], D[b] LL, n",RRR1,,32,0x00fc00ff,0x007800e3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-258,MANUAL
+MSUBADM_H_RRR1_EEDDLUi,MSUBADM.H,"E[c], E[d], D[a], D[b] LU, n",RRR1,,32,0x00fc00ff,0x007400e3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-258,MANUAL
+MSUBADM_H_RRR1_EEDDULi,MSUBADM.H,"E[c], E[d], D[a], D[b] UL, n",RRR1,,32,0x00fc00ff,0x007000e3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-258,MANUAL
+MSUBADM_H_RRR1_EEDDUUi,MSUBADM.H,"E[c], E[d], D[a], D[b] UU, n",RRR1,,32,0x00fc00ff,0x007c00e3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-259,MANUAL
+MSUBADMS_H_RRR1_EEDDLLi,MSUBADMS.H,"E[c], E[d], D[a], D[b] LL, n",RRR1,,32,0x00fc00ff,0x00f800e3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-259,MANUAL
+MSUBADMS_H_RRR1_EEDDLUi,MSUBADMS.H,"E[c], E[d], D[a], D[b] LU, n",RRR1,,32,0x00fc00ff,0x00f400e3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-259,MANUAL
+MSUBADMS_H_RRR1_EEDDULi,MSUBADMS.H,"E[c], E[d], D[a], D[b] UL, n",RRR1,,32,0x00fc00ff,0x00f000e3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-260,MANUAL
+MSUBADMS_H_RRR1_EEDDUUi,MSUBADMS.H,"E[c], E[d], D[a], D[b] UU, n",RRR1,,32,0x00fc00ff,0x00fc00e3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-260,MANUAL
+MSUBADR_H_RRR1_DDDDLLi,MSUBADR.H,"D[c], D[d], D[a], D[b] LL, n",RRR1,,32,0x00fc00ff,0x003800e3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-261,MANUAL
+MSUBADR_H_RRR1_DDDDLUi,MSUBADR.H,"D[c], D[d], D[a], D[b] LU, n",RRR1,,32,0x00fc00ff,0x003400e3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-261,MANUAL
+MSUBADR_H_RRR1_DDDDULi,MSUBADR.H,"D[c], D[d], D[a], D[b] UL, n",RRR1,,32,0x00fc00ff,0x003000e3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-261,MANUAL
+MSUBADR_H_RRR1_DDDDUUi,MSUBADR.H,"D[c], D[d], D[a], D[b] UU, n",RRR1,,32,0x00fc00ff,0x003c00e3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-262,MANUAL
+MSUBADRS_H_RRR1_DDDDLLi,MSUBADRS.H,"D[c], D[d], D[a], D[b] LL, n",RRR1,,32,0x00fc00ff,0x00b800e3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-262,MANUAL
+MSUBADRS_H_RRR1_DDDDLUi,MSUBADRS.H,"D[c], D[d], D[a], D[b] LU, n",RRR1,,32,0x00fc00ff,0x00b400e3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-262,MANUAL
+MSUBADRS_H_RRR1_DDDDULi,MSUBADRS.H,"D[c], D[d], D[a], D[b] UL, n",RRR1,,32,0x00fc00ff,0x00b000e3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-263,MANUAL
+MSUBADRS_H_RRR1_DDDDUUi,MSUBADRS.H,"D[c], D[d], D[a], D[b] UU, n",RRR1,,32,0x00fc00ff,0x00bc00e3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-263,MANUAL
+MSUBADS_H_RRR1_EEDDLLi,MSUBADS.H,"E[c], E[d], D[a], D[b] LL, n",RRR1,,32,0x00fc00ff,0x00e800e3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-255,MANUAL
+MSUBADS_H_RRR1_EEDDLUi,MSUBADS.H,"E[c], E[d], D[a], D[b] LU, n",RRR1,,32,0x00fc00ff,0x00e400e3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-255,MANUAL
+MSUBADS_H_RRR1_EEDDULi,MSUBADS.H,"E[c], E[d], D[a], D[b] UL, n",RRR1,,32,0x00fc00ff,0x00e000e3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-256,MANUAL
+MSUBADS_H_RRR1_EEDDUUi,MSUBADS.H,"E[c], E[d], D[a], D[b] UU, n",RRR1,,32,0x00fc00ff,0x00ec00e3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-256,MANUAL
+MSUBM_H_RRR1_EEDDLLi,MSUBM.H,"E[c], E[d], D[a], D[b] LL, n",RRR1,,32,0x00fc00ff,0x007800a3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-265,MANUAL
+MSUBM_H_RRR1_EEDDLUi,MSUBM.H,"E[c], E[d], D[a], D[b] LU, n",RRR1,,32,0x00fc00ff,0x007400a3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-265,MANUAL
+MSUBM_H_RRR1_EEDDULi,MSUBM.H,"E[c], E[d], D[a], D[b] UL, n",RRR1,,32,0x00fc00ff,0x007000a3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-265,MANUAL
+MSUBM_H_RRR1_EEDDUUi,MSUBM.H,"E[c], E[d], D[a], D[b] UU, n",RRR1,,32,0x00fc00ff,0x007c00a3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-266,MANUAL
+MSUBMS_H_RRR1_EEDDLLi,MSUBMS.H,"E[c], E[d], D[a], D[b] LL, n",RRR1,,32,0x00fc00ff,0x00f800a3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-266,MANUAL
+MSUBMS_H_RRR1_EEDDLUi,MSUBMS.H,"E[c], E[d], D[a], D[b] LU, n",RRR1,,32,0x00fc00ff,0x00f400a3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-266,MANUAL
+MSUBMS_H_RRR1_EEDDULi,MSUBMS.H,"E[c], E[d], D[a], D[b] UL, n",RRR1,,32,0x00fc00ff,0x00f000a3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-266,MANUAL
+MSUBMS_H_RRR1_EEDDUUi,MSUBMS.H,"E[c], E[d], D[a], D[b] UU, n",RRR1,,32,0x00fc00ff,0x00fc00a3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-267,MANUAL
+MSUBR_H_RRR1_DDDDLLi,MSUBR.H,"D[c], D[d], D[a], D[b] LL, n",RRR1,,32,0x00fc00ff,0x003800a3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-268,MANUAL
+MSUBR_H_RRR1_DDDDLUi,MSUBR.H,"D[c], D[d], D[a], D[b] LU, n",RRR1,,32,0x00fc00ff,0x003400a3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-268,MANUAL
+MSUBR_H_RRR1_DDDDULi,MSUBR.H,"D[c], D[d], D[a], D[b] UL, n",RRR1,,32,0x00fc00ff,0x003000a3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-268,MANUAL
+MSUBR_H_RRR1_DDDDUUi,MSUBR.H,"D[c], D[d], D[a], D[b] UU, n",RRR1,,32,0x00fc00ff,0x003c00a3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-269,MANUAL
+MSUBR_H_RRR1_DEDDULi,MSUBR.H,"D[c], E[d], D[a], D[b] UL, n",RRR1,,32,0x00fc00ff,0x00780063,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Ed,,,V SV AV SAV,,CPU,3-269,MANUAL
+MSUBR_Q_RRR1_DDDLDLi,MSUBR.Q,"D[c], D[d], D[a] L, D[b] L, n",RRR1,,32,0x00fc00ff,0x001c0063,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-272,MANUAL
+MSUBR_Q_RRR1_DDDUDUi,MSUBR.Q,"D[c], D[d], D[a] U, D[b] U, n",RRR1,,32,0x00fc00ff,0x00180063,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-272,MANUAL
+MSUBRS_H_RRR1_DDDDLLi,MSUBRS.H,"D[c], D[d], D[a], D[b] LL, n",RRR1,,32,0x00fc00ff,0x00b800a3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-269,MANUAL
+MSUBRS_H_RRR1_DDDDLUi,MSUBRS.H,"D[c], D[d], D[a], D[b] LU, n",RRR1,,32,0x00fc00ff,0x00b400a3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-270,MANUAL
+MSUBRS_H_RRR1_DDDDULi,MSUBRS.H,"D[c], D[d], D[a], D[b] UL, n",RRR1,,32,0x00fc00ff,0x00b000a3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-270,MANUAL
+MSUBRS_H_RRR1_DDDDUUi,MSUBRS.H,"D[c], D[d], D[a], D[b] UU, n",RRR1,,32,0x00fc00ff,0x00bc00a3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-271,MANUAL
+MSUBRS_H_RRR1_DEDDULi,MSUBRS.H,"D[c], E[d], D[a], D[b] UL, n",RRR1,,32,0x00fc00ff,0x00f80063,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Ed,,,V SV AV SAV,,CPU,3-270,MANUAL
+MSUBRS_Q_RRR1_DDDLDLi,MSUBRS.Q,"D[c], D[d], D[a] L, D[b] L, n",RRR1,,32,0x00fc00ff,0x009c0063,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-272,MANUAL
+MSUBRS_Q_RRR1_DDDUDUi,MSUBRS.Q,"D[c], D[d], D[a] U, D[b] U, n",RRR1,,32,0x00fc00ff,0x00980063,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-272,MANUAL
+MSUBS_RCR_DDDi,MSUBS,"D[c], D[d], D[a], const9",RCR,,32,0x00e000ff,0x00a00033,c@28:4 d@24:4 const9@12:9 a@8:4,const9=s:9,Dc,Da Dd,,,V SV AV SAV,,CPU,3-240,MANUAL
+MSUBS_RCR_EEDi,MSUBS,"E[c], E[d], D[a], const9",RCR,,32,0x00e000ff,0x00e00033,c@28:4 d@24:4 const9@12:9 a@8:4,const9=s:9,Ec,Da Ed,,,V SV AV SAV,,CPU,3-241,MANUAL
+MSUBS_RRR2_DDDD,MSUBS,"D[c], D[d], D[a], D[b]",RRR2,,32,0x00ff00ff,0x008a0023,c@28:4 d@24:4 b@12:4 a@8:4,,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-241,MANUAL
+MSUBS_RRR2_EEDD,MSUBS,"E[c], E[d], D[a], D[b]",RRR2,,32,0x00ff00ff,0x00ea0023,c@28:4 d@24:4 b@12:4 a@8:4,,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-241,MANUAL
+MSUBS_H_RRR1_EEDDLLi,MSUBS.H,"E[c], E[d], D[a], D[b] LL, n",RRR1,,32,0x00fc00ff,0x00e800a3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-244,MANUAL
+MSUBS_H_RRR1_EEDDLUi,MSUBS.H,"E[c], E[d], D[a], D[b] LU, n",RRR1,,32,0x00fc00ff,0x00e400a3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-244,MANUAL
+MSUBS_H_RRR1_EEDDULi,MSUBS.H,"E[c], E[d], D[a], D[b] UL, n",RRR1,,32,0x00fc00ff,0x00e000a3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-245,MANUAL
+MSUBS_H_RRR1_EEDDUUi,MSUBS.H,"E[c], E[d], D[a], D[b] UU, n",RRR1,,32,0x00fc00ff,0x00ec00a3,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-245,MANUAL
+MSUBS_Q_RRR1_DDDDLi,MSUBS.Q,"D[c], D[d], D[a], D[b] L, n",RRR1,,32,0x00fc00ff,0x00840063,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-248,MANUAL
+MSUBS_Q_RRR1_DDDDUi,MSUBS.Q,"D[c], D[d], D[a], D[b] U, n",RRR1,,32,0x00fc00ff,0x00800063,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-249,MANUAL
+MSUBS_Q_RRR1_DDDDi,MSUBS.Q,"D[c], D[d], D[a], D[b], n",RRR1,,32,0x00fc00ff,0x00880063,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-248,MANUAL
+MSUBS_Q_RRR1_DDDLDLi,MSUBS.Q,"D[c], D[d], D[a] L, D[b] L, n",RRR1,,32,0x00fc00ff,0x00940063,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-249,MANUAL
+MSUBS_Q_RRR1_DDDUDUi,MSUBS.Q,"D[c], D[d], D[a] U, D[b] U, n",RRR1,,32,0x00fc00ff,0x00900063,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-249,MANUAL
+MSUBS_Q_RRR1_EEDDLi,MSUBS.Q,"E[c], E[d], D[a], D[b] L, n",RRR1,,32,0x00fc00ff,0x00e40063,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-248,MANUAL
+MSUBS_Q_RRR1_EEDDUi,MSUBS.Q,"E[c], E[d], D[a], D[b] U, n",RRR1,,32,0x00fc00ff,0x00e00063,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-249,MANUAL
+MSUBS_Q_RRR1_EEDDi,MSUBS.Q,"E[c], E[d], D[a], D[b], n",RRR1,,32,0x00fc00ff,0x00ec0063,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-248,MANUAL
+MSUBS_Q_RRR1_EEDLDLi,MSUBS.Q,"E[c], E[d], D[a] L, D[b] L, n",RRR1,,32,0x00fc00ff,0x00f40063,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-249,MANUAL
+MSUBS_Q_RRR1_EEDUDUi,MSUBS.Q,"E[c], E[d], D[a] U, D[b] U, n",RRR1,,32,0x00fc00ff,0x00f00063,c@28:4 d@24:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-250,MANUAL
+MSUBS_U_RCR_DDDi,MSUBS.U,"D[c], D[d], D[a], const9",RCR,,32,0x00e000ff,0x00800033,c@28:4 d@24:4 const9@12:9 a@8:4,const9=u:9,Dc,Da Dd,,,V SV AV SAV,,CPU,3-252,MANUAL
+MSUBS_U_RCR_EEDi,MSUBS.U,"E[c], E[d], D[a], const9",RCR,,32,0x00e000ff,0x00c00033,c@28:4 d@24:4 const9@12:9 a@8:4,const9=u:9,Ec,Da Ed,,,V SV AV SAV,,CPU,3-252,MANUAL
+MSUBS_U_RRR2_DDDD,MSUBS.U,"D[c], D[d], D[a], D[b]",RRR2,,32,0x00ff00ff,0x00880023,c@28:4 d@24:4 b@12:4 a@8:4,,Dc,Da Db Dd,,,V SV AV SAV,,CPU,3-252,MANUAL
+MSUBS_U_RRR2_EEDD,MSUBS.U,"E[c], E[d], D[a], D[b]",RRR2,,32,0x00ff00ff,0x00e80023,c@28:4 d@24:4 b@12:4 a@8:4,,Ec,Da Db Ed,,,V SV AV SAV,,CPU,3-253,MANUAL
+MTCR_RLC,MTCR,"const16, D[a]",RLC,,32,0xf00000ff,0x000000cd,const16@12:16 a@8:4,const16=u:16,,Da,,,C V SV AV SAV,Supervisor,CPU,3-274,MANUAL
+MUL_SRR,MUL,"D[a], D[b]",SRR,,16,0x00ff,0x00e2,b@12:4 a@8:4,,Da,Da Db,,,V SV AV SAV,,CPU,3-275,MANUAL
+MUL_RC_DDi,MUL,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x00200053,c@28:4 const9@12:9 a@8:4,const9=s:9,Dc,Da,,,V SV AV SAV,,CPU,3-275,MANUAL
+MUL_RC_EDi,MUL,"E[c], D[a], const9",RC,,32,0x0fe000ff,0x00600053,c@28:4 const9@12:9 a@8:4,const9=s:9,Ec,Da,,,V SV AV SAV,,CPU,3-275,MANUAL
+MUL_RR2_DDD,MUL,"D[c], D[a], D[b]",RR2,,32,0x0fff00ff,0x000a0073,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,V SV AV SAV,,CPU,3-275,MANUAL
+MUL_RR2_EDD,MUL,"E[c], D[a], D[b]",RR2,,32,0x0fff00ff,0x006a0073,c@28:4 b@12:4 a@8:4,,Ec,Da Db,,,V SV AV SAV,,CPU,3-275,MANUAL
+MUL_F_RR,MUL.F,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0041004b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,FS FI FV FU FX,,FPU,3-422,MANUAL
+MUL_H_RR1_EDDLLi,MUL.H,"E[c], D[a], D[b] LL, n",RR1,,32,0x0ffc00ff,0x006800b3,c@28:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db,,,V AV SAV,,CPU,3-278,MANUAL
+MUL_H_RR1_EDDLUi,MUL.H,"E[c], D[a], D[b] LU, n",RR1,,32,0x0ffc00ff,0x006400b3,c@28:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db,,,V AV SAV,,CPU,3-278,MANUAL
+MUL_H_RR1_EDDULi,MUL.H,"E[c], D[a], D[b] UL, n",RR1,,32,0x0ffc00ff,0x006000b3,c@28:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db,,,V AV SAV,,CPU,3-278,MANUAL
+MUL_H_RR1_EDDUUi,MUL.H,"E[c], D[a], D[b] UU, n",RR1,,32,0x0ffc00ff,0x006c00b3,c@28:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db,,,V AV SAV,,CPU,3-279,MANUAL
+MUL_Q_RR1_DDDLi,MUL.Q,"D[c], D[a], D[b] L, n",RR1,,32,0x0ffc00ff,0x00040093,c@28:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db,,,V SV AV SAV,,CPU,3-280,MANUAL
+MUL_Q_RR1_DDDUi,MUL.Q,"D[c], D[a], D[b] U, n",RR1,,32,0x0ffc00ff,0x00000093,c@28:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db,,,V SV AV SAV,,CPU,3-280,MANUAL
+MUL_Q_RR1_DDDi,MUL.Q,"D[c], D[a], D[b], n",RR1,,32,0x0ffc00ff,0x00080093,c@28:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db,,,V SV AV SAV,,CPU,3-280,MANUAL
+MUL_Q_RR1_DDLDLi,MUL.Q,"D[c], D[a] L, D[b] L, n",RR1,,32,0x0ffc00ff,0x00140093,c@28:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db,,,V SV AV SAV,,CPU,3-281,MANUAL
+MUL_Q_RR1_DDUDUi,MUL.Q,"D[c], D[a] U, D[b] U, n",RR1,,32,0x0ffc00ff,0x00100093,c@28:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db,,,V SV AV SAV,,CPU,3-281,MANUAL
+MUL_Q_RR1_EDDLi,MUL.Q,"E[c], D[a], D[b] L, n",RR1,,32,0x0ffc00ff,0x00640093,c@28:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db,,,V SV AV SAV,,CPU,3-280,MANUAL
+MUL_Q_RR1_EDDUi,MUL.Q,"E[c], D[a], D[b] U, n",RR1,,32,0x0ffc00ff,0x00600093,c@28:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db,,,V SV AV SAV,,CPU,3-281,MANUAL
+MUL_Q_RR1_EDDi,MUL.Q,"E[c], D[a], D[b], n",RR1,,32,0x0ffc00ff,0x006c0093,c@28:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db,,,V SV AV SAV,,CPU,3-280,MANUAL
+MUL_U_RC,MUL.U,"E[c], D[a], const9",RC,,32,0x0fe000ff,0x00400053,c@28:4 const9@12:9 a@8:4,const9=u:9,Ec,Da,,,V SV AV SAV,,CPU,3-283,MANUAL
+MUL_U_RR2,MUL.U,"E[c], D[a], D[b]",RR2,,32,0x0fff00ff,0x00680073,c@28:4 b@12:4 a@8:4,,Ec,Da Db,,,V SV AV SAV,,CPU,3-283,MANUAL
+MULM_H_RR1_EDDLLi,MULM.H,"E[c], D[a], D[b] LL, n",RR1,,32,0x0ffc00ff,0x007800b3,c@28:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db,,,V AV,,CPU,3-285,MANUAL
+MULM_H_RR1_EDDLUi,MULM.H,"E[c], D[a], D[b] LU, n",RR1,,32,0x0ffc00ff,0x007400b3,c@28:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db,,,V AV,,CPU,3-285,MANUAL
+MULM_H_RR1_EDDULi,MULM.H,"E[c], D[a], D[b] UL, n",RR1,,32,0x0ffc00ff,0x007000b3,c@28:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db,,,V AV,,CPU,3-285,MANUAL
+MULM_H_RR1_EDDUUi,MULM.H,"E[c], D[a], D[b] UU, n",RR1,,32,0x0ffc00ff,0x007c00b3,c@28:4 n@16:2 b@12:4 a@8:4,n=u:2,Ec,Da Db,,,V AV,,CPU,3-286,MANUAL
+MULR_H_RR1_DDDLLi,MULR.H,"D[c], D[a], D[b] LL, n",RR1,,32,0x0ffc00ff,0x003800b3,c@28:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db,,,V AV SAV,,CPU,3-287,MANUAL
+MULR_H_RR1_DDDLUi,MULR.H,"D[c], D[a], D[b] LU, n",RR1,,32,0x0ffc00ff,0x003400b3,c@28:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db,,,V AV SAV,,CPU,3-287,MANUAL
+MULR_H_RR1_DDDULi,MULR.H,"D[c], D[a], D[b] UL, n",RR1,,32,0x0ffc00ff,0x003000b3,c@28:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db,,,V AV SAV,,CPU,3-287,MANUAL
+MULR_H_RR1_DDDUUi,MULR.H,"D[c], D[a], D[b] UU, n",RR1,,32,0x0ffc00ff,0x003c00b3,c@28:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db,,,V AV SAV,,CPU,3-288,MANUAL
+MULR_Q_RR1_DDLDLi,MULR.Q,"D[c], D[a] L, D[b] L, n",RR1,,32,0x0ffc00ff,0x001c0093,c@28:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db,,,V AV SAV,,CPU,3-289,MANUAL
+MULR_Q_RR1_DDUDUi,MULR.Q,"D[c], D[a] U, D[b] U, n",RR1,,32,0x0ffc00ff,0x00180093,c@28:4 n@16:2 b@12:4 a@8:4,n=u:2,Dc,Da Db,,,V AV SAV,,CPU,3-289,MANUAL
+MULS_RC,MULS,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x00a00053,c@28:4 const9@12:9 a@8:4,const9=s:9,Dc,Da,,,V SV AV SAV,,CPU,3-276,MANUAL
+MULS_RR2,MULS,"D[c], D[a], D[b]",RR2,,32,0x0fff00ff,0x008a0073,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,V SV AV SAV,,CPU,3-276,MANUAL
+MULS_U_RC,MULS.U,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x00800053,c@28:4 const9@12:9 a@8:4,const9=u:9,Dc,Da,,,V SV AV SAV,,CPU,3-283,MANUAL
+MULS_U_RR2,MULS.U,"D[c], D[a], D[b]",RR2,,32,0x0fff00ff,0x00880073,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,V SV AV SAV,,CPU,3-283,MANUAL
+NAND_RC,NAND,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x0120008f,c@28:4 const9@12:9 a@8:4,const9=u:9,Dc,Da,,,,,CPU,3-290,MANUAL
+NAND_RR,NAND,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0090000f,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,,,CPU,3-290,MANUAL
+NAND_T_BIT,NAND.T,"D[c], D[a], pos1, D[b], pos2",BIT,,32,0x006000ff,0x00000007,c@28:4 pos2@23:5 pos1@16:5 b@12:4 a@8:4,pos2=u:5 pos1=u:5,Dc,Da Db,,,,,CPU,3-291,MANUAL
+NE_RC,NE,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x0220008b,c@28:4 const9@12:9 a@8:4,const9=s:9,Dc,Da,,,,,CPU,3-292,MANUAL
+NE_RR,NE,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0110000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,,,CPU,3-292,MANUAL
+NE_A_RR,NE.A,"D[c], A[a], A[b]",RR,,32,0x0fff00ff,0x04100001,c@28:4 b@12:4 a@8:4,,Dc,Aa Ab,,,,,CPU,3-293,MANUAL
+NEZ_A_RR,NEZ.A,"D[c], A[a]",RR,,32,0x0ffff0ff,0x04900001,c@28:4 a@8:4,,Dc,Aa,,,,,CPU,3-294,MANUAL
+NOP_SR,NOP,,SR,,16,0xffff,0x0000,,,,,,,,,CPU,3-295,MANUAL
+NOP_SYS,NOP,,SYS,,32,0xffffffff,0x0000000d,,,,,,,,,CPU,3-295,MANUAL
+NOR_RC,NOR,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x0160008f,c@28:4 const9@12:9 a@8:4,const9=u:9,Dc,Da,,,,,CPU,3-296,MANUAL
+NOR_RR,NOR,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x00b0000f,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,,,CPU,3-296,MANUAL
+NOR_T_BIT,NOR.T,"D[c], D[a], pos1, D[b], pos2",BIT,,32,0x006000ff,0x00400087,c@28:4 pos2@23:5 pos1@16:5 b@12:4 a@8:4,pos2=u:5 pos1=u:5,Dc,Da Db,,,,,CPU,3-297,MANUAL
+NOT_SR,NOT,D[a],SR,,16,0xf0ff,0x0046,a@8:4,,Da,Da,,,,,CPU,3-298,MANUAL
+OR_SC,OR,"D[15], const8",SC,,16,0x00ff,0x0096,const8@8:8,const8=u:8,D15,D15,,,,,CPU,3-299,MANUAL
+OR_SRR,OR,"D[a], D[b]",SRR,,16,0x00ff,0x00a6,b@12:4 a@8:4,,Da,Da Db,,,,,CPU,3-299,MANUAL
+OR_RC,OR,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x0140008f,c@28:4 const9@12:9 a@8:4,const9=u:9,Dc,Da,,,,,CPU,3-299,MANUAL
+OR_RR,OR,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x00a0000f,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,,,CPU,3-299,MANUAL
+OR_AND_T_BIT,OR.AND.T,"D[c], D[a], pos1, D[b], pos2",BIT,,32,0x006000ff,0x000000c7,c@28:4 pos2@23:5 pos1@16:5 b@12:4 a@8:4,pos2=u:5 pos1=u:5,Dc,Da Db Dc,,,,,CPU,3-301,MANUAL
+OR_ANDN_T_BIT,OR.ANDN.T,"D[c], D[a], pos1, D[b], pos2",BIT,,32,0x006000ff,0x006000c7,c@28:4 pos2@23:5 pos1@16:5 b@12:4 a@8:4,pos2=u:5 pos1=u:5,Dc,Da Db Dc,,,,,CPU,3-301,MANUAL
+OR_EQ_RC,OR.EQ,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x04e0008b,c@28:4 const9@12:9 a@8:4,const9=s:9,Dc,Da Dc,,,,,CPU,3-303,MANUAL
+OR_EQ_RR,OR.EQ,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0270000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db Dc,,,,,CPU,3-303,MANUAL
+OR_GE_RC,OR.GE,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x0560008b,c@28:4 const9@12:9 a@8:4,const9=s:9,Dc,Da Dc,,,,,CPU,3-304,MANUAL
+OR_GE_RR,OR.GE,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x02b0000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db Dc,,,,,CPU,3-304,MANUAL
+OR_GE_U_RC,OR.GE.U,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x0580008b,c@28:4 const9@12:9 a@8:4,const9=u:9,Dc,Da Dc,,,,,CPU,3-304,MANUAL
+OR_GE_U_RR,OR.GE.U,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x02c0000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db Dc,,,,,CPU,3-304,MANUAL
+OR_LT_RC,OR.LT,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x0520008b,c@28:4 const9@12:9 a@8:4,const9=s:9,Dc,Da Dc,,,,,CPU,3-306,MANUAL
+OR_LT_RR,OR.LT,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0290000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db Dc,,,,,CPU,3-306,MANUAL
+OR_LT_U_RC,OR.LT.U,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x0540008b,c@28:4 const9@12:9 a@8:4,const9=u:9,Dc,Da Dc,,,,,CPU,3-306,MANUAL
+OR_LT_U_RR,OR.LT.U,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x02a0000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db Dc,,,,,CPU,3-306,MANUAL
+OR_NE_RC,OR.NE,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x0500008b,c@28:4 const9@12:9 a@8:4,const9=s:9,Dc,Da Dc,,,,,CPU,3-308,MANUAL
+OR_NE_RR,OR.NE,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0280000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db Dc,,,,,CPU,3-308,MANUAL
+OR_NOR_T_BIT,OR.NOR.T,"D[c], D[a], pos1, D[b], pos2",BIT,,32,0x006000ff,0x004000c7,c@28:4 pos2@23:5 pos1@16:5 b@12:4 a@8:4,pos2=u:5 pos1=u:5,Dc,Da Db Dc,,,,,CPU,3-301,MANUAL
+OR_OR_T_BIT,OR.OR.T,"D[c], D[a], pos1, D[b], pos2",BIT,,32,0x006000ff,0x002000c7,c@28:4 pos2@23:5 pos1@16:5 b@12:4 a@8:4,pos2=u:5 pos1=u:5,Dc,Da Db Dc,,,,,CPU,3-301,MANUAL
+OR_T_BIT,OR.T,"D[c], D[a], pos1, D[b], pos2",BIT,,32,0x006000ff,0x00200087,c@28:4 pos2@23:5 pos1@16:5 b@12:4 a@8:4,pos2=u:5 pos1=u:5,Dc,Da Db,,,,,CPU,3-309,MANUAL
+ORN_RC,ORN,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x01e0008f,c@28:4 const9@12:9 a@8:4,const9=u:9,Dc,Da,,,,,CPU,3-310,MANUAL
+ORN_RR,ORN,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x00f0000f,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,,,CPU,3-310,MANUAL
+ORN_T_BIT,ORN.T,"D[c], D[a], pos1, D[b], pos2",BIT,,32,0x006000ff,0x00200007,c@28:4 pos2@23:5 pos1@16:5 b@12:4 a@8:4,pos2=u:5 pos1=u:5,Dc,Da Db,,,,,CPU,3-311,MANUAL
+PACK_RRR,PACK,"D[c], E[d], D[a]",RRR,,32,0x00fff0ff,0x0000006b,c@28:4 d@24:4 a@8:4,,Dc,Da Ed,,C,,,CPU,3-312,MANUAL
+PARITY_RR,PARITY,"D[c], D[a]",RR,,32,0x0ffff0ff,0x0020004b,c@28:4 a@8:4,,Dc,Da,,,,,CPU,3-314,MANUAL
+POPCNT_W_RR,POPCNT.W,"D[c], D[a]",RR,,32,0x0ffff0ff,0x0220004b,c@28:4 a@8:4,,Dc,Da,,,,,CPU,3-315,MANUAL
+Q31TOF_RR,Q31TOF,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0151004b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,FS FU FX,,FPU,3-423,MANUAL
+QSEED_F_RR,QSEED.F,"D[c], D[a]",RR,,32,0x0ffff0ff,0x0191004b,c@28:4 a@8:4,,Dc,Da,,,FS FI,,FPU,3-424,MANUAL
+RESTORE_SYS,RESTORE,D[a],SYS,,32,0xfffff0ff,0x0380000d,a@8:4,,,Da,,,,"User-1, Supervisor",CPU,3-316,MANUAL
+RET_SR,RET,,SR,,16,0xffff,0x9000,,,A10 A11 A12 A13 A14 A15 D10 D11 D12 D13 D14 D15 D8 D9,A10 A11 A12 A13 A14 A15 D10 D11 D12 D13 D14 D15 D8 D9,rw,,C V SV AV SAV,,CPU,3-317,MANUAL
+RET_SYS,RET,,SYS,,32,0xffffffff,0x0180000d,,,A10 A11 A12 A13 A14 A15 D10 D11 D12 D13 D14 D15 D8 D9,A10 A11 A12 A13 A14 A15 D10 D11 D12 D13 D14 D15 D8 D9,rw,,C V SV AV SAV,,CPU,3-317,MANUAL
+RFE_SR,RFE,,SR,,16,0xffff,0x8000,,,A10 A11 A12 A13 A14 A15 D10 D11 D12 D13 D14 D15 D8 D9,A10 A11 A12 A13 A14 A15 D10 D11 D12 D13 D14 D15 D8 D9,rw,,C V SV AV SAV,,CPU,3-319,MANUAL
+RFE_SYS,RFE,,SYS,,32,0xffffffff,0x01c0000d,,,A10 A11 A12 A13 A14 A15 D10 D11 D12 D13 D14 D15 D8 D9,A10 A11 A12 A13 A14 A15 D10 D11 D12 D13 D14 D15 D8 D9,rw,,C V SV AV SAV,,CPU,3-319,MANUAL
+RFM_SYS,RFM,,SYS,,32,0xffffffff,0x0140000d,,,A10 A11,A10 A11,r,,C V SV AV SAV,Supervisor,CPU,3-321,MANUAL
+RSLCX_SYS,RSLCX,,SYS,,32,0xffffffff,0x0240000d,,,A11 A2 A3 A4 A5 A6 A7 D0 D1 D2 D3 D4 D5 D6 D7,A11 A2 A3 A4 A5 A6 A7 D0 D1 D2 D3 D4 D5 D6 D7,rw,,,,CPU,3-322,MANUAL
+RSTV_SYS,RSTV,,SYS,,32,0xffffffff,0x0000002f,,,,,,,V SV AV SAV,,CPU,3-323,MANUAL
+RSUB_SR,RSUB,D[a],SR,,16,0xf0ff,0x5032,a@8:4,,Da,Da,,,V SV AV SAV,,CPU,3-324,MANUAL
+RSUB_RC,RSUB,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x0100008b,c@28:4 const9@12:9 a@8:4,const9=s:9,Dc,Da,,,V SV AV SAV,,CPU,3-324,MANUAL
+RSUBS_RC,RSUBS,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x0140008b,c@28:4 const9@12:9 a@8:4,const9=s:9,Dc,Da,,,V SV AV SAV,,CPU,3-325,MANUAL
+RSUBS_U_RC,RSUBS.U,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x0160008b,c@28:4 const9@12:9 a@8:4,const9=s:9,Dc,Da,,,V SV AV SAV,,CPU,3-325,MANUAL
+SAT_B_SR,SAT.B,D[a],SR,,16,0xf0ff,0x0032,a@8:4,,Da,Da,,,,,CPU,3-326,MANUAL
+SAT_B_RR,SAT.B,"D[c], D[a]",RR,,32,0x0ffff0ff,0x05e0000b,c@28:4 a@8:4,,Dc,Da,,,,,CPU,3-326,MANUAL
+SAT_BU_SR,SAT.BU,D[a],SR,,16,0xf0ff,0x1032,a@8:4,,Da,Da,,,,,CPU,3-327,MANUAL
+SAT_BU_RR,SAT.BU,"D[c], D[a]",RR,,32,0x0ffff0ff,0x05f0000b,c@28:4 a@8:4,,Dc,Da,,,,,CPU,3-327,MANUAL
+SAT_H_SR,SAT.H,D[a],SR,,16,0xf0ff,0x2032,a@8:4,,Da,Da,,,,,CPU,3-328,MANUAL
+SAT_H_RR,SAT.H,"D[c], D[a]",RR,,32,0x0ffff0ff,0x07e0000b,c@28:4 a@8:4,,Dc,Da,,,,,CPU,3-328,MANUAL
+SAT_HU_SR,SAT.HU,D[a],SR,,16,0xf0ff,0x3032,a@8:4,,Da,Da,,,,,CPU,3-329,MANUAL
+SAT_HU_RR,SAT.HU,"D[c], D[a]",RR,,32,0x0ffff0ff,0x07f0000b,c@28:4 a@8:4,,Dc,Da,,,,,CPU,3-329,MANUAL
+SEL_RCR,SEL,"D[c], D[d], D[a], const9",RCR,,32,0x00e000ff,0x008000ab,c@28:4 d@24:4 const9@12:9 a@8:4,const9=s:9,Dc,Da Dd,,,,,CPU,3-330,MANUAL
+SEL_RRR,SEL,"D[c], D[d], D[a], D[b]",RRR,,32,0x00ff00ff,0x0040002b,c@28:4 d@24:4 b@12:4 a@8:4,,Dc,Da Db Dd,,,,,CPU,3-330,MANUAL
+SELN_RCR,SELN,"D[c], D[d], D[a], const9",RCR,,32,0x00e000ff,0x00a000ab,c@28:4 d@24:4 const9@12:9 a@8:4,const9=s:9,Dc,Da Dd,,,,,CPU,3-331,MANUAL
+SELN_RRR,SELN,"D[c], D[d], D[a], D[b]",RRR,,32,0x00ff00ff,0x0050002b,c@28:4 d@24:4 b@12:4 a@8:4,,Dc,Da Db Dd,,,,,CPU,3-331,MANUAL
+SH_SRC,SH,"D[a], const4",SRC,,16,0x00ff,0x0006,const4@12:4 a@8:4,const4=s:4,Da,Da,,,,,CPU,3-332,MANUAL
+SH_RC,SH,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x0000008f,c@28:4 const9@12:9 a@8:4,const9=s:9,Dc,Da,,,,,CPU,3-332,MANUAL
+SH_RR,SH,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0000000f,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,,,CPU,3-332,MANUAL
+SH_AND_T_BIT,SH.AND.T,"D[c], D[a], pos1, D[b], pos2",BIT,,32,0x006000ff,0x00000027,c@28:4 pos2@23:5 pos1@16:5 b@12:4 a@8:4,pos2=u:5 pos1=u:5,Dc,Da Db Dc,,,,,CPU,3-341,MANUAL
+SH_ANDN_T_BIT,SH.ANDN.T,"D[c], D[a], pos1, D[b], pos2",BIT,,32,0x006000ff,0x00600027,c@28:4 pos2@23:5 pos1@16:5 b@12:4 a@8:4,pos2=u:5 pos1=u:5,Dc,Da Db Dc,,,,,CPU,3-341,MANUAL
+SH_EQ_RC,SH.EQ,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x06e0008b,c@28:4 const9@12:9 a@8:4,const9=s:9,Dc,Da Dc,,,,,CPU,3-334,MANUAL
+SH_EQ_RR,SH.EQ,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0370000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db Dc,,,,,CPU,3-334,MANUAL
+SH_GE_RC,SH.GE,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x0760008b,c@28:4 const9@12:9 a@8:4,const9=s:9,Dc,Da Dc,,,,,CPU,3-335,MANUAL
+SH_GE_RR,SH.GE,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x03b0000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db Dc,,,,,CPU,3-335,MANUAL
+SH_GE_U_RC,SH.GE.U,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x0780008b,c@28:4 const9@12:9 a@8:4,const9=u:9,Dc,Da Dc,,,,,CPU,3-335,MANUAL
+SH_GE_U_RR,SH.GE.U,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x03c0000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db Dc,,,,,CPU,3-335,MANUAL
+SH_H_RC,SH.H,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x0800008f,c@28:4 const9@12:9 a@8:4,const9=s:9,Dc,Da,,,,,CPU,3-337,MANUAL
+SH_H_RR,SH.H,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0400000f,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,,,CPU,3-337,MANUAL
+SH_LT_RC,SH.LT,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x0720008b,c@28:4 const9@12:9 a@8:4,const9=s:9,Dc,Da Dc,,,,,CPU,3-338,MANUAL
+SH_LT_RR,SH.LT,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0390000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db Dc,,,,,CPU,3-338,MANUAL
+SH_LT_U_RC,SH.LT.U,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x0740008b,c@28:4 const9@12:9 a@8:4,const9=u:9,Dc,Da Dc,,,,,CPU,3-338,MANUAL
+SH_LT_U_RR,SH.LT.U,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x03a0000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db Dc,,,,,CPU,3-338,MANUAL
+SH_NAND_T_BIT,SH.NAND.T,"D[c], D[a], pos1, D[b], pos2",BIT,,32,0x006000ff,0x000000a7,c@28:4 pos2@23:5 pos1@16:5 b@12:4 a@8:4,pos2=u:5 pos1=u:5,Dc,Da Db Dc,,,,,CPU,3-341,MANUAL
+SH_NE_RC,SH.NE,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x0700008b,c@28:4 const9@12:9 a@8:4,const9=s:9,Dc,Da Dc,,,,,CPU,3-340,MANUAL
+SH_NE_RR,SH.NE,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0380000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db Dc,,,,,CPU,3-340,MANUAL
+SH_NOR_T_BIT,SH.NOR.T,"D[c], D[a], pos1, D[b], pos2",BIT,,32,0x006000ff,0x00400027,c@28:4 pos2@23:5 pos1@16:5 b@12:4 a@8:4,pos2=u:5 pos1=u:5,Dc,Da Db Dc,,,,,CPU,3-341,MANUAL
+SH_OR_T_BIT,SH.OR.T,"D[c], D[a], pos1, D[b], pos2",BIT,,32,0x006000ff,0x00200027,c@28:4 pos2@23:5 pos1@16:5 b@12:4 a@8:4,pos2=u:5 pos1=u:5,Dc,Da Db Dc,,,,,CPU,3-342,MANUAL
+SH_ORN_T_BIT,SH.ORN.T,"D[c], D[a], pos1, D[b], pos2",BIT,,32,0x006000ff,0x002000a7,c@28:4 pos2@23:5 pos1@16:5 b@12:4 a@8:4,pos2=u:5 pos1=u:5,Dc,Da Db Dc,,,,,CPU,3-342,MANUAL
+SH_XNOR_T_BIT,SH.XNOR.T,"D[c], D[a], pos1, D[b], pos2",BIT,,32,0x006000ff,0x004000a7,c@28:4 pos2@23:5 pos1@16:5 b@12:4 a@8:4,pos2=u:5 pos1=u:5,Dc,Da Db Dc,,,,,CPU,3-342,MANUAL
+SH_XOR_T_BIT,SH.XOR.T,"D[c], D[a], pos1, D[b], pos2",BIT,,32,0x006000ff,0x006000a7,c@28:4 pos2@23:5 pos1@16:5 b@12:4 a@8:4,pos2=u:5 pos1=u:5,Dc,Da Db Dc,,,,,CPU,3-342,MANUAL
+SHA_SRC,SHA,"D[a], const4",SRC,,16,0x00ff,0x0086,const4@12:4 a@8:4,const4=s:4,Da,Da,,,C V SV AV SAV,,CPU,3-344,MANUAL
+SHA_RC,SHA,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x0020008f,c@28:4 const9@12:9 a@8:4,const9=s:9,Dc,Da,,,C V SV AV SAV,,CPU,3-343,MANUAL
+SHA_RR,SHA,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0010000f,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,C V SV AV SAV,,CPU,3-343,MANUAL
+SHA_H_RC,SHA.H,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x0820008f,c@28:4 const9@12:9 a@8:4,const9=s:9,Dc,Da,,,,,CPU,3-345,MANUAL
+SHA_H_RR,SHA.H,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0410000f,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,,,CPU,3-345,MANUAL
+SHAS_RC,SHAS,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x0040008f,c@28:4 const9@12:9 a@8:4,const9=s:9,Dc,Da,,,V SV AV SAV,,CPU,3-347,MANUAL
+SHAS_RR,SHAS,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0020000f,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,V SV AV SAV,,CPU,3-347,MANUAL
+SHUFFLE_RC,SHUFFLE,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x00e0008f,c@28:4 const9@12:9 a@8:4,const9=u:9,Dc,Da,,,,,CPU,3-349,MANUAL
+ST_A_SC,ST.A,"A[10], const8, A[15]",SC,,16,0x00ff,0x00f8,const8@8:8,const8=u*4:8,,A10 A15,w,,,,CPU,3-351,MANUAL
+ST_A_SRO,ST.A,"A[b], off4, A[15]",SRO,,16,0x00ff,0x00ec,b@12:4 off4@8:4,off4=u*4:4,,A15 Ab,w,,,,CPU,3-351,MANUAL
+ST_A_SSR,ST.A,"A[b], A[a]",SSR,,16,0x00ff,0x00f4,b@12:4 a@8:4,,,Aa Ab,w,,,,CPU,3-351,MANUAL
+ST_A_SSR_POST,ST.A,"A[b], A[a]",SSR,POST,16,0x00ff,0x00e4,b@12:4 a@8:4,,Ab,Aa Ab,w,,,,CPU,3-352,MANUAL
+ST_A_SSRO,ST.A,"A[15], off4, A[a]",SSRO,,16,0x00ff,0x00e8,off4@12:4 a@8:4,off4=u*4:4,,A15 Aa,w,,,,CPU,3-352,MANUAL
+ST_A_ABS,ST.A,"off18, A[a]",ABS,ABS,32,0x0c0000ff,0x080000a5,off18[9:6]@28:4 off18[13:10]@22:4 off18[5:0]@16:6 off18[17:14]@12:4 a@8:4,off18=abs18:18,,Aa,w,,,,CPU,3-350,MANUAL
+ST_A_BO,ST.A,"A[b], off10, A[a]",BO,OFF,32,0x0fc000ff,0x09800089,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,,Aa Ab,w,,,,CPU,3-350,MANUAL
+ST_A_BO_BREV,ST.A,"P[b], A[a]",BO,BREV,32,0xffff00ff,0x018000a9,b@12:4 a@8:4,,Pb,Aa Pb,w,,,,CPU,3-350,MANUAL
+ST_A_BO_CIRC,ST.A,"P[b], off10, A[a]",BO,CIRC,32,0x0fc000ff,0x058000a9,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Pb,Aa Pb,w,,,,CPU,3-350,MANUAL
+ST_A_BO_POST,ST.A,"A[b], off10, A[a]",BO,POST,32,0x0fc000ff,0x01800089,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Ab,Aa Ab,w,,,,CPU,3-351,MANUAL
+ST_A_BO_PRE,ST.A,"A[b], off10, A[a]",BO,PRE,32,0x0fc000ff,0x05800089,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Ab,Aa Ab,w,,,,CPU,3-351,MANUAL
+ST_A_BOL,ST.A,"A[b], off16, A[a]",BOL,LOFF,32,0x000000ff,0x000000b5,off16[9:6]@28:4 off16[15:10]@22:6 off16[5:0]@16:6 b@12:4 a@8:4,off16=s:16,,Aa Ab,w,,,,CPU,3-351,MANUAL
+ST_B_SRO,ST.B,"A[b], off4, D[15]",SRO,,16,0x00ff,0x002c,b@12:4 off4@8:4,off4=u:4,,Ab D15,w,,,,CPU,3-354,MANUAL
+ST_B_SSR,ST.B,"A[b], D[a]",SSR,,16,0x00ff,0x0034,b@12:4 a@8:4,,,Ab Da,w,,,,CPU,3-354,MANUAL
+ST_B_SSR_POST,ST.B,"A[b], D[a]",SSR,POST,16,0x00ff,0x0024,b@12:4 a@8:4,,Ab,Ab Da,w,,,,CPU,3-354,MANUAL
+ST_B_SSRO,ST.B,"A[15], off4, D[a]",SSRO,,16,0x00ff,0x0028,off4@12:4 a@8:4,off4=u:4,,A15 Da,w,,,,CPU,3-355,MANUAL
+ST_B_ABS,ST.B,"off18, D[a]",ABS,ABS,32,0x0c0000ff,0x00000025,off18[9:6]@28:4 off18[13:10]@22:4 off18[5:0]@16:6 off18[17:14]@12:4 a@8:4,off18=abs18:18,,Da,w,,,,CPU,3-353,MANUAL
+ST_B_BO,ST.B,"A[b], off10, D[a]",BO,OFF,32,0x0fc000ff,0x08000089,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,,Ab Da,w,,,,CPU,3-353,MANUAL
+ST_B_BO_BREV,ST.B,"P[b], D[a]",BO,BREV,32,0xffff00ff,0x000000a9,b@12:4 a@8:4,,Pb,Da Pb,w,,,,CPU,3-353,MANUAL
+ST_B_BO_CIRC,ST.B,"P[b], off10, D[a]",BO,CIRC,32,0x0fc000ff,0x040000a9,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Pb,Da Pb,w,,,,CPU,3-353,MANUAL
+ST_B_BO_POST,ST.B,"A[b], off10, D[a]",BO,POST,32,0x0fc000ff,0x00000089,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Ab,Ab Da,w,,,,CPU,3-354,MANUAL
+ST_B_BO_PRE,ST.B,"A[b], off10, D[a]",BO,PRE,32,0x0fc000ff,0x04000089,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Ab,Ab Da,w,,,,CPU,3-354,MANUAL
+ST_B_BOL,ST.B,"A[b], off16, D[a]",BOL,LOFF,32,0x000000ff,0x000000e9,off16[9:6]@28:4 off16[15:10]@22:6 off16[5:0]@16:6 b@12:4 a@8:4,off16=s:16,,Ab Da,w,,,,CPU,3-354,MANUAL
+ST_D_ABS,ST.D,"off18, E[a]",ABS,ABS,32,0x0c0000ff,0x040000a5,off18[9:6]@28:4 off18[13:10]@22:4 off18[5:0]@16:6 off18[17:14]@12:4 a@8:4,off18=abs18:18,,Ea,w,,,,CPU,3-356,MANUAL
+ST_D_BO,ST.D,"A[b], off10, E[a]",BO,OFF,32,0x0fc000ff,0x09400089,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,,Ab Ea,w,,,,CPU,3-356,MANUAL
+ST_D_BO_BREV,ST.D,"P[b], E[a]",BO,BREV,32,0xffff00ff,0x014000a9,b@12:4 a@8:4,,Pb,Ea Pb,w,,,,CPU,3-356,MANUAL
+ST_D_BO_CIRC,ST.D,"P[b], off10, E[a]",BO,CIRC,32,0x0fc000ff,0x054000a9,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Pb,Ea Pb,w,,,,CPU,3-356,MANUAL
+ST_D_BO_POST,ST.D,"A[b], off10, E[a]",BO,POST,32,0x0fc000ff,0x01400089,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Ab,Ab Ea,w,,,,CPU,3-357,MANUAL
+ST_D_BO_PRE,ST.D,"A[b], off10, E[a]",BO,PRE,32,0x0fc000ff,0x05400089,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Ab,Ab Ea,w,,,,CPU,3-357,MANUAL
+ST_DA_ABS,ST.DA,"off18, P[a]",ABS,ABS,32,0x0c0000ff,0x0c0000a5,off18[9:6]@28:4 off18[13:10]@22:4 off18[5:0]@16:6 off18[17:14]@12:4 a@8:4,off18=abs18:18,,Pa,w,,,,CPU,3-358,MANUAL
+ST_DA_BO,ST.DA,"A[b], off10, P[a]",BO,OFF,32,0x0fc000ff,0x09c00089,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,,Ab Pa,w,,,,CPU,3-358,MANUAL
+ST_DA_BO_BREV,ST.DA,"P[b], P[a]",BO,BREV,32,0xffff00ff,0x01c000a9,b@12:4 a@8:4,,Pb,Pa Pb,w,,,,CPU,3-358,MANUAL
+ST_DA_BO_CIRC,ST.DA,"P[b], off10, P[a]",BO,CIRC,32,0x0fc000ff,0x05c000a9,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Pb,Pa Pb,w,,,,CPU,3-358,MANUAL
+ST_DA_BO_POST,ST.DA,"A[b], off10, P[a]",BO,POST,32,0x0fc000ff,0x01c00089,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Ab,Ab Pa,w,,,,CPU,3-359,MANUAL
+ST_DA_BO_PRE,ST.DA,"A[b], off10, P[a]",BO,PRE,32,0x0fc000ff,0x05c00089,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Ab,Ab Pa,w,,,,CPU,3-359,MANUAL
+ST_H_SRO,ST.H,"A[b], off4, D[15]",SRO,,16,0x00ff,0x00ac,b@12:4 off4@8:4,off4=u*2:4,,Ab D15,w,,,,CPU,3-361,MANUAL
+ST_H_SSR,ST.H,"A[b], D[a]",SSR,,16,0x00ff,0x00b4,b@12:4 a@8:4,,,Ab Da,w,,,,CPU,3-361,MANUAL
+ST_H_SSR_POST,ST.H,"A[b], D[a]",SSR,POST,16,0x00ff,0x00a4,b@12:4 a@8:4,,Ab,Ab Da,w,,,,CPU,3-361,MANUAL
+ST_H_SSRO,ST.H,"A[15], off4, D[a]",SSRO,,16,0x00ff,0x00a8,off4@12:4 a@8:4,off4=u*2:4,,A15 Da,w,,,,CPU,3-362,MANUAL
+ST_H_ABS,ST.H,"off18, D[a]",ABS,ABS,32,0x0c0000ff,0x08000025,off18[9:6]@28:4 off18[13:10]@22:4 off18[5:0]@16:6 off18[17:14]@12:4 a@8:4,off18=abs18:18,,Da,w,,,,CPU,3-360,MANUAL
+ST_H_BO,ST.H,"A[b], off10, D[a]",BO,OFF,32,0x0fc000ff,0x08800089,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,,Ab Da,w,,,,CPU,3-360,MANUAL
+ST_H_BO_BREV,ST.H,"P[b], D[a]",BO,BREV,32,0xffff00ff,0x008000a9,b@12:4 a@8:4,,Pb,Da Pb,w,,,,CPU,3-360,MANUAL
+ST_H_BO_CIRC,ST.H,"P[b], off10, D[a]",BO,CIRC,32,0x0fc000ff,0x048000a9,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Pb,Da Pb,w,,,,CPU,3-360,MANUAL
+ST_H_BO_POST,ST.H,"A[b], off10, D[a]",BO,POST,32,0x0fc000ff,0x00800089,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Ab,Ab Da,w,,,,CPU,3-361,MANUAL
+ST_H_BO_PRE,ST.H,"A[b], off10, D[a]",BO,PRE,32,0x0fc000ff,0x04800089,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Ab,Ab Da,w,,,,CPU,3-361,MANUAL
+ST_H_BOL,ST.H,"A[b], off16, D[a]",BOL,LOFF,32,0x000000ff,0x000000f9,off16[9:6]@28:4 off16[15:10]@22:6 off16[5:0]@16:6 b@12:4 a@8:4,off16=s:16,,Ab Da,w,,,,CPU,3-361,MANUAL
+ST_Q_ABS,ST.Q,"off18, D[a]",ABS,ABS,32,0x0c0000ff,0x00000065,off18[9:6]@28:4 off18[13:10]@22:4 off18[5:0]@16:6 off18[17:14]@12:4 a@8:4,off18=abs18:18,,Da,w,,,,CPU,3-363,MANUAL
+ST_Q_BO,ST.Q,"A[b], off10, D[a]",BO,OFF,32,0x0fc000ff,0x0a000089,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,,Ab Da,w,,,,CPU,3-363,MANUAL
+ST_Q_BO_BREV,ST.Q,"P[b], D[a]",BO,BREV,32,0xffff00ff,0x020000a9,b@12:4 a@8:4,,Pb,Da Pb,w,,,,CPU,3-363,MANUAL
+ST_Q_BO_CIRC,ST.Q,"P[b], off10, D[a]",BO,CIRC,32,0x0fc000ff,0x060000a9,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Pb,Da Pb,w,,,,CPU,3-363,MANUAL
+ST_Q_BO_POST,ST.Q,"A[b], off10, D[a]",BO,POST,32,0x0fc000ff,0x02000089,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Ab,Ab Da,w,,,,CPU,3-364,MANUAL
+ST_Q_BO_PRE,ST.Q,"A[b], off10, D[a]",BO,PRE,32,0x0fc000ff,0x06000089,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Ab,Ab Da,w,,,,CPU,3-364,MANUAL
+ST_T_ABSB,ST.T,"off18, bpos3, b",ABSB,,32,0x0c0000ff,0x000000d5,off18[9:6]@28:4 off18[13:10]@22:4 off18[5:0]@16:6 off18[17:14]@12:4 b@11:1 bpos3@8:3,off18=abs18:18 b=u:1 bpos3=u:3,,,rw,,,,CPU,3-365,MANUAL
+ST_W_SC,ST.W,"A[10], const8, D[15]",SC,,16,0x00ff,0x0078,const8@8:8,const8=u*4:8,,A10 D15,w,,,,CPU,3-367,MANUAL
+ST_W_SRO,ST.W,"A[b], off4, D[15]",SRO,,16,0x00ff,0x006c,b@12:4 off4@8:4,off4=u*4:4,,Ab D15,w,,,,CPU,3-367,MANUAL
+ST_W_SSR,ST.W,"A[b], D[a]",SSR,,16,0x00ff,0x0074,b@12:4 a@8:4,,,Ab Da,w,,,,CPU,3-367,MANUAL
+ST_W_SSR_POST,ST.W,"A[b], D[a]",SSR,POST,16,0x00ff,0x0064,b@12:4 a@8:4,,Ab,Ab Da,w,,,,CPU,3-368,MANUAL
+ST_W_SSRO,ST.W,"A[15], off4, D[a]",SSRO,,16,0x00ff,0x0068,off4@12:4 a@8:4,off4=u*4:4,,A15 Da,w,,,,CPU,3-368,MANUAL
+ST_W_ABS,ST.W,"off18, D[a]",ABS,ABS,32,0x0c0000ff,0x000000a5,off18[9:6]@28:4 off18[13:10]@22:4 off18[5:0]@16:6 off18[17:14]@12:4 a@8:4,off18=abs18:18,,Da,w,,,,CPU,3-366,MANUAL
+ST_W_BO,ST.W,"A[b], off10, D[a]",BO,OFF,32,0x0fc000ff,0x09000089,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,,Ab Da,w,,,,CPU,3-366,MANUAL
+ST_W_BO_BREV,ST.W,"P[b], D[a]",BO,BREV,32,0xffff00ff,0x010000a9,b@12:4 a@8:4,,Pb,Da Pb,w,,,,CPU,3-366,MANUAL
+ST_W_BO_CIRC,ST.W,"P[b], off10, D[a]",BO,CIRC,32,0x0fc000ff,0x050000a9,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Pb,Da Pb,w,,,,CPU,3-366,MANUAL
+ST_W_BO_POST,ST.W,"A[b], off10, D[a]",BO,POST,32,0x0fc000ff,0x01000089,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Ab,Ab Da,w,,,,CPU,3-367,MANUAL
+ST_W_BO_PRE,ST.W,"A[b], off10, D[a]",BO,PRE,32,0x0fc000ff,0x05000089,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Ab,Ab Da,w,,,,CPU,3-367,MANUAL
+ST_W_BOL,ST.W,"A[b], off16, D[a]",BOL,LOFF,32,0x000000ff,0x00000059,off16[9:6]@28:4 off16[15:10]@22:6 off16[5:0]@16:6 b@12:4 a@8:4,off16=s:16,,Ab Da,w,,,,CPU,3-367,MANUAL
+STLCX_ABS,STLCX,off18,ABS,ABS,32,0x0c000fff,0x00000015,off18[9:6]@28:4 off18[13:10]@22:4 off18[5:0]@16:6 off18[17:14]@12:4,off18=abs18:18,,A11,w,,,,CPU,3-369,MANUAL
+STLCX_BO,STLCX,"A[b], off10",BO,OFF,32,0x0fc00fff,0x09800049,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4,off10=s:10,,A11 Ab,w,,,,CPU,3-369,MANUAL
+STUCX_ABS,STUCX,off18,ABS,ABS,32,0x0c000fff,0x04000015,off18[9:6]@28:4 off18[13:10]@22:4 off18[5:0]@16:6 off18[17:14]@12:4,off18=abs18:18,,,w,C V SV AV SAV,,,CPU,3-370,MANUAL
+STUCX_BO,STUCX,"A[b], off10",BO,OFF,32,0x0fc00fff,0x09c00049,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4,off10=s:10,,Ab,w,C V SV AV SAV,,,CPU,3-370,MANUAL
+SUB_SRR_D15DD,SUB,"D[15], D[a], D[b]",SRR,,16,0x00ff,0x005a,b@12:4 a@8:4,,D15,Da Db,,,V SV AV SAV,,CPU,3-371,MANUAL
+SUB_SRR_DD,SUB,"D[a], D[b]",SRR,,16,0x00ff,0x00a2,b@12:4 a@8:4,,Da,Da Db,,,V SV AV SAV,,CPU,3-371,MANUAL
+SUB_SRR_DD15D,SUB,"D[a], D[15], D[b]",SRR,,16,0x00ff,0x0052,b@12:4 a@8:4,,Da,D15 Db,,,V SV AV SAV,,CPU,3-371,MANUAL
+SUB_RR,SUB,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0080000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,V SV AV SAV,,CPU,3-371,MANUAL
+SUB_A_SC,SUB.A,"A[10], const8",SC,,16,0x00ff,0x0020,const8@8:8,const8=u:8,A10,A10,,,,,CPU,3-373,MANUAL
+SUB_A_RR,SUB.A,"A[c], A[a], A[b]",RR,,32,0x0fff00ff,0x00200001,c@28:4 b@12:4 a@8:4,,Ac,Aa Ab,,,,,CPU,3-373,MANUAL
+SUB_B_RR,SUB.B,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0480000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,V SV AV SAV,,CPU,3-374,MANUAL
+SUB_F_RRR,SUB.F,"D[c], D[d], D[a]",RRR,,32,0x00fff0ff,0x0031006b,c@28:4 d@24:4 a@8:4,,Dc,Da Dd,,,FS FI FV FU FX,,FPU,3-425,MANUAL
+SUB_H_RR,SUB.H,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0680000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,V SV AV SAV,,CPU,3-374,MANUAL
+SUBC_RR,SUBC,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x00d0000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,C,C V SV AV SAV,,CPU,3-376,MANUAL
+SUBS_SRR,SUBS,"D[a], D[b]",SRR,,16,0x00ff,0x0062,b@12:4 a@8:4,,Da,Da Db,,,V SV AV SAV,,CPU,3-377,MANUAL
+SUBS_RR,SUBS,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x00a0000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,V SV AV SAV,,CPU,3-377,MANUAL
+SUBS_H_RR,SUBS.H,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x06a0000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,V SV AV SAV,,CPU,3-379,MANUAL
+SUBS_HU_RR,SUBS.HU,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x06b0000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,V SV AV SAV,,CPU,3-379,MANUAL
+SUBS_U_RR,SUBS.U,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x00b0000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,V SV AV SAV,,CPU,3-377,MANUAL
+SUBX_RR,SUBX,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x00c0000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,C V SV AV SAV,,CPU,3-381,MANUAL
+SVLCX_SYS,SVLCX,,SYS,,32,0xffffffff,0x0200000d,,,,A11 A2 A3 A4 A5 A6 A7 D0 D1 D2 D3 D4 D5 D6 D7,rw,,,,CPU,3-382,MANUAL
+SWAP_W_ABS,SWAP.W,"off18, D[a]",ABS,ABS,32,0x0c0000ff,0x000000e5,off18[9:6]@28:4 off18[13:10]@22:4 off18[5:0]@16:6 off18[17:14]@12:4 a@8:4,off18=abs18:18,Da,Da,rw,,,,CPU,3-383,MANUAL
+SWAP_W_BO,SWAP.W,"A[b], off10, D[a]",BO,OFF,32,0x0fc000ff,0x08000049,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Da,Ab Da,rw,,,,CPU,3-383,MANUAL
+SWAP_W_BO_BREV,SWAP.W,"P[b], D[a]",BO,BREV,32,0xffff00ff,0x00000069,b@12:4 a@8:4,,Da Pb,Da Pb,rw,,,,CPU,3-383,MANUAL
+SWAP_W_BO_CIRC,SWAP.W,"P[b], off10, D[a]",BO,CIRC,32,0x0fc000ff,0x04000069,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Da Pb,Da Pb,rw,,,,CPU,3-383,MANUAL
+SWAP_W_BO_POST,SWAP.W,"A[b], off10, D[a]",BO,POST,32,0x0fc000ff,0x00000049,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Ab Da,Ab Da,rw,,,,CPU,3-384,MANUAL
+SWAP_W_BO_PRE,SWAP.W,"A[b], off10, D[a]",BO,PRE,32,0x0fc000ff,0x04000049,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Ab Da,Ab Da,rw,,,,CPU,3-384,MANUAL
+SWAPMSK_W_BO,SWAPMSK.W,"A[b], off10, E[a]",BO,OFF,32,0x0fc000ff,0x08800049,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Ea,Ab Ea,rw,,,,CPU,3-385,MANUAL
+SWAPMSK_W_BO_BREV,SWAPMSK.W,"P[b], E[a]",BO,BREV,32,0xffff00ff,0x00800069,b@12:4 a@8:4,,Ea Pb,Ea Pb,rw,,,,CPU,3-385,MANUAL
+SWAPMSK_W_BO_CIRC,SWAPMSK.W,"P[b], off10, E[a]",BO,CIRC,32,0x0fc000ff,0x04800069,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Ea Pb,Ea Pb,rw,,,,CPU,3-385,MANUAL
+SWAPMSK_W_BO_POST,SWAPMSK.W,"A[b], off10, E[a]",BO,POST,32,0x0fc000ff,0x00800049,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Ab Ea,Ab Ea,rw,,,,CPU,3-386,MANUAL
+SWAPMSK_W_BO_PRE,SWAPMSK.W,"A[b], off10, E[a]",BO,PRE,32,0x0fc000ff,0x04800049,off10[9:6]@28:4 off10[5:0]@16:6 b@12:4 a@8:4,off10=s:10,Ab Ea,Ab Ea,rw,,,,CPU,3-386,MANUAL
+SYSCALL_RC,SYSCALL,const9,RC,,32,0xffe00fff,0x008000ad,const9@12:9,const9=u:9,,,,C V SV AV SAV,,,CPU,3-387,MANUAL
+TRAPSV_SYS,TRAPSV,,SYS,,32,0xffffffff,0x0540000d,,,,,,SV,,,CPU,3-388,MANUAL
+TRAPV_SYS,TRAPV,,SYS,,32,0xffffffff,0x0500000d,,,,,,V,,,CPU,3-389,MANUAL
+UNPACK_RR,UNPACK,"E[c], D[a]",RR,,32,0x0ffff0ff,0x0080004b,c@28:4 a@8:4,,Ec,Da,,,,,CPU,3-390,MANUAL
+UPDFL_RR,UPDFL,D[a],RR,,32,0xfffff0ff,0x00c1004b,a@8:4,,,Da,,,FS FI FV FZ FU FX,,FPU,3-426,MANUAL
+UTOF_RR,UTOF,"D[c], D[a]",RR,,32,0x0ffff0ff,0x0161004b,c@28:4 a@8:4,,Dc,Da,,,FS FX,,FPU,3-427,MANUAL
+WAIT_SYS,WAIT,,SYS,,32,0xffffffff,0x0580000d,,,,,,,,,CPU,3-392,MANUAL
+XNOR_RC,XNOR,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x01a0008f,c@28:4 const9@12:9 a@8:4,const9=u:9,Dc,Da,,,,,CPU,3-393,MANUAL
+XNOR_RR,XNOR,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x00d0000f,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,,,CPU,3-393,MANUAL
+XNOR_T_BIT,XNOR.T,"D[c], D[a], pos1, D[b], pos2",BIT,,32,0x006000ff,0x00400007,c@28:4 pos2@23:5 pos1@16:5 b@12:4 a@8:4,pos2=u:5 pos1=u:5,Dc,Da Db,,,,,CPU,3-394,MANUAL
+XOR_SRR,XOR,"D[a], D[b]",SRR,,16,0x00ff,0x00c6,b@12:4 a@8:4,,Da,Da Db,,,,,CPU,3-395,MANUAL
+XOR_RC,XOR,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x0180008f,c@28:4 const9@12:9 a@8:4,const9=u:9,Dc,Da,,,,,CPU,3-395,MANUAL
+XOR_RR,XOR,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x00c0000f,c@28:4 b@12:4 a@8:4,,Dc,Da Db,,,,,CPU,3-395,MANUAL
+XOR_EQ_RC,XOR.EQ,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x05e0008b,c@28:4 const9@12:9 a@8:4,const9=s:9,Dc,Da Dc,,,,,CPU,3-396,MANUAL
+XOR_EQ_RR,XOR.EQ,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x02f0000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db Dc,,,,,CPU,3-396,MANUAL
+XOR_GE_RC,XOR.GE,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x0660008b,c@28:4 const9@12:9 a@8:4,const9=s:9,Dc,Da Dc,,,,,CPU,3-397,MANUAL
+XOR_GE_RR,XOR.GE,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0330000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db Dc,,,,,CPU,3-397,MANUAL
+XOR_GE_U_RC,XOR.GE.U,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x0680008b,c@28:4 const9@12:9 a@8:4,const9=u:9,Dc,Da Dc,,,,,CPU,3-397,MANUAL
+XOR_GE_U_RR,XOR.GE.U,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0340000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db Dc,,,,,CPU,3-397,MANUAL
+XOR_LT_RC,XOR.LT,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x0620008b,c@28:4 const9@12:9 a@8:4,const9=s:9,Dc,Da Dc,,,,,CPU,3-399,MANUAL
+XOR_LT_RR,XOR.LT,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0310000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db Dc,,,,,CPU,3-399,MANUAL
+XOR_LT_U_RC,XOR.LT.U,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x0640008b,c@28:4 const9@12:9 a@8:4,const9=u:9,Dc,Da Dc,,,,,CPU,3-399,MANUAL
+XOR_LT_U_RR,XOR.LT.U,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0320000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db Dc,,,,,CPU,3-399,MANUAL
+XOR_NE_RC,XOR.NE,"D[c], D[a], const9",RC,,32,0x0fe000ff,0x0600008b,c@28:4 const9@12:9 a@8:4,const9=s:9,Dc,Da Dc,,,,,CPU,3-401,MANUAL
+XOR_NE_RR,XOR.NE,"D[c], D[a], D[b]",RR,,32,0x0fff00ff,0x0300000b,c@28:4 b@12:4 a@8:4,,Dc,Da Db Dc,,,,,CPU,3-401,MANUAL
+XOR_T_BIT,XOR.T,"D[c], D[a], pos1, D[b], pos2",BIT,,32,0x006000ff,0x00600007,c@28:4 pos2@23:5 pos1@16:5 b@12:4 a@8:4,pos2=u:5 pos1=u:5,Dc,Da Db,,,,,CPU,3-402,MANUAL
