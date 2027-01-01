@@ -72,10 +72,23 @@ GCC 11.3.1 from `reference/`, built out of tree, is the black-box oracle. Where 
 ## Runtime rules
 
 - One builtins archive for all chips, from the generic C sources. No 128-bit integer and no quad precision, because the ABI has neither type.
-- `atomic.c` stays out: its locks are atomic operations, and those are still library calls. Atomic functions are an external contract until the atomic step.
+- `atomic.c` stays out: an interrupt handler could wait forever for a lock of the code that it interrupted, and the locks would have to be in non-cached memory. Atomic functions for 8 bytes are an external contract (TC-RT-006).
 - `__clear_cache` and the exception personality stay out, so that a use is a link error and not a trap.
 - `abort` is the only symbol that the archive needs. Startup code is not part of it (TC-RT-007).
 - `llvm/utils/TriCore/check_runtime_symbols.py` must pass for the built archive (TC-RT-001).
+
+## FPU, atomic and DSP rules
+
+| Subject | Rule |
+|---|---|
+| Single precision | The FPU, unless `-msoft-float`. Values stay in data registers and the ABI is the same (TC-EXT-005). Double precision uses the library. |
+| Denormals | Arithmetic flushes and CMP.F does not (volume 2, 3.2). Clang therefore uses a dynamic denormal mode for single precision. Standard LLVM rewrites such as `x * 1.0` to `x` stay. |
+| Contraction | MADD.F and MSUB.F round once. They follow `-ffp-contract`. |
+| Atomic widths | 1, 2 and 4 bytes, lock-free, with CMPSWAP.W, SWAP.W and SWAPMSK.W on the aligned word. 8 bytes call the program's functions. |
+| Memory order | DSYNC before a release, after an acquire, and both for sequentially consistent (TC-EXT-010). Shared objects must be in non-cached memory. |
+| DSP | Generic lowering for MADD/MSUB with a 64-bit sum, EXTR, INSERT and saturation. 240 builtins generated from the inventory by `gen_dsp_builtins.py`. PACK has none, because it reads PSW.C. |
+| Evidence | The DSP builtins are verified for the selected instruction, operand order and encoding. Their arithmetic was not executed (TC-QLF-016). |
+| Later | The LOOP instruction (TC-CG-015), vectorization to packed types, and atomic stress tests on several cores (TC-EXT-012). |
 
 ## Build
 
@@ -96,6 +109,6 @@ Release with assertions, `ccache` in front of `distcc`. `10.0.0.59` compiles cor
 - [x] LLD: relocations, range checks, flag merge
 - [x] Clang: target info, driver, `-march`, `-mcpu`, `-mabi`, builtins
 - [x] compiler-rt builtins
-- [ ] DSP, FPU and atomic operations
+- [x] DSP, FPU and atomic operations
 - [ ] LLDB: ArchSpec, ABI plugin, register context, CSA unwind, Python enabled
 - [ ] QEMU execution tests and differential tests
