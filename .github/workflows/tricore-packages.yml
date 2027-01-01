@@ -53,9 +53,10 @@ jobs:
           persist-credentials: false
 
       # The package name has the tag of the commit, which a shallow checkout
-      # of a branch does not fetch.
+      # of a branch does not fetch. Git fails if it has nothing to fetch, so
+      # the commit is named too, for when there are no tags.
       - name: Fetch the tags
-        run: git fetch --depth 1 origin 'refs/tags/*:refs/tags/*'
+        run: git fetch --depth 1 origin "$GITHUB_SHA" 'refs/tags/*:refs/tags/*'
 
       # The runner image has a new enough CMake; that of Ubuntu 24.04 is not.
       - name: Install build dependencies
@@ -147,7 +148,7 @@ jobs:
       - name: Fetch the tags
         run: |
           git config --global --add safe.directory '*'
-          git fetch --depth 1 origin 'refs/tags/*:refs/tags/*'
+          git fetch --depth 1 origin "$GITHUB_SHA" 'refs/tags/*:refs/tags/*'
 
       - name: Restore the ccache
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
