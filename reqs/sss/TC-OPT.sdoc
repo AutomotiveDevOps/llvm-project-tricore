@@ -1,0 +1,244 @@
+[DOCUMENT]
+TITLE: Scheduling, code size and device errata
+UID: DOC-TC-OPT
+VERSION: 0.1.0
+DATE: 2027-01-01
+OPTIONS:
+  MARKUP: Markdown
+
+[GRAMMAR]
+IMPORT_FROM_FILE: grammar.sgra
+
+[REQUIREMENT]
+UID: TC-OPT-001
+STATUS: Proposed
+TITLE: Supply a correctness-first conservative scheduling policy when verified timing data are unavailable.
+STATEMENT: The toolchain shall supply a correctness-first conservative scheduling policy when verified timing data are unavailable.
+GATE: G2
+METHOD: I,T
+ACCEPTANCE_FACTOR: >>>
+Target compiles with no fabricated cycle-accurate scheduling data; documentation identifies missing evidence and correctness restrictions.
+<<<
+AF_UID: AF-TC-OPT-001
+REFERENCE: R01,R04,R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:310
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-OPT
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: ATS-09
+- TYPE: Parent
+  VALUE: R01
+- TYPE: Parent
+  VALUE: R04
+- TYPE: Parent
+  VALUE: R20
+
+[REQUIREMENT]
+UID: TC-OPT-002
+STATUS: Proposed
+TITLE: Model TC1.6.2P scheduling resources and latencies only where supported by authoritative or measured evidence.
+STATEMENT: >>>
+The toolchain shall model TC1.6.2P scheduling resources and latencies only where supported by authoritative or measured evidence.
+<<<
+GATE: G4
+METHOD: A,D
+ACCEPTANCE_FACTOR: >>>
+Each modeled resource has provenance and benchmark evidence; unsupported values are marked conservative, not presented as exact.
+<<<
+AF_UID: AF-TC-OPT-002
+REFERENCE: R04,R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:311
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-OPT
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-09
+- TYPE: Parent
+  VALUE: R04
+- TYPE: Parent
+  VALUE: R20
+
+[REQUIREMENT]
+UID: TC-OPT-003
+STATUS: Proposed
+TITLE: Prevent scheduling and peephole passes from violating documented instruction hazards and dependency rules.
+STATEMENT: >>>
+The toolchain shall prevent scheduling and peephole passes from violating documented instruction hazards and dependency rules.
+<<<
+GATE: G4
+METHOD: T,D
+ACCEPTANCE_FACTOR: Each identified hazard has positive/negative MIR tests and, where reproducible, board execution evidence.
+AF_UID: AF-TC-OPT-003
+REFERENCE: R01,R02,R07
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:312
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-OPT
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-09
+- TYPE: Parent
+  VALUE: R01
+- TYPE: Parent
+  VALUE: R02
+- TYPE: Parent
+  VALUE: R07
+
+[REQUIREMENT]
+UID: TC-OPT-004
+STATUS: Proposed
+TITLE: Establish an errata register by device and silicon stepping covering compiler-relevant defects.
+STATEMENT: The toolchain shall establish an errata register by device and silicon stepping covering compiler-relevant defects.
+GATE: G4
+METHOD: I,A
+ACCEPTANCE_FACTOR: Each erratum is applicable/not applicable/blocked with source, rationale, mitigation and test disposition.
+AF_UID: AF-TC-OPT-004
+REFERENCE: R07
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:313
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-OPT
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-09
+- TYPE: Parent
+  VALUE: R07
+
+[REQUIREMENT]
+UID: TC-OPT-005
+STATUS: Proposed
+TITLE: Implement required compiler workarounds for supported stepping profiles.
+STATEMENT: The toolchain shall implement required compiler workarounds for supported stepping profiles.
+GATE: G4
+METHOD: T,I
+ACCEPTANCE_FACTOR: >>>
+Every applicable compiler-owned workaround has positive/negative codegen tests and evidence; unresolved mandatory errata block stepping-qualified support.
+<<<
+AF_UID: AF-TC-OPT-005
+REFERENCE: R07
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:314
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-OPT
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-09
+- TYPE: Parent
+  VALUE: R07
+
+[REQUIREMENT]
+UID: TC-OPT-006
+STATUS: Proposed
+TITLE: Distinguish device startup or application mitigations from compiler-owned workarounds.
+STATEMENT: The toolchain shall distinguish device startup or application mitigations from compiler-owned workarounds.
+GATE: G4
+METHOD: I
+ACCEPTANCE_FACTOR: >>>
+Errata report assigns ownership and references required external actions; compiler does not claim to fix unrelated hardware defects.
+<<<
+AF_UID: AF-TC-OPT-006
+REFERENCE: R07,R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:315
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-OPT
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-09
+- TYPE: Parent
+  VALUE: R07
+- TYPE: Parent
+  VALUE: R20
+
+[REQUIREMENT]
+UID: TC-OPT-007
+STATUS: Proposed
+TITLE: >>>
+Publish a deterministic benchmark corpus measuring code size, runtime, stack usage and static instruction mix versus pinned GNU toolchain.
+<<<
+STATEMENT: >>>
+The toolchain shall publish a deterministic benchmark corpus measuring code size, runtime, stack usage and static instruction mix versus pinned GNU toolchain.
+<<<
+GATE: G4
+METHOD: A,D
+ACCEPTANCE_FACTOR: Raw data, build flags, compiler hashes, board configuration and methodology permit independent reproduction.
+AF_UID: AF-TC-OPT-007
+REFERENCE: R13,R16,R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:316
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-OPT
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-09
+- TYPE: Parent
+  VALUE: R13
+- TYPE: Parent
+  VALUE: R16
+- TYPE: Parent
+  VALUE: R20
+
+[REQUIREMENT]
+UID: TC-OPT-008
+STATUS: Proposed
+TITLE: Prevent silent regression of accepted code-size/performance baselines.
+STATEMENT: The toolchain shall prevent silent regression of accepted code-size/performance baselines.
+GATE: G4
+METHOD: T,A
+ACCEPTANCE_FACTOR: >>>
+Regression beyond 10% in median code size or median execution cycles on the frozen corpus requires documented review and approval; correctness always takes precedence.
+<<<
+AF_UID: AF-TC-OPT-008
+REFERENCE: R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:317
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-OPT
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-09
+- TYPE: Parent
+  VALUE: R20
+
+[REQUIREMENT]
+UID: TC-OPT-009
+STATUS: Proposed
+TITLE: >>>
+Implement optional small-data, compact encoding, hardware loop and DSP optimizations only under verified legality conditions.
+<<<
+STATEMENT: >>>
+The toolchain shall implement optional small-data, compact encoding, hardware loop and DSP optimizations only under verified legality conditions.
+<<<
+GATE: G4
+METHOD: T
+ACCEPTANCE_FACTOR: >>>
+Optimization-specific tests demonstrate correct eligibility and no false activation; comparison report lists enabled passes.
+<<<
+AF_UID: AF-TC-OPT-009
+REFERENCE: R02,R03,R09
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:318
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-OPT
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-09
+- TYPE: Parent
+  VALUE: R02
+- TYPE: Parent
+  VALUE: R03
+- TYPE: Parent
+  VALUE: R09
+
