@@ -1,0 +1,89 @@
+[DOCUMENT]
+TITLE: Release gates
+UID: DOC-GATE
+VERSION: 0.1.0
+DATE: 2027-01-01
+OPTIONS:
+  MARKUP: Markdown
+
+[GRAMMAR]
+IMPORT_FROM_FILE: grammar.sgra
+
+[REQUIREMENT]
+UID: TC-GATE-G0
+STATUS: Proposed
+TITLE: G0: baselined
+STATEMENT: >>>
+Gate G0 shall exit only when: Normative references acquired and reviewed; ISA and ABI inventories approved; initial device registry and existing-backend audit completed; all G0 requirements pass.
+<<<
+GATE: G0
+ACCEPTANCE_FACTOR: >>>
+Normative references acquired and reviewed; ISA and ABI inventories approved; initial device registry and existing-backend audit completed; all G0 requirements pass.
+<<<
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:523
+
+[REQUIREMENT]
+UID: TC-GATE-G1
+STATUS: Proposed
+TITLE: G1: MC/object
+STATEMENT: >>>
+Gate G1 shall exit only when: Enabled MC subset has independently verified encoding/decoding and object output; all G1 requirements pass; incomplete instruction forms tracked explicitly.
+<<<
+GATE: G1
+ACCEPTANCE_FACTOR: >>>
+Enabled MC subset has independently verified encoding/decoding and object output; all G1 requirements pass; incomplete instruction forms tracked explicitly.
+<<<
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:524
+
+[REQUIREMENT]
+UID: TC-GATE-G2
+STATUS: Proposed
+TITLE: G2: codegen/EABI
+STATEMENT: >>>
+Gate G2 shall exit only when: Freestanding C/IR, core and chip selection, ABI fixtures and smoke programs pass; both boards execute baseline code; all G0-G2 requirements pass.
+<<<
+GATE: G2
+ACCEPTANCE_FACTOR: >>>
+Freestanding C/IR, core and chip selection, ABI fixtures and smoke programs pass; both boards execute baseline code; all G0-G2 requirements pass.
+<<<
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:525
+
+[REQUIREMENT]
+UID: TC-GATE-G3
+STATUS: Proposed
+TITLE: G3: native linking
+STATEMENT: >>>
+Gate G3 shall exit only when: Complete native LLVM build flow produces and runs both reference firmware images; approved G3 relocation subset and runtime pass; all G0-G3 requirements pass.
+<<<
+GATE: G3
+ACCEPTANCE_FACTOR: >>>
+Complete native LLVM build flow produces and runs both reference firmware images; approved G3 relocation subset and runtime pass; all G0-G3 requirements pass.
+<<<
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:526
+
+[REQUIREMENT]
+UID: TC-GATE-G4
+STATUS: Proposed
+TITLE: G4: release candidate
+STATEMENT: >>>
+Gate G4 shall exit only when: 100% approved TC1.6.2P legal encoding forms and approved static relocation types covered; all mandatory tests and device-registry requirements pass; no unresolved correctness blockers; G0-G4 requirements pass.
+<<<
+GATE: G4
+ACCEPTANCE_FACTOR: >>>
+100% approved TC1.6.2P legal encoding forms and approved static relocation types covered; all mandatory tests and device-registry requirements pass; no unresolved correctness blockers; G0-G4 requirements pass.
+<<<
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:527
+
+[REQUIREMENT]
+UID: TC-GATE-G5
+STATUS: Proposed
+TITLE: G5: upstream-ready
+STATEMENT: >>>
+Gate G5 shall exit only when: Maintainers, documentation, RFC, generic change review and upstream policy/test checklist complete; all requirements pass. Upstream merge remains an external decision.
+<<<
+GATE: G5
+ACCEPTANCE_FACTOR: >>>
+Maintainers, documentation, RFC, generic change review and upstream policy/test checklist complete; all requirements pass. Upstream merge remains an external decision.
+<<<
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:528
+
