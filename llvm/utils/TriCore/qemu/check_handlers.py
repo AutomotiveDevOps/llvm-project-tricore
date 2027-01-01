@@ -307,7 +307,8 @@ def check(job):
     cases = inputs(seed, 4, False)
     table = "".join("  {%du, %du, %dull},\n" % c for c in cases)
     write(path("host.c"), PROTOTYPE + CASES % ("", table) + HOST_MAIN)
-    # The programs use the same names, so each of them becomes one object.
+    # The programs use the same names, so llvm-objcopy hides those of the second
+    # one. It cannot do that in bitcode.
     tools = os.path.join(os.path.dirname(o.clang), "")
     only_work = [tools + "llvm-objcopy", "--keep-global-symbol=work"]
     host = [o.host_cc, "-O1", *CFLAGS, f"-DWORK={MAX_WORK}"]
@@ -333,7 +334,9 @@ def check(job):
     syscall = rng.choice(["leaf_trap", "leaf_vector"])
     target = [o.clang, "--target=tricore-none-eabi", f"-mcpu={o.mcpu}", level]
     target += [*CFLAGS, *BARE, f'-DSYSCALL_HANDLER="{syscall}"', *o.cflags.split()]
-    code, _, err = run(target + ["-c", "-Dtest=work", other, "-o", path("work.o")])
+    code, _, err = run(
+        target + ["-c", "-fno-lto", "-Dtest=work", other, "-o", path("work.o")]
+    )
     run(only_work + [path("work.o")])
     files = [program, main, handlers, write(path("runtime.c"), RUNTIME)]
     files += [path("work.o"), os.path.join(HERE, "crt0.S"), "-lclang_rt.builtins"]
