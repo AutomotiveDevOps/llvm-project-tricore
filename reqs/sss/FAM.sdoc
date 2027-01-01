@@ -16,11 +16,6 @@ TITLE: Required states and modes
 STATEMENT: The SYS requirement family shall satisfy every SYS software requirement in this baseline.
 RATIONALE: Family nodes provide the Parent target for each TC-* requirement.
 SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:97
-RELATIONS:
-- TYPE: Parent
-  VALUE: ATS-00
-- TYPE: Parent
-  VALUE: ATS-12
 
 [REQUIREMENT]
 UID: TC-FAM-SEL
@@ -29,11 +24,6 @@ TITLE: Target naming, configuration and external interfaces
 STATEMENT: The SEL requirement family shall satisfy every SEL software requirement in this baseline.
 RATIONALE: Family nodes provide the Parent target for each TC-* requirement.
 SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:110
-RELATIONS:
-- TYPE: Parent
-  VALUE: ATS-01
-- TYPE: Parent
-  VALUE: ATS-07
 
 [REQUIREMENT]
 UID: TC-FAM-DEV
@@ -42,13 +32,6 @@ TITLE: Device support inventory
 STATEMENT: The DEV requirement family shall satisfy every DEV software requirement in this baseline.
 RATIONALE: Family nodes provide the Parent target for each TC-* requirement.
 SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:163
-RELATIONS:
-- TYPE: Parent
-  VALUE: ATS-00
-- TYPE: Parent
-  VALUE: ATS-01
-- TYPE: Parent
-  VALUE: ATS-09
 
 [REQUIREMENT]
 UID: TC-FAM-ISA
@@ -57,11 +40,6 @@ TITLE: Architectural model and instruction inventory
 STATEMENT: The ISA requirement family shall satisfy every ISA software requirement in this baseline.
 RATIONALE: Family nodes provide the Parent target for each TC-* requirement.
 SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:190
-RELATIONS:
-- TYPE: Parent
-  VALUE: ATS-00
-- TYPE: Parent
-  VALUE: ATS-02
 
 [REQUIREMENT]
 UID: TC-FAM-MC
@@ -70,13 +48,6 @@ TITLE: Machine code layer, assembler and disassembler
 STATEMENT: The MC requirement family shall satisfy every MC software requirement in this baseline.
 RATIONALE: Family nodes provide the Parent target for each TC-* requirement.
 SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:206
-RELATIONS:
-- TYPE: Parent
-  VALUE: ATS-02
-- TYPE: Parent
-  VALUE: ATS-03
-- TYPE: Parent
-  VALUE: ATS-10
 
 [REQUIREMENT]
 UID: TC-FAM-IR
@@ -85,9 +56,6 @@ TITLE: LLVM IR, Clang frontend and data layout
 STATEMENT: The IR requirement family shall satisfy every IR software requirement in this baseline.
 RATIONALE: Family nodes provide the Parent target for each TC-* requirement.
 SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:224
-RELATIONS:
-- TYPE: Parent
-  VALUE: ATS-04
 
 [REQUIREMENT]
 UID: TC-FAM-ABI
@@ -96,13 +64,6 @@ TITLE: Calling convention, EABI and CSA management
 STATEMENT: The ABI requirement family shall satisfy every ABI software requirement in this baseline.
 RATIONALE: Family nodes provide the Parent target for each TC-* requirement.
 SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:239
-RELATIONS:
-- TYPE: Parent
-  VALUE: ATS-00
-- TYPE: Parent
-  VALUE: ATS-05
-- TYPE: Parent
-  VALUE: ATS-11
 
 [REQUIREMENT]
 UID: TC-FAM-CG
@@ -111,9 +72,6 @@ TITLE: Code generation, arithmetic and register allocation
 STATEMENT: The CG requirement family shall satisfy every CG software requirement in this baseline.
 RATIONALE: Family nodes provide the Parent target for each TC-* requirement.
 SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:265
-RELATIONS:
-- TYPE: Parent
-  VALUE: ATS-04
 
 [REQUIREMENT]
 UID: TC-FAM-EXT
@@ -122,11 +80,6 @@ TITLE: Floating point, DSP, atomic operations and system instructions
 STATEMENT: The EXT requirement family shall satisfy every EXT software requirement in this baseline.
 RATIONALE: Family nodes provide the Parent target for each TC-* requirement.
 SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:288
-RELATIONS:
-- TYPE: Parent
-  VALUE: ATS-06
-- TYPE: Parent
-  VALUE: ATS-11
 
 [REQUIREMENT]
 UID: TC-FAM-OPT
@@ -135,9 +88,6 @@ TITLE: Scheduling, code size and device errata
 STATEMENT: The OPT requirement family shall satisfy every OPT software requirement in this baseline.
 RATIONALE: Family nodes provide the Parent target for each TC-* requirement.
 SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:306
-RELATIONS:
-- TYPE: Parent
-  VALUE: ATS-09
 
 [REQUIREMENT]
 UID: TC-FAM-ELF
@@ -146,11 +96,6 @@ TITLE: ELF object format and binary utilities
 STATEMENT: The ELF requirement family shall satisfy every ELF software requirement in this baseline.
 RATIONALE: Family nodes provide the Parent target for each TC-* requirement.
 SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:320
-RELATIONS:
-- TYPE: Parent
-  VALUE: ATS-03
-- TYPE: Parent
-  VALUE: ATS-07
 
 [REQUIREMENT]
 UID: TC-FAM-LD
@@ -159,9 +104,6 @@ TITLE: Native LLD linking
 STATEMENT: The LD requirement family shall satisfy every LD software requirement in this baseline.
 RATIONALE: Family nodes provide the Parent target for each TC-* requirement.
 SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:335
-RELATIONS:
-- TYPE: Parent
-  VALUE: ATS-07
 
 [REQUIREMENT]
 UID: TC-FAM-RT
@@ -170,11 +112,6 @@ TITLE: Compiler runtime support
 STATEMENT: The RT requirement family shall satisfy every RT software requirement in this baseline.
 RATIONALE: Family nodes provide the Parent target for each TC-* requirement.
 SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:352
-RELATIONS:
-- TYPE: Parent
-  VALUE: ATS-06
-- TYPE: Parent
-  VALUE: ATS-08
 
 [REQUIREMENT]
 UID: TC-FAM-CXX
@@ -183,9 +120,6 @@ TITLE: Freestanding C++ support
 STATEMENT: The CXX requirement family shall satisfy every CXX software requirement in this baseline.
 RATIONALE: Family nodes provide the Parent target for each TC-* requirement.
 SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:352
-RELATIONS:
-- TYPE: Parent
-  VALUE: ATS-08
 
 [REQUIREMENT]
 UID: TC-FAM-DBG
@@ -194,9 +128,6 @@ TITLE: Debug information, diagnostics and tooling
 STATEMENT: The DBG requirement family shall satisfy every DBG software requirement in this baseline.
 RATIONALE: Family nodes provide the Parent target for each TC-* requirement.
 SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:368
-RELATIONS:
-- TYPE: Parent
-  VALUE: ATS-08
 
 [REQUIREMENT]
 UID: TC-FAM-QA
@@ -205,9 +136,6 @@ TITLE: Computer resource, portability and quality requirements
 STATEMENT: The QA requirement family shall satisfy every QA software requirement in this baseline.
 RATIONALE: Family nodes provide the Parent target for each TC-* requirement.
 SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:379
-RELATIONS:
-- TYPE: Parent
-  VALUE: ATS-10
 
 [REQUIREMENT]
 UID: TC-FAM-HW
@@ -216,11 +144,6 @@ TITLE: Hardware verification and integration
 STATEMENT: The HW requirement family shall satisfy every HW software requirement in this baseline.
 RATIONALE: Family nodes provide the Parent target for each TC-* requirement.
 SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:395
-RELATIONS:
-- TYPE: Parent
-  VALUE: ATS-05
-- TYPE: Parent
-  VALUE: ATS-11
 
 [REQUIREMENT]
 UID: TC-FAM-CM
@@ -229,9 +152,4 @@ TITLE: Documentation, provenance, configuration management and qualification bou
 STATEMENT: The CM requirement family shall satisfy every CM software requirement in this baseline.
 RATIONALE: Family nodes provide the Parent target for each TC-* requirement.
 SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:414
-RELATIONS:
-- TYPE: Parent
-  VALUE: ATS-00
-- TYPE: Parent
-  VALUE: ATS-12
 
