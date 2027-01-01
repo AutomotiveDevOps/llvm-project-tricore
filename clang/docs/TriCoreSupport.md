@@ -193,6 +193,53 @@ Ordinary C also gives DSP instructions: `madd` and `msub` with a 64-bit sum for
 `sum + (long long)a * b`, `extr` and `insert` for bit-fields, and `sat.b`,
 `sat.h` and `adds` for the usual ways to write saturation.
 
+## Interrupt and trap handlers
+
+An interrupt or trap saves only the upper context. The attribute of the handler
+says who saves the lower context:
+
+| Attribute | Lower context | Parameter |
+| --- | --- | --- |
+| `interrupt_handler` | The code at the vector saves it, as in iLLD and GCC | None, or one integer in `d4` from the vector |
+| `tricore_interrupt` | The handler starts with `svlcx` | None |
+| `tricore_interrupt(N)` | The handler starts with `bisr N`, which also sets the CPU priority to `N` and enables interrupts | None |
+| `tricore_trap` | The handler starts with `svlcx` | None, or the trap identification number |
+
+Each handler returns with `rslcx` and `rfe`. It must return `void`, and a program
+cannot call it directly. It stays in the object file without a reference.
+
+Use the attribute that fits the vector. If both or neither save the lower
+context, the return from the handler causes a context trap or restores the wrong
+registers. The macro `IFX_INTERRUPT` of iLLD works without changes.
+
+The attribute `interrupt` is an error. GCC gives it another convention.
+
+The compiler does not make the vector tables. This example has one vector of each
+kind. The linker script must put the sections at the addresses that `BIV` and
+`BTV` select:
+
+```c
+__attribute__((tricore_interrupt)) void timer(void) { ticks++; }
+__asm__(".section .intvec_10,\"ax\",@progbits\n"
+        "  movh.a %a14, hi:timer\n"
+        "  lea %a14, [%a14]lo:timer\n"
+        "  ji %a14\n"
+        ".text\n");
+
+__attribute__((tricore_trap)) void system_call(unsigned tin) { last = tin; }
+__asm__(".section .trapvec_6,\"ax\",@progbits\n"
+        "  movh.a %a14, hi:system_call\n"
+        "  lea %a14, [%a14]lo:system_call\n"
+        "  ji %a14\n"
+        ".text\n");
+```
+
+The vectors can change `a14`, because it is in the upper context.
+
+`rfe` returns to the instruction that caused a synchronous trap, and that
+instruction runs again. After `syscall` it returns to the next instruction. A
+handler for the trap FCU cannot return, because no context was saved.
+
 ## Inline assembly
 
 | Constraint | Operand |
@@ -245,7 +292,7 @@ the compiler can call.
 
 ## Limits
 
-- There is no attribute for interrupt or trap handlers.
+- The compiler makes no interrupt or trap vector tables.
 - C++ exceptions are off, and the target does not support them. Thread-local
   variables are an error.
 - The compiler does not use the `loop` instruction or packed arithmetic on its
