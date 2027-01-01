@@ -54,6 +54,7 @@
 #include "llvm/TargetParser/ARMTargetParser.h"
 #include "llvm/TargetParser/RISCVISAInfo.h"
 #include "llvm/TargetParser/RISCVTargetParser.h"
+#include "llvm/TargetParser/TriCoreTargetParser.h"
 #include <cstdio>
 
 #ifdef CLANG_HAVE_RLIMITS
@@ -115,6 +116,18 @@ static void ensureSufficientStack() {}
 /// Print supported cpus (or tuning cpus if Tune is set) of the given target.
 static int PrintSupportedCPUs(std::string TargetStr, bool Tune = false) {
   llvm::Triple Triple(TargetStr);
+
+  // The names of TriCore chips are not in the processor table.
+  if (Triple.getArch() == llvm::Triple::tricore) {
+    llvm::SmallVector<llvm::StringRef, 64> Values;
+    llvm::TriCore::fillValidCPUList(Values);
+    llvm::errs() << "Available CPUs for this target:\n\n";
+    for (llvm::StringRef Name : Values)
+      llvm::errs() << "\t" << Name << "\n";
+    llvm::errs() << "\nUse -mcpu or -mtune to specify the target's "
+                    "processor.\n";
+    return 0;
+  }
 
   // RISC-V has different lists of names for -mcpu/-mtune and RV32/RV64.
   // FIXME: Migrate other targets by using TargetInfo. This would fix similar

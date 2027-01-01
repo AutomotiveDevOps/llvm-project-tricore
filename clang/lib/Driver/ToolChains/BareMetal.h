@@ -56,6 +56,13 @@ public:
     return UnwindTableLevel::None;
   }
 
+  // The linker of the host cannot link for TriCore.
+  const char *getDefaultLinker() const override {
+    return getTriple().getArch() == llvm::Triple::tricore
+               ? "ld.lld"
+               : Generic_ELF::getDefaultLinker();
+  }
+
   CXXStdlibType GetDefaultCXXStdlibType() const override;
 
   RuntimeLibType GetDefaultRuntimeLibType() const override;

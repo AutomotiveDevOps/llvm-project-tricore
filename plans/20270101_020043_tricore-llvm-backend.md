@@ -55,6 +55,20 @@ First result: 831 forms, no overlapping encodings, and no difference in the bits
 | Far calls | Relative, then absolute, then a 10-byte thunk through A12 (EABI 2.5.2). FCALL never uses a thunk, because it does not save A12. |
 | Refused | `-shared`, `-pie`, shared objects, thread-local and ifunc symbols (TC-LD-011). |
 
+## Clang rules
+
+GCC 11.3.1 from `reference/`, built out of tree, is the black-box oracle. Where GCC and the EABI differ, the EABI decides.
+
+| Subject | Rule |
+|---|---|
+| CPU | `-mcpu=` or `-march=`, no default. Macros: `__tricore__`, `__TC162__`, `__TC162P__` and the chip or family name. |
+| Structures | More than 1 byte gives at least 2-byte alignment (EABI 2.1.4.2). |
+| Bit-fields | The width sets the alignment (EABI 2.1.4.3). GCC uses the declared type for widths of exactly 8 and 16. Plain integer fields are unsigned in C. |
+| Enumerations | 1, 2 or 4 bytes, sized as signed (EABI 2.1.1). GCC uses 4 bytes. The type is unsigned without a negative value, as in GCC, so that narrow bit-fields hold every value. |
+| `size_t`, `ptrdiff_t` | `unsigned long` and `long` as in GCC, because the EABI does not give them and C++ names depend on them. |
+| Arguments over 64 bits | The address of the object, and the callee copies it. GCC agrees, also for `_Complex double` and vectors. |
+| Linker | `ld.lld`. No chip selects a linker script or startup file (TC-SEL-014). |
+
 ## Build
 
 Release with assertions, `ccache` in front of `distcc`. `10.0.0.59` compiles correctly with the matching GCC 15.2 and clang 21.1.8. `10.0.0.20` is excluded: clang jobs fail and its GCC rejects the GCC 15 headers. Single object files are built to lint each edit; full builds only at milestones.
@@ -72,7 +86,7 @@ Release with assertions, `ccache` in front of `distcc`. `10.0.0.59` compiles cor
 - [x] MC: emitter, printer, parser, disassembler, fixups, ELF writer
 - [x] Codegen: calling convention, frame lowering, selection, branch relaxation
 - [x] LLD: relocations, range checks, flag merge
-- [ ] Clang: target info, driver, `-march`, `-mcpu`, `-mabi`, builtins
+- [x] Clang: target info, driver, `-march`, `-mcpu`, `-mabi`, builtins
 - [ ] compiler-rt builtins
 - [ ] DSP, FPU and atomic operations
 - [ ] LLDB: ArchSpec, ABI plugin, register context, CSA unwind, Python enabled

@@ -962,6 +962,11 @@ def err_drv_loongarch_invalid_simd_option_combination : Error<
 def err_drv_loongarch_invalid_msimd_EQ : Error<
   "invalid argument '%0' to -msimd=; must be one of: none, lsx, lasx">;
 
+def err_drv_tricore_no_cpu : Error<
+  "no TriCore CPU selected; use '-mcpu=' or '-march='">;
+def err_drv_tricore_arch_mismatch : Error<
+  "'%0' does not implement the architecture of '%1'">;
+
 def err_drv_expand_response_file : Error<
   "failed to expand response file: %0">;
 

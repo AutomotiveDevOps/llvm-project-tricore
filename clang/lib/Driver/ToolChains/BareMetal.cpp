@@ -65,6 +65,12 @@ static bool isCSKYBareMetal(const llvm::Triple &Triple) {
   return Triple.isCSKY() && Triple.getOS() == llvm::Triple::UnknownOS;
 }
 
+/// Is the triple tricore-*-none-*?
+static bool isTriCoreBareMetal(const llvm::Triple &Triple) {
+  return Triple.getArch() == llvm::Triple::tricore &&
+         Triple.getOS() == llvm::Triple::UnknownOS;
+}
+
 static bool findRISCVMultilibs(const Driver &D,
                                const llvm::Triple &TargetTriple,
                                const ArgList &Args, DetectedMultilibs &Result) {
@@ -298,7 +304,8 @@ bool BareMetal::handlesTarget(const llvm::Triple &Triple) {
   return arm::isARMEABIBareMetal(Triple) ||
          aarch64::isAArch64BareMetal(Triple) || isRISCVBareMetal(Triple) ||
          isPPCBareMetal(Triple) || isX86BareMetal(Triple) ||
-         isLoongArchBareMetal(Triple) || isCSKYBareMetal(Triple);
+         isLoongArchBareMetal(Triple) || isCSKYBareMetal(Triple) ||
+         isTriCoreBareMetal(Triple);
 }
 
 Tool *BareMetal::buildLinker() const {
@@ -325,7 +332,8 @@ ToolChain::RuntimeLibType BareMetal::GetDefaultRuntimeLibType() const {
 //       If valid, use `UNW_Libgcc`; otherwise, use `UNW_None`.
 ToolChain::UnwindLibType
 BareMetal::GetUnwindLibType(const llvm::opt::ArgList &Args) const {
-  if (getTriple().isRISCV() || getTriple().isCSKY())
+  if (getTriple().isRISCV() || getTriple().isCSKY() ||
+      isTriCoreBareMetal(getTriple()))
     return ToolChain::UNW_None;
 
   return ToolChain::GetUnwindLibType(Args);

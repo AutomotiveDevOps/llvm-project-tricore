@@ -16,6 +16,7 @@
 #include "Arch/RISCV.h"
 #include "Arch/Sparc.h"
 #include "Arch/SystemZ.h"
+#include "Arch/TriCore.h"
 #include "Hexagon.h"
 #include "PS4CPU.h"
 #include "ToolChains/Cuda.h"
@@ -185,8 +186,9 @@ static bool addExceptionArgs(const ArgList &Args, types::ID InputType,
   }
 
   if (types::isCXX(InputType)) {
-    // Disable C++ EH by default on XCore, PS4/PS5 and GPU targets.
+    // Disable C++ EH by default on TriCore, XCore, PS4/PS5 and GPU targets.
     bool CXXExceptionsEnabled = Triple.getArch() != llvm::Triple::xcore &&
+                                Triple.getArch() != llvm::Triple::tricore &&
                                 !Triple.isPS() && !Triple.isDriverKit() &&
                                 !(Triple.isGPU() && !IsDeviceOffloadAction);
     Arg *ExceptionArg = Args.getLastArg(
@@ -1722,6 +1724,11 @@ void Clang::RenderTargetOptions(const llvm::Triple &EffectiveTriple,
   case llvm::Triple::x86:
   case llvm::Triple::x86_64:
     AddX86TargetArgs(Args, CmdArgs);
+    break;
+
+  case llvm::Triple::tricore:
+    tricore::addTriCoreTargetArgs(TC.getDriver(), Args, CmdArgs,
+                                  /*ForAssembler=*/false);
     break;
 
   case llvm::Triple::lanai:
@@ -7770,9 +7777,12 @@ void Clang::ConstructJob(Compilation &C, const JobAction &JA,
                        (RTTIMode == ToolChain::RM_Disabled)))
     CmdArgs.push_back("-fno-rtti");
 
-  // -fshort-enums=0 is default for all architectures except Hexagon and z/OS.
+  // -fshort-enums=0 is default for all architectures except Hexagon, TriCore
+  // and z/OS.
   if (Args.hasFlag(options::OPT_fshort_enums, options::OPT_fno_short_enums,
-                   TC.getArch() == llvm::Triple::hexagon || Triple.isOSzOS()))
+                   TC.getArch() == llvm::Triple::hexagon ||
+                       TC.getArch() == llvm::Triple::tricore ||
+                       Triple.isOSzOS()))
     CmdArgs.push_back("-fshort-enums");
 
   RenderCharacterOptions(Args, AuxTriple ? *AuxTriple : RawTriple, CmdArgs);
@@ -8240,8 +8250,12 @@ void Clang::ConstructJob(Compilation &C, const JobAction &JA,
   Args.addOptInFlag(CmdArgs, options::OPT_fcommon, options::OPT_fno_common);
 
   // -fsigned-bitfields is default, and clang doesn't yet support
-  // -funsigned-bitfields.
-  if (!Args.hasFlag(options::OPT_fsigned_bitfields,
+  // -funsigned-bitfields. The TriCore EABI has unsigned bit-fields.
+  if (TC.getArch() == llvm::Triple::tricore) {
+    if (Args.hasFlag(options::OPT_funsigned_bitfields,
+                     options::OPT_fsigned_bitfields, true))
+      CmdArgs.push_back("-funsigned-bitfields");
+  } else if (!Args.hasFlag(options::OPT_fsigned_bitfields,
                     options::OPT_funsigned_bitfields, true))
     D.Diag(diag::warn_drv_clang_unsupported)
         << Args.getLastArg(options::OPT_funsigned_bitfields)->getAsString(Args);
@@ -9684,6 +9698,10 @@ void ClangAs::ConstructJob(Compilation &C, const JobAction &JA,
       CmdArgs.push_back("-mllvm");
       CmdArgs.push_back("-aarch64-mark-bti-property");
     }
+    break;
+
+  case llvm::Triple::tricore:
+    tricore::addTriCoreTargetArgs(D, Args, CmdArgs, /*ForAssembler=*/true);
     break;
 
   case llvm::Triple::loongarch32:
