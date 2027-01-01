@@ -312,6 +312,8 @@ static void shorten(MCInst &Inst) {
     return;
   case RET_SYS:
     return Replace(RET_SR, {});
+  case RFE_SYS:
+    return Replace(RFE_SR, {});
   case JI_RR:
     return Replace(JI_SR, {0});
   case J_B:

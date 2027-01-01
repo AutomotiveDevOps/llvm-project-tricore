@@ -19,6 +19,7 @@
 #include "TriCoreFrameLowering.h"
 #include "MCTargetDesc/TriCoreMCTargetDesc.h"
 #include "TriCoreInstrInfo.h"
+#include "TriCoreMachineFunctionInfo.h"
 #include "TriCoreSubtarget.h"
 #include "llvm/CodeGen/MachineFrameInfo.h"
 #include "llvm/CodeGen/MachineFunction.h"
@@ -42,6 +43,48 @@ bool TriCoreFrameLowering::hasReservedCallFrame(
   return !MF.getFrameInfo().hasVarSizedObjects();
 }
 
+// SVLCX, BISR and RSLCX name all registers of the lower context. Their values
+// belong to the interrupted code, or nobody needs them.
+static void ignoreRegisterValues(MachineInstr &MI) {
+  for (MachineOperand &MO : MI.implicit_operands())
+    if (MO.isUse())
+      MO.setIsUndef();
+}
+
+// An interrupt or trap saves only the upper context.
+//
+// Reference: plans/20270101_020043_tricore-llvm-backend.md, "Interrupt and trap
+// handlers"; volume 1 of the core architecture manual, 5.1.3 and 6.2.5;
+// TC-ABI-013.
+static void saveLowerContext(MachineFunction &MF, MachineBasicBlock &MBB,
+                             MachineBasicBlock::iterator I) {
+  using Kind = TriCoreMachineFunctionInfo::HandlerKind;
+  const TargetInstrInfo &TII = *MF.getSubtarget().getInstrInfo();
+  Kind Handler = MF.getInfo<TriCoreMachineFunctionInfo>()->getHandlerKind();
+  if (Handler != Kind::Interrupt && Handler != Kind::Trap)
+    return;
+
+  const Function &F = MF.getFunction();
+  bool HasPriority = F.hasFnAttribute("interrupt-priority");
+  MachineInstrBuilder Save =
+      BuildMI(MBB, I, DebugLoc(),
+              TII.get(HasPriority ? TriCore::BISR_SC : TriCore::SVLCX_SYS));
+  if (HasPriority)
+    Save.addImm(F.getFnAttributeAsParsedInteger("interrupt-priority"));
+  Save.setMIFlag(MachineInstr::FrameSetup);
+  ignoreRegisterValues(*Save);
+
+  // The hardware gives the trap identification number in D15. The function
+  // expects its first argument in D4.
+  if (Handler == Kind::Trap && MBB.isLiveIn(TriCore::D4)) {
+    BuildMI(MBB, I, DebugLoc(), TII.get(TriCore::MOV_RR_DD), TriCore::D4)
+        .addReg(TriCore::D15)
+        .setMIFlag(MachineInstr::FrameSetup);
+    MBB.removeLiveIn(TriCore::D4);
+    MBB.addLiveIn(TriCore::D15);
+  }
+}
+
 void TriCoreFrameLowering::emitPrologue(MachineFunction &MF,
                                         MachineBasicBlock &MBB) const {
   const MachineFrameInfo &MFI = MF.getFrameInfo();
@@ -50,6 +93,7 @@ void TriCoreFrameLowering::emitPrologue(MachineFunction &MF,
   const TriCoreRegisterInfo &TRI = TII.getRegisterInfo();
   MachineBasicBlock::iterator I = MBB.begin();
   DebugLoc DL;
+  saveLowerContext(MF, MBB, I);
   auto Build = [&](unsigned Opcode, Register Dest) {
     return BuildMI(MBB, I, DL, TII.get(Opcode), Dest)
         .setMIFlag(MachineInstr::FrameSetup);
@@ -116,6 +160,24 @@ void TriCoreFrameLowering::emitPrologue(MachineFunction &MF,
   }
   if (TRI.hasBasePointer(MF))
     Build(TriCore::MOV_AA_RR, TRI.getBaseRegister()).addReg(TriCore::A10);
+}
+
+// RET and RFE restore the stack pointer. A handler must first restore the lower
+// context, whoever saved it.
+void TriCoreFrameLowering::emitEpilogue(MachineFunction &MF,
+                                        MachineBasicBlock &MBB) const {
+  if (!MF.getInfo<TriCoreMachineFunctionInfo>()->isHandler())
+    return;
+  const TargetInstrInfo &TII = *MF.getSubtarget().getInstrInfo();
+  MachineBasicBlock::iterator Return = MBB.getFirstTerminator();
+  assert(Return != MBB.end() && Return->isReturn() && "no return");
+  MachineInstr *Restore =
+      BuildMI(MBB, Return, Return->getDebugLoc(), TII.get(TriCore::RSLCX_SYS))
+          .setMIFlag(MachineInstr::FrameDestroy);
+  ignoreRegisterValues(*Restore);
+  BuildMI(MBB, Return, Return->getDebugLoc(), TII.get(TriCore::RFE_SYS))
+      .setMIFlag(MachineInstr::FrameDestroy);
+  MBB.erase(Return);
 }
 
 StackOffset

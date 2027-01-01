@@ -22,9 +22,7 @@ public:
                             /*TransientStackAlignment=*/Align(8)) {}
 
   void emitPrologue(MachineFunction &MF, MachineBasicBlock &MBB) const override;
-  // RET restores the stack pointer of the caller.
-  void emitEpilogue(MachineFunction &MF,
-                    MachineBasicBlock &MBB) const override {}
+  void emitEpilogue(MachineFunction &MF, MachineBasicBlock &MBB) const override;
 
   bool hasReservedCallFrame(const MachineFunction &MF) const override;
   MachineBasicBlock::iterator

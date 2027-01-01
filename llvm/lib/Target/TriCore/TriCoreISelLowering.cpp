@@ -222,6 +222,36 @@ static bool RetCC_TriCore(unsigned ValNo, MVT ValVT, MVT LocVT,
   return false;
 }
 
+// Nobody passes arguments to a handler or takes its result. The only argument
+// is the trap identification number.
+//
+// Reference: plans/20270101_020043_tricore-llvm-backend.md, "Interrupt and trap
+// handlers"; TC-ABI-012.
+static void checkHandler(const MachineFunction &MF) {
+  using Kind = TriCoreMachineFunctionInfo::HandlerKind;
+  const Function &F = MF.getFunction();
+  Kind Handler = MF.getInfo<TriCoreMachineFunctionInfo>()->getHandlerKind();
+  if (Handler == Kind::None)
+    return;
+  auto Error = [&](const char *Message) {
+    F.getContext().diagnose(DiagnosticInfoUnsupported(F, Message));
+  };
+  if (Handler == Kind::Invalid)
+    return Error("unknown value of the attribute \"interrupt\"");
+  unsigned MaxArgs = Handler == Kind::Interrupt ? 0 : 1;
+  if (!F.getReturnType()->isVoidTy() || F.isVarArg() ||
+      F.arg_size() > MaxArgs || any_of(F.args(), [](const Argument &Arg) {
+        return !Arg.getType()->isIntegerTy() ||
+               Arg.getType()->getIntegerBitWidth() > 32;
+      }))
+    Error("a handler must return void and can only have the trap "
+          "identification number as an argument");
+  if (F.hasFnAttribute("interrupt-priority") &&
+      (Handler != Kind::Interrupt ||
+       F.getFnAttributeAsParsedInteger("interrupt-priority", 256) > 255))
+    Error("invalid interrupt priority");
+}
+
 SDValue TriCoreTargetLowering::LowerFormalArguments(
     SDValue Chain, CallingConv::ID CC, bool IsVarArg,
     const SmallVectorImpl<ISD::InputArg> &Ins, const SDLoc &DL,
@@ -234,6 +264,7 @@ SDValue TriCoreTargetLowering::LowerFormalArguments(
     DAG.getContext()->diagnose(DiagnosticInfoUnsupported(
         MF.getFunction(), "exception handling is not supported",
         DL.getDebugLoc()));
+  checkHandler(MF);
 
   SmallVector<CCValAssign, 16> Locs;
   CCState State(CC, IsVarArg, MF, Locs, *DAG.getContext());
