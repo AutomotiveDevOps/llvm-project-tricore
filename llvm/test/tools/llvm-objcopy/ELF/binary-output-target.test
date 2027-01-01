@@ -48,6 +48,9 @@
 # RUN: llvm-objcopy -I binary -O elf32-hexagon %t.txt %t.hexagon.o
 # RUN: llvm-readobj --file-headers %t.hexagon.o | FileCheck %s --check-prefixes=CHECK,LE,HEXAGON,32
 
+# RUN: llvm-objcopy -I binary -O elf32-tricore %t.txt %t.tricore.o
+# RUN: llvm-readobj --file-headers %t.tricore.o | FileCheck %s --check-prefixes=CHECK,LE,TRICORE,32
+
 # RUN: llvm-objcopy -I binary -O elf32-loongarch %t.txt %t.la32.o
 # RUN: llvm-readobj --file-headers %t.la32.o | FileCheck %s --check-prefixes=CHECK,LE,LA32,32
 
@@ -77,6 +80,7 @@
 # SPARC-SAME:   sparc
 # SPARCEL-SAME: sparc
 # S390X-SAME:   s390
+# TRICORE-SAME: tricore
 # X86-64-SAME:  x86-64
 # AMDGPU-SAME:  amdgpu
 
@@ -96,6 +100,7 @@
 # SPARC-NEXT:   Arch: sparc{{$}}
 # SPARCEL-NEXT: Arch: sparcel
 # S390X-NEXT:   Arch: s390x
+# TRICORE-NEXT: Arch: tricore
 # X86-64-NEXT:  Arch: x86_64
 ## When converting from binary, e_flags is 0 (no EF_AMDGPU_MACH value set),
 ## so llvm-readobj reports Arch: unknown. This is intentional.
@@ -135,6 +140,7 @@
 # SPARC-NEXT:     Machine: EM_SPARC (0x2)
 # SPARCEL-NEXT:   Machine: EM_SPARC (0x2)
 # S390X-NEXT:     Machine: EM_S390 (0x16)
+# TRICORE-NEXT: Machine: EM_TRICORE (0x2C)
 # X86-64-NEXT:    Machine: EM_X86_64 (0x3E)
 # AMDGPU-NEXT:    Machine: EM_AMDGPU (0xE0)
 

@@ -299,6 +299,8 @@ static const StringMap<MachineInfo> TargetMap{
     {"elf64-s390", {ELF::EM_S390, true, false}},
     // AMDGPU
     {"elf64-amdgpu", {ELF::EM_AMDGPU, true, true}},
+    // TriCore
+    {"elf32-tricore", {ELF::EM_TRICORE, false, true}},
 };
 
 static Expected<TargetInfo>
