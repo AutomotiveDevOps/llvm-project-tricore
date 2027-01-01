@@ -1,0 +1,329 @@
+[DOCUMENT]
+TITLE: Documentation, provenance, configuration management and qualification boundary
+UID: DOC-TC-CM
+VERSION: 0.1.0
+DATE: 2027-01-01
+OPTIONS:
+  MARKUP: Markdown
+
+[GRAMMAR]
+IMPORT_FROM_FILE: grammar.sgra
+
+[REQUIREMENT]
+UID: TC-CM-001
+STATUS: Proposed
+TITLE: Establish license provenance for all added source, generated tables, tests and imported artifacts.
+STATEMENT: The toolchain shall establish license provenance for all added source, generated tables, tests and imported artifacts.
+GATE: G0
+METHOD: I
+ACCEPTANCE_FACTOR: >>>
+Every imported item has license and origin; incompatible GPL implementation code is not incorporated into Apache-licensed LLVM source.
+<<<
+AF_UID: AF-TC-CM-001
+REFERENCE: R14,R17
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:418
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-CM
+- TYPE: Parent
+  VALUE: TC-GATE-G0
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: ATS-12
+- TYPE: Parent
+  VALUE: R14
+- TYPE: Parent
+  VALUE: R17
+
+[REQUIREMENT]
+UID: TC-CM-002
+STATUS: Proposed
+TITLE: Use external GNU tools as independently invoked validation oracles, not as undocumented source donors.
+STATEMENT: >>>
+The toolchain shall use external GNU tools as independently invoked validation oracles, not as undocumented source donors.
+<<<
+GATE: G0
+METHOD: I
+ACCEPTANCE_FACTOR: Build dependency and source audit demonstrates separation; test fixture licenses are reviewed.
+AF_UID: AF-TC-CM-002
+REFERENCE: R13,R17
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:419
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-CM
+- TYPE: Parent
+  VALUE: TC-GATE-G0
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: ATS-12
+- TYPE: Parent
+  VALUE: R13
+- TYPE: Parent
+  VALUE: R17
+
+[REQUIREMENT]
+UID: TC-CM-003
+STATUS: Proposed
+TITLE: Associate implementation changes with stable requirement identifiers and exact source references.
+STATEMENT: The toolchain shall associate implementation changes with stable requirement identifiers and exact source references.
+GATE: G1
+METHOD: I,T
+ACCEPTANCE_FACTOR: >>>
+Each target-specific commit or linked change record includes `Req:` and `Reference:` metadata; generated-source provenance retained.
+<<<
+AF_UID: AF-TC-CM-003
+REFERENCE: R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:420
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-CM
+- TYPE: Parent
+  VALUE: TC-GATE-G1
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: ATS-12
+- TYPE: Parent
+  VALUE: R20
+
+[REQUIREMENT]
+UID: TC-CM-004
+STATUS: Proposed
+TITLE: Make generated artifacts reproducible from versioned source records and scripts.
+STATEMENT: The toolchain shall make generated artifacts reproducible from versioned source records and scripts.
+GATE: G1
+METHOD: T
+ACCEPTANCE_FACTOR: Regeneration followed by diff produces no unexplained changes; hashes and tool versions are recorded.
+AF_UID: AF-TC-CM-004
+REFERENCE: R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:421
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-CM
+- TYPE: Parent
+  VALUE: TC-GATE-G1
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: ATS-12
+- TYPE: Parent
+  VALUE: R20
+
+[REQUIREMENT]
+UID: TC-CM-005
+STATUS: Proposed
+TITLE: Provide build, use, target naming, ABI, limitations and test documentation for the Linux command-line workflow.
+STATEMENT: >>>
+The toolchain shall provide build, use, target naming, ABI, limitations and test documentation for the Linux command-line workflow.
+<<<
+GATE: G2
+METHOD: D,I
+ACCEPTANCE_FACTOR: An independent clean-host run follows instructions to compile and inspect a reference program.
+AF_UID: AF-TC-CM-005
+REFERENCE: R11,R19,R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:422
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-CM
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: ATS-12
+- TYPE: Parent
+  VALUE: R11
+- TYPE: Parent
+  VALUE: R19
+- TYPE: Parent
+  VALUE: R20
+
+[REQUIREMENT]
+UID: TC-CM-006
+STATUS: Proposed
+TITLE: Provide example startup, linker, compile, link and image-conversion commands for both hardware fixtures.
+STATEMENT: >>>
+The toolchain shall provide example startup, linker, compile, link and image-conversion commands for both hardware fixtures.
+<<<
+GATE: G3
+METHOD: T
+ACCEPTANCE_FACTOR: Fresh clone builds both examples without Eclipse, proprietary IDE or unstated path configuration.
+AF_UID: AF-TC-CM-006
+REFERENCE: R16,R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:423
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-CM
+- TYPE: Parent
+  VALUE: TC-GATE-G3
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: ATS-12
+- TYPE: Parent
+  VALUE: R16
+- TYPE: Parent
+  VALUE: R20
+
+[REQUIREMENT]
+UID: TC-CM-007
+STATUS: Proposed
+TITLE: Provide a versioned release manifest, SBOM or equivalent dependency inventory, test results and artifact hashes.
+STATEMENT: >>>
+The toolchain shall provide a versioned release manifest, SBOM or equivalent dependency inventory, test results and artifact hashes.
+<<<
+GATE: G4
+METHOD: I,T
+ACCEPTANCE_FACTOR: Release package is independently auditable and verifies checksum and dependency metadata.
+AF_UID: AF-TC-CM-007
+REFERENCE: R17,R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:424
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-CM
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: ATS-12
+- TYPE: Parent
+  VALUE: R17
+- TYPE: Parent
+  VALUE: R20
+
+[REQUIREMENT]
+UID: TC-CM-008
+STATUS: Proposed
+TITLE: Separate functional correctness evidence from tool qualification evidence.
+STATEMENT: The toolchain shall separate functional correctness evidence from tool qualification evidence.
+GATE: G4
+METHOD: I
+ACCEPTANCE_FACTOR: >>>
+Release documentation states no ISO 26262 qualification or ASIL capability claim for compiler unless supported by a separately approved qualification process.
+<<<
+AF_UID: AF-TC-CM-008
+REFERENCE: R18,R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:425
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-CM
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: ATS-12
+- TYPE: Parent
+  VALUE: R18
+- TYPE: Parent
+  VALUE: R20
+
+[REQUIREMENT]
+UID: TC-CM-009
+STATUS: Proposed
+TITLE: Preserve requirements, tests, configuration and anomaly records suitable for later tool-confidence evaluation.
+STATEMENT: >>>
+The toolchain shall preserve requirements, tests, configuration and anomaly records suitable for later tool-confidence evaluation.
+<<<
+GATE: G4
+METHOD: I
+ACCEPTANCE_FACTOR: Trace report links requirements, implementation, verification evidence, environment and unresolved anomalies.
+AF_UID: AF-TC-CM-009
+REFERENCE: R18,R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:426
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-CM
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: ATS-12
+- TYPE: Parent
+  VALUE: R18
+- TYPE: Parent
+  VALUE: R20
+
+[REQUIREMENT]
+UID: TC-CM-010
+STATUS: Proposed
+TITLE: Meet applicable LLVM experimental target submission requirements, including maintainers, documentation, testing and RFC.
+STATEMENT: >>>
+The toolchain shall meet applicable LLVM experimental target submission requirements, including maintainers, documentation, testing and RFC.
+<<<
+GATE: G5
+METHOD: I,T
+ACCEPTANCE_FACTOR: >>>
+Upstream readiness checklist is reviewed against pinned/current developer policy; submission materials and public CI evidence are available.
+<<<
+AF_UID: AF-TC-CM-010
+REFERENCE: R08
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:427
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-CM
+- TYPE: Parent
+  VALUE: TC-GATE-G5
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: ATS-12
+- TYPE: Parent
+  VALUE: R08
+
+[REQUIREMENT]
+UID: TC-CM-011
+STATUS: Proposed
+TITLE: Minimize changes to generic LLVM components and explain all required changes outside target-owned directories.
+STATEMENT: >>>
+The toolchain shall minimize changes to generic LLVM components and explain all required changes outside target-owned directories.
+<<<
+GATE: G5
+METHOD: I,T
+ACCEPTANCE_FACTOR: Review report documents rationale, affected targets and cross-target regression coverage for each generic change.
+AF_UID: AF-TC-CM-011
+REFERENCE: R08,R19
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:428
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-CM
+- TYPE: Parent
+  VALUE: TC-GATE-G5
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: ATS-12
+- TYPE: Parent
+  VALUE: R08
+- TYPE: Parent
+  VALUE: R19
+
+[REQUIREMENT]
+UID: TC-CM-012
+STATUS: Proposed
+TITLE: Define maintainership, regression triage and support commitments for the proposed upstream target.
+STATEMENT: The toolchain shall define maintainership, regression triage and support commitments for the proposed upstream target.
+GATE: G5
+METHOD: I
+ACCEPTANCE_FACTOR: >>>
+Named maintainer or maintainer group and CI/issue ownership are documented; upstream acceptance is not represented as guaranteed.
+<<<
+AF_UID: AF-TC-CM-012
+REFERENCE: R08
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:429
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-CM
+- TYPE: Parent
+  VALUE: TC-GATE-G5
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: ATS-12
+- TYPE: Parent
+  VALUE: R08
+
