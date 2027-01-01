@@ -14,7 +14,7 @@ Requirements: `reqs/sss/*.sdoc`.
 | 5 | No CPU given | Error (TC-SEL-003). |
 | 6 | ABI | EABI v2.9 (2014-06) in `reference/`. It replaces v2.3; the relocation numbers are the same. |
 | 7 | GNU tools | Build and run as an external oracle. No GPL source is copied (TC-CM-001, TC-CM-002). |
-| 8 | Emulator | QEMU TriCore from the Ubuntu package. |
+| 8 | Emulator | `tricore-sim` of the project tricore-rs. It replaces QEMU, by decision of the user on 2027-01-01. |
 | 9 | distcc | All usable hosts. See "Build". |
 | 10 | Branch | `tricore-backend`. |
 | 11 | Order | MC, codegen, LLD, Clang, DSP/runtime, and LLDB with Python. |
@@ -87,7 +87,7 @@ GCC 11.3.1 from `reference/`, built out of tree, is the black-box oracle. Where 
 | Atomic widths | 1, 2 and 4 bytes, lock-free, with CMPSWAP.W, SWAP.W and SWAPMSK.W on the aligned word. 8 bytes call the program's functions. |
 | Memory order | DSYNC before a release, after an acquire, and both for sequentially consistent (TC-EXT-010). Shared objects must be in non-cached memory. |
 | DSP | Generic lowering for MADD/MSUB with a 64-bit sum, EXTR, INSERT and saturation. 240 builtins generated from the inventory by `gen_dsp_builtins.py`. PACK has none, because it reads PSW.C. |
-| Evidence | The results of 237 DSP builtins match the operation text of volume 2 on QEMU. QSEED.F is checked for special values only. FTOQ31, FTOQ31Z and Q31TOF are verified only for selection and encoding, because QEMU does not implement them (TC-QLF-016). |
+| Evidence | The results of all 240 DSP builtins match the operation text of volume 2 on the simulator. QSEED.F is checked for special values only (TC-QLF-016). |
 | Later | The LOOP instruction (TC-CG-015), vectorization to packed types, and atomic stress tests on several cores (TC-EXT-012). |
 
 ## LLDB rules
@@ -101,7 +101,7 @@ GCC 11.3.1 from `reference/`, built out of tree, is the black-box oracle. Where 
 | Damaged lists | The backtrace ends if the list returns to the same CSA within four steps. Longer loops end at the maximum backtrace depth. |
 | Function calls | Not available in expressions, because RET needs a context that only CALL saves (TC-ABI-017). |
 | Python | On, with SWIG 4. |
-| Register order | The built-in order is that of the stub of QEMU 10.2.1, checked for every register. |
+| Register order | The built-in order is that of the stubs of tricore-sim and QEMU 10.2.1. |
 
 ## Interrupt and trap handlers
 
@@ -118,21 +118,22 @@ An interrupt and a trap save only the upper context (volume 1, 5.1.3 and 6.2.5).
 - `interrupt` is an error. In GCC it returns with `ji %a11` to code at the vector, which neither RET nor RFE can replace.
 - The compiler makes no vector tables. Their addresses depend on BIV, BTV and the linker script.
 - FCU traps cannot return, because no context was saved (volume 1, 6.1.5).
-- Result: `check_handlers.py`, seeds 0 to 15 and 100 to 109 at four levels: 11,504 emulated interrupts and traps, 11,264 system calls, no failure. Handlers that do not save the lower context fail the test.
-- QEMU 10.2.1 loses D15 and leaves ICR.IE set at a trap. The test allows for both.
+- Result: `check_handlers.py`, seeds 0 to 19, and 200 to 209 with `-flto`, at four levels: 8,170 interrupts and 12,352 traps, no failure. Handlers that do not save the lower context fail the test.
 
-## QEMU tests
+## Execution tests
 
 | Subject | Rule |
 |---|---|
-| Emulator | QEMU 10.2.1 of Ubuntu, machine `tricore_testboard`, CPU `tc37x`. It is unpacked in `build/qemu` and not installed. |
-| Start | `llvm/utils/TriCore/qemu/crt0.S` and `qemu.ld`. The exit code is the result of `main`, or the trap class and TIN. |
-| Oracle | The same C on the host. `run_differential.py` can add GCC, to separate errors of Clang from errors of QEMU (TC-QLF-002). |
+| Simulator | `tricore-sim` of tricore-rs, commit `c8e15f0`, board KIT_A2G_TC375_LITE. It is built in `build/tricore-rs`. |
+| Start | `llvm/utils/TriCore/sim/crt0.S` and `tc375.ld`. The exit code is the result of `main`, or the trap class and TIN. |
+| Oracle | The same C on the host. `run_differential.py` can add GCC, to separate errors of Clang from errors of the simulator (TC-QLF-002). |
 | Programs | Reproducible from a seed (TC-QA-007). |
 | DSP | `check_dsp_builtins.py` translates the operation text of volume 2. The manual has errors in the text of EQ.W (`?` for `:`) and EQANY.H (one halfword twice). The description of the instruction decides. |
-| Result | C: seeds 1000 to 10999 at two levels. Float: seeds 100 to 1599 at three levels. GCC and Clang: seeds 30000 to 30499. No unexplained mismatch. Float seed 371 depended on the sign of a NaN result, which LLVM does not define, and the generator now avoids it. |
-| Not in QEMU | CACHEI.I (3 forms), FTOQ31, FTOQ31Z, Q31TOF and WAIT raise an illegal opcode trap. An access to an unmapped address does not trap. |
-| Not covered | Interrupts, other cores, caches, memory protection, timing and peripherals. They need the SIL or hardware (TC-HW-012). |
+| Handlers | `check_handlers.py` requests interrupts from the interrupt router (SRC_GPSR00) at random instructions. Traps come from SYSCALL. |
+| Result | C: seeds 1000 to 10999 at two levels, 20,000 runs. Float: seeds 100 to 1599 at three levels, 4,392 runs. GCC and Clang: seeds 30000 to 30199, 338 runs, and 62 GCC programs with an undefined result. DSP: 240 builtins, 240,000 results. No mismatch. |
+| Stack | Seed 9541 first overflowed the 240 KB data memory, because its arrays need 276 KB. The generator now limits them to 180 KB. The 231 programs of the C run that this changed were run again. |
+| GCC | GCC 11.3.0 uses EXTR.U with position + width > 32, which volume 2 leaves undefined. The simulator stops there. Clang does not do this. |
+| Not covered | Several CPUs, caches, memory protection, timing and peripherals. They need the SIL or hardware (TC-HW-012). The simulator was never compared with hardware. |
 
 ## Build
 
@@ -166,3 +167,4 @@ An interrupt and a trap save only the upper context (volume 1, 5.1.3 and 6.2.5).
 - [x] DSP, FPU and atomic operations
 - [x] LLDB: ArchSpec, ABI plugin, register context, CSA unwind, Python enabled
 - [x] QEMU execution tests and differential tests
+- [x] Execution tests on tricore-sim instead of QEMU
