@@ -1,0 +1,219 @@
+[DOCUMENT]
+TITLE: Referenced documents
+UID: DOC-REF
+VERSION: 0.1.0
+DATE: 2027-01-01
+OPTIONS:
+  MARKUP: Markdown
+
+[GRAMMAR]
+IMPORT_FROM_FILE: grammar.sgra
+
+[REQUIREMENT]
+UID: R01
+STATUS: Proposed
+TITLE: Infineon TriCore TC1.6.2 Core Architecture Manual, Volume 1, V1.2.2, 2020-01-15
+STATEMENT: >>>
+The project shall use R01 as a referenced source: Infineon TriCore TC1.6.2 Core Architecture Manual, Volume 1, V1.2.2, 2020-01-15
+<<<
+COMMENT: Primary architecture reference, cover verified
+ACCEPTANCE_FACTOR: Primary architecture reference, cover verified
+REFERENCE: R01
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:72
+
+[REQUIREMENT]
+UID: R02
+STATUS: Proposed
+TITLE: Infineon TC3xx manuals index, Architecture Volume 2
+STATEMENT: The project shall use R02 as a referenced source: Infineon TC3xx manuals index, Architecture Volume 2
+COMMENT: >>>
+Primary ISA reference; index verified, direct PDF not retrievable during this drafting session; acquisition and revision confirmation are G0 blockers
+<<<
+ACCEPTANCE_FACTOR: >>>
+Primary ISA reference; index verified, direct PDF not retrievable during this drafting session; acquisition and revision confirmation are G0 blockers
+<<<
+REFERENCE: R02
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:73
+
+[REQUIREMENT]
+UID: R03
+STATUS: Proposed
+TITLE: TriCore Embedded Applications Binary Interface (EABI), v2.3, February 2007
+STATEMENT: >>>
+The project shall use R03 as a referenced source: TriCore Embedded Applications Binary Interface (EABI), v2.3, February 2007
+<<<
+COMMENT: Historical primary ABI specification, third-party mirror; confirm newer extensions and provenance
+ACCEPTANCE_FACTOR: Historical primary ABI specification, third-party mirror; confirm newer extensions and provenance
+REFERENCE: R03
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:74
+
+[REQUIREMENT]
+UID: R04
+STATUS: Proposed
+TITLE: TC3xx CPU subsystem
+STATEMENT: The project shall use R04 as a referenced source: TC3xx CPU subsystem
+COMMENT: TC1.6.2P implementation details
+ACCEPTANCE_FACTOR: TC1.6.2P implementation details
+REFERENCE: R04
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:75
+
+[REQUIREMENT]
+UID: R05
+STATUS: Proposed
+TITLE: TC3xx device manual and appendices index
+STATEMENT: The project shall use R05 as a referenced source: TC3xx device manual and appendices index
+COMMENT: Device-specific configuration and memory maps
+ACCEPTANCE_FACTOR: Device-specific configuration and memory maps
+REFERENCE: R05
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:76
+
+[REQUIREMENT]
+UID: R06
+STATUS: Proposed
+TITLE: TC3xx datasheets and product portfolio
+STATEMENT: The project shall use R06 as a referenced source: TC3xx datasheets and product portfolio
+COMMENT: Device inventory and CPU identification
+ACCEPTANCE_FACTOR: Device inventory and CPU identification
+REFERENCE: R06
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:77
+
+[REQUIREMENT]
+UID: R07
+STATUS: Proposed
+TITLE: TC3xx device errata
+STATEMENT: The project shall use R07 as a referenced source: TC3xx device errata
+COMMENT: Public errata; some further material may require access approval
+ACCEPTANCE_FACTOR: Public errata; some further material may require access approval
+REFERENCE: R07
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:78
+
+[REQUIREMENT]
+UID: R08
+STATUS: Proposed
+TITLE: LLVM Developer Policy, Coding Standards
+STATEMENT: The project shall use R08 as a referenced source: LLVM Developer Policy, Coding Standards
+COMMENT: Upstream expectations; pin revisions at G0
+ACCEPTANCE_FACTOR: Upstream expectations; pin revisions at G0
+REFERENCE: R08
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:79
+
+[REQUIREMENT]
+UID: R09
+STATUS: Proposed
+TITLE: Writing an LLVM Backend, LLVM Language Reference, Code Generator
+STATEMENT: The project shall use R09 as a referenced source: Writing an LLVM Backend, LLVM Language Reference, Code Generator
+COMMENT: LLVM architecture and IR contracts
+ACCEPTANCE_FACTOR: LLVM architecture and IR contracts
+REFERENCE: R09
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:80
+
+[REQUIREMENT]
+UID: R10
+STATUS: Proposed
+TITLE: LLVM Testing Guide, LLVM test-suite
+STATEMENT: The project shall use R10 as a referenced source: LLVM Testing Guide, LLVM test-suite
+COMMENT: Regression infrastructure
+ACCEPTANCE_FACTOR: Regression infrastructure
+REFERENCE: R10
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:81
+
+[REQUIREMENT]
+UID: R11
+STATUS: Proposed
+TITLE: Clang cross-compilation documentation
+STATEMENT: The project shall use R11 as a referenced source: Clang cross-compilation documentation
+COMMENT: Driver convention reference
+ACCEPTANCE_FACTOR: Driver convention reference
+REFERENCE: R11
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:82
+
+[REQUIREMENT]
+UID: R12
+STATUS: Proposed
+TITLE: System V ELF specification, DWARF standards
+STATEMENT: The project shall use R12 as a referenced source: System V ELF specification, DWARF standards
+COMMENT: Generic binary and debug formats; TriCore-specific portions governed by R03 and approved extensions
+ACCEPTANCE_FACTOR: Generic binary and debug formats; TriCore-specific portions governed by R03 and approved extensions
+REFERENCE: R12
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:83
+
+[REQUIREMENT]
+UID: R13
+STATUS: Proposed
+TITLE: NoMore201 TriCore GCC toolchain
+STATEMENT: The project shall use R13 as a referenced source: NoMore201 TriCore GCC toolchain
+COMMENT: External GNU compiler, assembler, linker and debugger oracle; pin binary and sources
+ACCEPTANCE_FACTOR: External GNU compiler, assembler, linker and debugger oracle; pin binary and sources
+REFERENCE: R13
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:84
+
+[REQUIREMENT]
+UID: R14
+STATUS: Proposed
+TITLE: tricore-oss, LLVM fork
+STATEMENT: The project shall use R14 as a referenced source: tricore-oss, LLVM fork
+COMMENT: Candidate existing implementation; audit license and functionality before reuse
+ACCEPTANCE_FACTOR: Candidate existing implementation; audit license and functionality before reuse
+REFERENCE: R14
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:85
+
+[REQUIREMENT]
+UID: R15
+STATUS: Proposed
+TITLE: QEMU TriCore target
+STATEMENT: The project shall use R15 as a referenced source: QEMU TriCore target
+COMMENT: Optional independent execution oracle; validate exact ISA coverage first
+ACCEPTANCE_FACTOR: Optional independent execution oracle; validate exact ISA coverage first
+REFERENCE: R15
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:86
+
+[REQUIREMENT]
+UID: R16
+STATUS: Proposed
+TITLE: Infineon TC334 Lite, TC375 Lite, iLLD TC3xx, AURIX examples
+STATEMENT: The project shall use R16 as a referenced source: Infineon TC334 Lite, TC375 Lite, iLLD TC3xx, AURIX examples
+COMMENT: Hardware and independent startup/peripheral fixtures
+ACCEPTANCE_FACTOR: Hardware and independent startup/peripheral fixtures
+REFERENCE: R16
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:87
+
+[REQUIREMENT]
+UID: R17
+STATUS: Proposed
+TITLE: LLVM license
+STATEMENT: The project shall use R17 as a referenced source: LLVM license
+COMMENT: Licensing baseline
+ACCEPTANCE_FACTOR: Licensing baseline
+REFERENCE: R17
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:88
+
+[REQUIREMENT]
+UID: R18
+STATUS: Proposed
+TITLE: ISO 26262-8:2018
+STATEMENT: The project shall use R18 as a referenced source: ISO 26262-8:2018
+COMMENT: Informative tool-confidence context only; no certification claim
+ACCEPTANCE_FACTOR: Informative tool-confidence context only; no certification claim
+REFERENCE: R18
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:89
+
+[REQUIREMENT]
+UID: R19
+STATUS: Proposed
+TITLE: LLVM project source
+STATEMENT: The project shall use R19 as a referenced source: LLVM project source
+COMMENT: Pinned upstream baseline, analogous targets, LLVM MC, Clang, LLD, compiler-rt
+ACCEPTANCE_FACTOR: Pinned upstream baseline, analogous targets, LLVM MC, Clang, LLD, compiler-rt
+REFERENCE: R19
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:90
+
+[REQUIREMENT]
+UID: R20
+STATUS: Proposed
+TITLE: This SRS, approved design decisions and change records
+STATEMENT: The project shall use R20 as a referenced source: This SRS, approved design decisions and change records
+COMMENT: Project-defined requirements, naming and acceptance thresholds
+ACCEPTANCE_FACTOR: Project-defined requirements, naming and acceptance thresholds
+REFERENCE: R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:91
+
