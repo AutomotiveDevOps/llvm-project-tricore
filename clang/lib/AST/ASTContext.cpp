@@ -5753,12 +5753,14 @@ bool ASTContext::computeBestEnumTypes(bool IsPacked, unsigned NumNegativeBits,
   } else {
     // If there is no negative value, figure out the smallest type that fits
     // all of the enumerator values.
-    // If it's packed, check also if it fits a char or a short.
-    if (IsPacked && NumPositiveBits <= CharWidth) {
+    // If it's packed, check also if it fits a char or a short. Some ABIs
+    // choose the size as for a signed type.
+    unsigned NumPackedBits = NumPositiveBits + Target->shortEnumsFitSigned();
+    if (IsPacked && NumPackedBits <= CharWidth) {
       BestType = UnsignedCharTy;
       BestPromotionType = IntTy;
       BestWidth = CharWidth;
-    } else if (IsPacked && NumPositiveBits <= ShortWidth) {
+    } else if (IsPacked && NumPackedBits <= ShortWidth) {
       BestType = UnsignedShortTy;
       BestPromotionType = IntTy;
       BestWidth = ShortWidth;

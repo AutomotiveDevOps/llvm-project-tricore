@@ -197,6 +197,16 @@ protected:
   LLVM_PREFERRED_TYPE(bool)
   unsigned UseExplicitBitFieldAlignment : 1;
 
+  /// Whether the width of a bit-field sets its alignment instead of its type,
+  /// and a bit-field crosses at most one 16-bit boundary (TriCore EABI).
+  LLVM_PREFERRED_TYPE(bool)
+  unsigned UseBitFieldWidthAlignment : 1;
+
+  /// Whether -fshort-enums sizes an enumeration as a signed type, even if it
+  /// has no negative value.
+  LLVM_PREFERRED_TYPE(bool)
+  unsigned ShortEnumsFitSigned : 1;
+
   /// If non-zero, specifies a fixed alignment value for bitfields that follow
   /// zero length bitfield, regardless of the zero length bitfield type.
   unsigned ZeroLengthBitfieldBoundary;
@@ -208,6 +218,10 @@ protected:
   /// If non-zero, specifies a maximum alignment to truncate alignment
   /// specified in the aligned attribute of a static variable to this value.
   unsigned MaxAlignedAttribute;
+
+  /// If non-zero, the minimum alignment in bits of a structure or union that is
+  /// larger than one byte.
+  unsigned MinMultiByteRecordAlign;
 };
 
 /// OpenCL type kinds.
@@ -977,6 +991,19 @@ public:
   //  honored, as in "__attribute__((aligned(2))) int b : 1;".
   bool useExplicitBitFieldAlignment() const {
     return UseExplicitBitFieldAlignment;
+  }
+
+  /// Check whether the width of a bit-field sets its alignment.
+  bool useBitFieldWidthAlignment() const { return UseBitFieldWidthAlignment; }
+
+  /// Check whether -fshort-enums sizes an enumeration as a signed type, even if
+  /// it has no negative value.
+  bool shortEnumsFitSigned() const { return ShortEnumsFitSigned; }
+
+  /// Get the minimum alignment in bits of a structure or union that is larger
+  /// than one byte, or zero.
+  unsigned getMinMultiByteRecordAlign() const {
+    return MinMultiByteRecordAlign;
   }
 
   /// Check whether this target support '\#pragma options align=mac68k'.

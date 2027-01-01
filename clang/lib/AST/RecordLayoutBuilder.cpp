@@ -1644,6 +1644,13 @@ void ItaniumRecordLayoutBuilder::LayoutBitField(const FieldDecl *D) {
     }
   }
 
+  // The TriCore EABI takes the alignment from the width of the field. The
+  // declared type has no effect, and a zero-width field aligns to one byte.
+  const bool UseWidthAlign =
+      !IsMsStruct && Context.getTargetInfo().useBitFieldWidthAlignment();
+  if (UseWidthAlign && !AlignIsRequired)
+    FieldAlign = FieldSize <= 8 ? 8 : FieldSize <= 16 ? 16 : 32;
+
   // If the field is wider than its declared type, it follows
   // different rules in all cases, except on AIX.
   // On AIX, wide bitfield follows the same rules as normal bitfield.
@@ -1734,11 +1741,20 @@ void ItaniumRecordLayoutBuilder::LayoutBitField(const FieldDecl *D) {
     // #pragma pack, with any value, suppresses the insertion of padding.
     bool AllowPadding = MaxFieldAlignment.isZero();
 
+    // Whether a field at this offset has to move to the next boundary.
+    auto NeedsPadding = [&](uint64_t Offset, unsigned Align) {
+      if (!AllowPadding)
+        return false;
+      // A field may cross one 16-bit boundary.
+      if (UseWidthAlign)
+        return (Offset + FieldSize - 1) / 16 - Offset / 16 > 1;
+      return (Offset & (Align - 1)) + FieldSize > StorageUnitSize;
+    };
+
     // Compute the real offset.
-    if (FieldSize == 0 ||
-        (AllowPadding &&
-         (FieldOffset & (FieldAlign - 1)) + FieldSize > StorageUnitSize)) {
-      FieldOffset = llvm::alignTo(FieldOffset, FieldAlign);
+    if (FieldSize == 0 || NeedsPadding(FieldOffset, FieldAlign)) {
+      FieldOffset = llvm::alignTo(
+          FieldOffset, UseWidthAlign ? std::min(FieldAlign, 16u) : FieldAlign);
     } else if (ExplicitFieldAlign &&
                (MaxFieldAlignmentInBits == 0 ||
                 ExplicitFieldAlign <= MaxFieldAlignmentInBits) &&
@@ -1749,10 +1765,7 @@ void ItaniumRecordLayoutBuilder::LayoutBitField(const FieldDecl *D) {
     }
 
     // Repeat the computation for diagnostic purposes.
-    if (FieldSize == 0 ||
-        (AllowPadding &&
-         (UnpackedFieldOffset & (UnpackedFieldAlign - 1)) + FieldSize >
-             StorageUnitSize))
+    if (FieldSize == 0 || NeedsPadding(UnpackedFieldOffset, UnpackedFieldAlign))
       UnpackedFieldOffset =
           llvm::alignTo(UnpackedFieldOffset, UnpackedFieldAlign);
     else if (ExplicitFieldAlign &&
@@ -1775,7 +1788,7 @@ void ItaniumRecordLayoutBuilder::LayoutBitField(const FieldDecl *D) {
 
   // Anonymous members don't affect the overall record alignment,
   // except on targets where they do.
-  if (!IsMsStruct &&
+  if (!IsMsStruct && !(UseWidthAlign && FieldSize) &&
       !Context.getTargetInfo().useZeroLengthBitfieldAlignment() &&
       !D->getIdentifier())
     FieldAlign = UnpackedFieldAlign = 1;
@@ -2155,6 +2168,13 @@ void ItaniumRecordLayoutBuilder::FinishLayout(const NamedDecl *D) {
   // If we have any remaining field tail padding, include that in the overall
   // size.
   setSize(std::max(getSizeInBits(), (uint64_t)Context.toBits(PaddedFieldSize)));
+
+  // The TriCore EABI aligns every structure that is larger than one byte, so
+  // that copies can use larger accesses.
+  if (unsigned MinAlign = Context.getTargetInfo().getMinMultiByteRecordAlign();
+      MinAlign && !Packed && MaxFieldAlignment.isZero() &&
+      getSizeInBits() > Context.getCharWidth())
+    UpdateAlignment(Context.toCharUnitsFromBits(MinAlign));
 
   // Finally, round the size of the record up to the alignment of the
   // record itself.

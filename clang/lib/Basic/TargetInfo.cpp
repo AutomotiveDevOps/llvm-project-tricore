@@ -153,9 +153,12 @@ TargetInfo::TargetInfo(const llvm::Triple &T) : Triple(T) {
   UseZeroLengthBitfieldAlignment = false;
   UseLeadingZeroLengthBitfield = true;
   UseExplicitBitFieldAlignment = true;
+  UseBitFieldWidthAlignment = false;
+  ShortEnumsFitSigned = false;
   ZeroLengthBitfieldBoundary = 0;
   LargestOverSizedBitfieldContainer = 64;
   MaxAlignedAttribute = 0;
+  MinMultiByteRecordAlign = 0;
   HalfFormat = &llvm::APFloat::IEEEhalf();
   FloatFormat = &llvm::APFloat::IEEEsingle();
   DoubleFormat = &llvm::APFloat::IEEEdouble();
