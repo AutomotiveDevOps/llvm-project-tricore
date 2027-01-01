@@ -38,6 +38,15 @@ std::string tricore::getTriCoreTargetCPU(const ArgList &Args) {
   return "";
 }
 
+void tricore::getTriCoreTargetFeatures(const ArgList &Args,
+                                       std::vector<llvm::StringRef> &Features) {
+  if (const Arg *A = Args.getLastArg(options::OPT_msoft_float,
+                                     options::OPT_mhard_float))
+    Features.push_back(A->getOption().matches(options::OPT_msoft_float)
+                           ? "-fpu"
+                           : "+fpu");
+}
+
 void tricore::addTriCoreTargetArgs(const Driver &D, const ArgList &Args,
                                    ArgStringList &CmdArgs, bool ForAssembler) {
   const Arg *MArch = Args.getLastArg(options::OPT_march_EQ);

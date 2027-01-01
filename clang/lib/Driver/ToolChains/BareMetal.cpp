@@ -316,6 +316,21 @@ Tool *BareMetal::buildStaticLibTool() const {
   return new tools::baremetal::StaticLibTool(*this);
 }
 
+llvm::DenormalMode BareMetal::getDefaultDenormalModeForType(
+    const ArgList &DriverArgs, const JobAction &JA,
+    const llvm::fltSemantics *FPType) const {
+  // The FPU of TriCore replaces denormal operands and results of arithmetic by
+  // zero, but its comparison and its conversions do not. No other mode says
+  // that, so the optimizer must not assume one. Double precision uses library
+  // functions, which keep denormals.
+  if (getTriple().getArch() == llvm::Triple::tricore &&
+      FPType == &llvm::APFloat::IEEEsingle() &&
+      !DriverArgs.hasFlag(options::OPT_msoft_float, options::OPT_mhard_float,
+                          false))
+    return llvm::DenormalMode::getDynamic();
+  return ToolChain::getDefaultDenormalModeForType(DriverArgs, JA, FPType);
+}
+
 ToolChain::CXXStdlibType BareMetal::GetDefaultCXXStdlibType() const {
   if ((getTriple().isRISCV() || getTriple().isCSKY()) && IsGCCInstallationValid)
     return ToolChain::CST_Libstdcxx;

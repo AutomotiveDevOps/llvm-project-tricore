@@ -12,6 +12,7 @@
 #include "clang/Driver/Driver.h"
 #include "llvm/Option/Option.h"
 #include <string>
+#include <vector>
 
 namespace clang {
 namespace driver {
@@ -21,6 +22,10 @@ namespace tricore {
 /// Get the name from -mcpu, or else the core that -march selects. The result is
 /// empty if there is neither.
 std::string getTriCoreTargetCPU(const llvm::opt::ArgList &Args);
+
+/// -msoft-float turns off the FPU. Both settings have the same ABI.
+void getTriCoreTargetFeatures(const llvm::opt::ArgList &Args,
+                              std::vector<llvm::StringRef> &Features);
 
 /// Check -march, -mcpu, -mtune and -mabi, and add the options that the compiler
 /// and the assembler share.
