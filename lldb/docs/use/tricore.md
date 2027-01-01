@@ -33,17 +33,20 @@ registers in the context save areas.
 The stub should describe its registers in `target.xml`, with the names `d0` to
 `d15`, `a0` to `a15`, `pcxi`, `psw` and `pc`. Without a description, LLDB expects
 this order: `d0` to `d15`, `a0` to `a15`, `lcx`, `fcx`, `pcxi`, `psw`, `pc`,
-`icr`, `isp`, `btv`, `biv`, `syscon`. This is the order of QEMU's stub.
+`icr`, `isp`, `btv`, `biv`, `syscon`. This is the order of the stubs of
+tricore-sim and QEMU.
 
-## QEMU
+## Simulator
+
+`tricore-sim` of the project tricore-rs simulates AURIX TC3xx devices and has a
+GDB server:
 
 ```
-$ qemu-system-tricore -M tricore_testboard -cpu tc37x -display none \
-    -kernel program.elf -S -gdb tcp:127.0.0.1:1234
+$ tricore-sim gdb program.elf --port 1234
 ```
 
-Then connect with `gdb-remote 127.0.0.1:1234`. QEMU closes the connection when
-the program ends, so LLDB does not show the exit status.
+Then connect with `gdb-remote 127.0.0.1:1234`. Each CPU is a thread. The program
+does not exit, because a microcontroller runs on.
 
 ## Limits
 
