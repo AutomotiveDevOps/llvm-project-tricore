@@ -118,4 +118,4 @@ The generated HTML tree is one StrictDoc export product. Commit that tree togeth
 - [x] Generate the 18 TC-* family documents with AF fields and Parent links to family, ATS, gate, references, and cited TC IDs
 - [x] Add reqs/sss/index.sdoc that includes every generated document
 - [x] Export HTML to docs/reqs/, add docs/index.html linking to that tree, and add the GitHub Pages workflow
-- [ ] Run StrictDoc export, check UID counts and Parent links, and confirm the Pages index link
+- [x] Run StrictDoc export, check UID counts and Parent links, and confirm the Pages index link
