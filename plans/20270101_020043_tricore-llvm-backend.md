@@ -69,6 +69,14 @@ GCC 11.3.1 from `reference/`, built out of tree, is the black-box oracle. Where 
 | Arguments over 64 bits | The address of the object, and the callee copies it. GCC agrees, also for `_Complex double` and vectors. |
 | Linker | `ld.lld`. No chip selects a linker script or startup file (TC-SEL-014). |
 
+## Runtime rules
+
+- One builtins archive for all chips, from the generic C sources. No 128-bit integer and no quad precision, because the ABI has neither type.
+- `atomic.c` stays out: its locks are atomic operations, and those are still library calls. Atomic functions are an external contract until the atomic step.
+- `__clear_cache` and the exception personality stay out, so that a use is a link error and not a trap.
+- `abort` is the only symbol that the archive needs. Startup code is not part of it (TC-RT-007).
+- `llvm/utils/TriCore/check_runtime_symbols.py` must pass for the built archive (TC-RT-001).
+
 ## Build
 
 Release with assertions, `ccache` in front of `distcc`. `10.0.0.59` compiles correctly with the matching GCC 15.2 and clang 21.1.8. `10.0.0.20` is excluded: clang jobs fail and its GCC rejects the GCC 15 headers. Single object files are built to lint each edit; full builds only at milestones.
@@ -87,7 +95,7 @@ Release with assertions, `ccache` in front of `distcc`. `10.0.0.59` compiles cor
 - [x] Codegen: calling convention, frame lowering, selection, branch relaxation
 - [x] LLD: relocations, range checks, flag merge
 - [x] Clang: target info, driver, `-march`, `-mcpu`, `-mabi`, builtins
-- [ ] compiler-rt builtins
+- [x] compiler-rt builtins
 - [ ] DSP, FPU and atomic operations
 - [ ] LLDB: ArchSpec, ABI plugin, register context, CSA unwind, Python enabled
 - [ ] QEMU execution tests and differential tests
