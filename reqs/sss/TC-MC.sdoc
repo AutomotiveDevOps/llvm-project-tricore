@@ -41,9 +41,7 @@ RELATIONS:
 [REQUIREMENT]
 UID: TC-MC-002
 STATUS: Proposed
-TITLE: >>>
-Parse documented register names, immediates, symbols, addressing expressions and aliases according to an approved GNU-compatible syntax profile.
-<<<
+TITLE: Parse documented register names, immediates, symbols, addressing expressions and aliases according to an approved GNU-compatible syntax profile.
 STATEMENT: >>>
 The toolchain shall parse documented register names, immediates, symbols, addressing expressions and aliases according to an approved GNU-compatible syntax profile.
 <<<
@@ -182,9 +180,7 @@ RELATIONS:
 [REQUIREMENT]
 UID: TC-MC-007
 STATUS: Proposed
-TITLE: >>>
-Support common ELF assembler directives, symbols, sections, alignment, data, visibility and CFI directives applicable to the profile.
-<<<
+TITLE: Support common ELF assembler directives, symbols, sections, alignment, data, visibility and CFI directives applicable to the profile.
 STATEMENT: >>>
 The toolchain shall support common ELF assembler directives, symbols, sections, alignment, data, visibility and CFI directives applicable to the profile.
 <<<
@@ -321,9 +317,7 @@ RELATIONS:
 [REQUIREMENT]
 UID: TC-MC-012
 STATUS: Proposed
-TITLE: >>>
-Provide GNU assembler source compatibility for the documented subset needed by the reference startup and runtime sources.
-<<<
+TITLE: Provide GNU assembler source compatibility for the documented subset needed by the reference startup and runtime sources.
 STATEMENT: >>>
 The toolchain shall provide GNU assembler source compatibility for the documented subset needed by the reference startup and runtime sources.
 <<<
