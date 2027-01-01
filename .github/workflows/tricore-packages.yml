@@ -46,6 +46,9 @@ jobs:
         ubuntu: ['24.04', '26.04']
     env:
       CCACHE_DIR: ${{ github.workspace }}/build-ccache
+      # CMake takes its compilers from these: the clang of the runner image.
+      CC: clang
+      CXX: clang++
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
