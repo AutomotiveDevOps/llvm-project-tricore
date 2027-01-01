@@ -8,6 +8,8 @@
 
 #include "TriCoreFixupKinds.h"
 #include "TriCoreMCTargetDesc.h"
+#include "llvm/ADT/Enum.h"
+#include "llvm/BinaryFormat/ELF.h"
 #include "llvm/MC/MCAsmBackend.h"
 #include "llvm/MC/MCContext.h"
 #include "llvm/MC/MCELFObjectWriter.h"
@@ -26,7 +28,18 @@ class TriCoreAsmBackend : public MCAsmBackend {
 
 public:
   TriCoreAsmBackend(uint8_t OSABI)
-      : MCAsmBackend(endianness::little), OSABI(OSABI) {}
+      : MCAsmBackend(endianness::little), OSABI(OSABI) {
+    // The names that .reloc accepts.
+    constexpr EnumStringDef<uint16_t> RelocKindDefs[] = {
+#define ELF_RELOC(X, Y) {{#X}, Y},
+#include "llvm/BinaryFormat/ELFRelocs/TriCore.def"
+#undef ELF_RELOC
+        {{"BFD_RELOC_NONE"}, ELF::R_TRICORE_NONE},
+        {{"BFD_RELOC_32"}, ELF::R_TRICORE_32ABS},
+    };
+    static constexpr auto RelocKinds = BUILD_ENUM_STRINGS(RelocKindDefs);
+    TargetRelocKinds = RelocKinds;
+  }
 
   std::unique_ptr<MCObjectTargetWriter>
   createObjectTargetWriter() const override {
@@ -66,6 +79,8 @@ MCFixupKindInfo TriCoreAsmBackend::getFixupKindInfo(MCFixupKind Kind) const {
       {"fixup_tricore_lo", 0, 32, 0},       {"fixup_tricore_lo2", 0, 32, 0},
       {"fixup_tricore_16sm", 0, 32, 0},     {"fixup_tricore_10sm", 0, 32, 0},
   };
+  if (mc::isRelocation(Kind))
+    return {};
   if (Kind < FirstTargetFixupKind)
     return MCAsmBackend::getFixupKindInfo(Kind);
   return Infos[Kind - FirstTargetFixupKind];
