@@ -20,6 +20,48 @@ public:
   TriCoreTargetLowering(const TargetMachine &TM, const TriCoreSubtarget &STI);
 
   SDValue LowerOperation(SDValue Op, SelectionDAG &DAG) const override;
+  SDValue PerformDAGCombine(SDNode *N, DAGCombinerInfo &DCI) const override;
+  void computeKnownBitsForTargetNode(const SDValue Op, KnownBits &Known,
+                                     const APInt &DemandedElts,
+                                     const SelectionDAG &DAG,
+                                     unsigned Depth) const override;
+
+  // Floating-point values travel as integers, with or without the FPU.
+  MVT getRegisterTypeForCallingConv(LLVMContext &Context, CallingConv::ID CC,
+                                    EVT VT) const override {
+    return VT == MVT::f32 ? MVT::i32
+                          : TargetLowering::getRegisterTypeForCallingConv(
+                                Context, CC, VT);
+  }
+  // One instruction changes the sign bit, and MSUB.F includes the negation.
+  bool isFNegFree(EVT VT) const override {
+    return VT == MVT::f32 && isTypeLegal(MVT::f32);
+  }
+  bool isFAbsFree(EVT VT) const override { return isFNegFree(VT); }
+
+  // The instruction selector builds the constant like an integer.
+  using TargetLowering::getFPImmAction;
+  FPImmAction getFPImmAction(const APFloat &Imm, EVT VT,
+                             bool ForCodeSize) const override {
+    return VT == MVT::f32 ? FPImmAction::Legal : FPImmAction::ConstantPool;
+  }
+  bool isFMAFasterThanFMulAndFAdd(const MachineFunction &MF,
+                                  EVT VT) const override {
+    return VT == MVT::f32 && isTypeLegal(MVT::f32);
+  }
+  SDValue getSqrtEstimate(SDValue Operand, SelectionDAG &DAG, int Enabled,
+                          int &RefinementSteps, bool &UseOneConstNR,
+                          bool Reciprocal) const override;
+
+  bool shouldInsertFencesForAtomic(const Instruction *I) const override {
+    return true;
+  }
+  AtomicExpansionKind
+  shouldExpandAtomicRMWInIR(const AtomicRMWInst *RMW) const override;
+  Value *emitMaskedAtomicRMWIntrinsic(IRBuilderBase &Builder, AtomicRMWInst *AI,
+                                      Value *AlignedAddr, Value *Incr,
+                                      Value *Mask, Value *ShiftAmt,
+                                      AtomicOrdering Ord) const override;
 
   EVT getSetCCResultType(const DataLayout &DL, LLVMContext &Context,
                          EVT VT) const override {
@@ -60,6 +102,8 @@ public:
                       SelectionDAG &DAG) const override;
 
 private:
+  SDValue lowerFPCompare(SDValue Op, SelectionDAG &DAG) const;
+  SDValue lowerFPToIntSat(SDValue Op, SelectionDAG &DAG) const;
   SDValue lowerVAStart(SDValue Op, SelectionDAG &DAG) const;
   SDValue lowerFrameAddress(SDValue Op, SelectionDAG &DAG) const;
   SDValue lowerReturnAddress(SDValue Op, SelectionDAG &DAG) const;

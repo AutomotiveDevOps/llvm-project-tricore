@@ -1,6 +1,8 @@
-; RUN: llc -mtriple=tricore -mcpu=tc162p -verify-machineinstrs < %s | FileCheck %s
+; RUN: llc -mtriple=tricore -mcpu=tc162p -mattr=-fpu -verify-machineinstrs < %s \
+; RUN:   | FileCheck %s
 
-; Floating-point values are in data registers and use library functions.
+; Without the FPU, floating-point values are in the same data registers and use
+; library functions. Double precision always does.
 
 ; CHECK-LABEL: mul:
 ; CHECK: mov %d15, %d5

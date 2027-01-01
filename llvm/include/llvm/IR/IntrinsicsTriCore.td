@@ -42,6 +42,18 @@ def int_tricore_wait : TriCoreSystem<[], []>;
 def int_tricore_syscall : TriCoreSystem<[], [llvm_i32_ty],
                                         [ImmArg<ArgIndex<0>>]>;
 
+// Floating-point flags and rounding mode. Bits 15 to 8 select the bits of PSW
+// that the instruction writes, and bits 7 to 0 are their values.
+def int_tricore_updfl : TriCoreSystem<[], [llvm_i32_ty]>;
+
+// Atomic operations on a word, for peripherals and semaphores. They write the
+// bits of the value that are set in the mask. They have the effects of a
+// volatile access. "swapmsk_w" returns the previous word.
+def int_tricore_ldmst
+    : TriCoreSystem<[], [llvm_ptr_ty, llvm_i32_ty, llvm_i32_ty]>;
+def int_tricore_swapmsk_w
+    : TriCoreSystem<[llvm_i32_ty], [llvm_ptr_ty, llvm_i32_ty, llvm_i32_ty]>;
+
 // Operations without side effects.
 class TriCorePure<list<LLVMType> params>
     : DefaultAttrsIntrinsic<[llvm_i32_ty], params,

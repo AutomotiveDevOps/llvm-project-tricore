@@ -16,6 +16,7 @@
 #include "TriCoreSubtarget.h"
 #include "TriCoreTargetMachine.h"
 #include "llvm/CodeGen/SelectionDAGISel.h"
+#include "llvm/IR/IntrinsicsTriCore.h"
 #include "llvm/Support/MathExtras.h"
 
 using namespace llvm;
@@ -30,17 +31,29 @@ public:
   TriCoreDAGToDAGISel(TriCoreTargetMachine &TM, CodeGenOptLevel OptLevel)
       : SelectionDAGISel(TM, OptLevel) {}
 
+  bool runOnMachineFunction(MachineFunction &MF) override {
+    Subtarget = &MF.getSubtarget<TriCoreSubtarget>();
+    return SelectionDAGISel::runOnMachineFunction(MF);
+  }
   void Select(SDNode *N) override;
   bool SelectInlineAsmMemoryOperand(const SDValue &Op,
                                     InlineAsm::ConstraintCode Constraint,
                                     std::vector<SDValue> &OutOps) override;
 
 private:
+  const TriCoreSubtarget *Subtarget = nullptr;
+
   bool selectFrameAddr(SDValue N, SDValue &Base, SDValue &Offset);
   bool selectAddr(SDValue N, SDValue &Base, SDValue &Offset);
   SDValue selectBase(SDValue N);
   void selectPair(SDNode *N, unsigned Opcode);
   bool selectBitField(SDNode *N);
+  bool selectSignedBitField(SDNode *N);
+  bool selectInsert(SDNode *N);
+  void selectMAC64(SDNode *N, unsigned Opcode);
+  void selectConstantFP(SDNode *N);
+  void selectAtomic(SDNode *N, unsigned Opcode, SDValue Value, SDValue Other);
+  SDValue getPair(SDValue Even, SDValue Odd, const SDLoc &DL);
 
   SDValue getImm(int64_t Value, const SDLoc &DL) {
     return CurDAG->getSignedTargetConstant(Value, DL, MVT::i32);
@@ -209,12 +222,226 @@ bool TriCoreDAGToDAGISel::selectBitField(SDNode *N) {
   return true;
 }
 
+// EXTR takes a signed field: a shift to the left, and a longer one to the right.
+bool TriCoreDAGToDAGISel::selectSignedBitField(SDNode *N) {
+  SDValue Value = N->getOperand(0);
+  unsigned Pos, Width;
+  if (N->getOpcode() == ISD::SIGN_EXTEND_INREG) {
+    auto *Shift = Value.getOpcode() == ISD::SRL || Value.getOpcode() == ISD::SRA
+                      ? dyn_cast<ConstantSDNode>(Value.getOperand(1))
+                      : nullptr;
+    Width = cast<VTSDNode>(N->getOperand(1))->getVT().getSizeInBits();
+    if (!Shift || Shift->getZExtValue() + Width > 32)
+      return false;
+    Pos = Shift->getZExtValue();
+  } else {
+    auto *Right = dyn_cast<ConstantSDNode>(N->getOperand(1));
+    auto *Left = Value.getOpcode() == ISD::SHL
+                     ? dyn_cast<ConstantSDNode>(Value.getOperand(1))
+                     : nullptr;
+    if (!Right || !Left || Right->getZExtValue() > 31 ||
+        Left->getZExtValue() > Right->getZExtValue())
+      return false;
+    Pos = Right->getZExtValue() - Left->getZExtValue();
+    Width = 32 - Right->getZExtValue();
+  }
+  SDLoc DL(N);
+  CurDAG->SelectNodeTo(N, TriCore::EXTR_RRPW, MVT::i32, Value.getOperand(0),
+                       getImm(Pos, DL), getImm(Width, DL));
+  return true;
+}
+
+// INSERT replaces a field: (word & ~mask) | field, where the field has no other
+// bits.
+bool TriCoreDAGToDAGISel::selectInsert(SDNode *N) {
+  for (unsigned I : {0, 1}) {
+    SDValue Word = N->getOperand(I), Field = N->getOperand(1 - I);
+    if (Word.getOpcode() != ISD::AND)
+      continue;
+    auto *Keep = dyn_cast<ConstantSDNode>(Word.getOperand(1));
+    unsigned Pos, Width;
+    if (!Keep || !isShiftedMask_32(~uint32_t(Keep->getZExtValue()), Pos, Width))
+      continue;
+    uint32_t Mask = ~uint32_t(Keep->getZExtValue());
+    if (!CurDAG->MaskedValueIsZero(Field, APInt(32, ~Mask)))
+      continue;
+
+    SDLoc DL(N);
+    SDValue Ops[] = {Word.getOperand(0), SDValue(), getImm(Pos, DL),
+                     getImm(Width, DL)};
+    if (auto *C = dyn_cast<ConstantSDNode>(Field)) {
+      if (C->getZExtValue() >> Pos > 15)
+        continue;
+      Ops[1] = getImm(C->getZExtValue() >> Pos, DL);
+      CurDAG->SelectNodeTo(N, TriCore::INSERT_RCPW, MVT::i32, Ops);
+      return true;
+    }
+
+    // INSERT ignores the other bits, so a mask on the field is not needed.
+    auto SkipMask = [](SDValue V, uint32_t Needed) {
+      if (V.getOpcode() == ISD::AND)
+        if (auto *C = dyn_cast<ConstantSDNode>(V.getOperand(1)))
+          if ((C->getZExtValue() & Needed) == Needed)
+            return V.getOperand(0);
+      return V;
+    };
+    Field = SkipMask(Field, Mask);
+    if (Pos) {
+      auto *Shift = Field.getOpcode() == ISD::SHL
+                        ? dyn_cast<ConstantSDNode>(Field.getOperand(1))
+                        : nullptr;
+      if (!Shift || Shift->getZExtValue() != Pos)
+        continue;
+      Field = SkipMask(Field.getOperand(0), Mask >> Pos);
+    }
+    Ops[1] = Field;
+    CurDAG->SelectNodeTo(N, TriCore::INSERT_RRPW, MVT::i32, Ops);
+    return true;
+  }
+  return false;
+}
+
+SDValue TriCoreDAGToDAGISel::getPair(SDValue Even, SDValue Odd,
+                                     const SDLoc &DL) {
+  auto Index = [&](unsigned I) {
+    return CurDAG->getTargetConstant(I, DL, MVT::i32);
+  };
+  SDValue Ops[] = {Index(TriCore::ERRegClassID), Even, Index(TriCore::sub_even),
+                   Odd, Index(TriCore::sub_odd)};
+  return SDValue(CurDAG->getMachineNode(TargetOpcode::REG_SEQUENCE, DL,
+                                        MVT::Untyped, Ops),
+                 0);
+}
+
+// Multiply, and add to or subtract from a 64-bit sum.
+void TriCoreDAGToDAGISel::selectMAC64(SDNode *N, unsigned Opcode) {
+  SDLoc DL(N);
+  SDNode *Result = CurDAG->getMachineNode(
+      Opcode, DL, MVT::Untyped, getPair(N->getOperand(0), N->getOperand(1), DL),
+      N->getOperand(2), N->getOperand(3));
+  for (auto [I, Sub] : {std::pair(0u, TriCore::sub_even),
+                        std::pair(1u, TriCore::sub_odd)})
+    if (N->hasAnyUseOfValue(I))
+      ReplaceUses(SDValue(N, I), CurDAG->getTargetExtractSubreg(
+                                     Sub, DL, MVT::i32, SDValue(Result, 0)));
+  CurDAG->RemoveDeadNode(N);
+}
+
+// A floating-point constant is the integer with the same bits.
+void TriCoreDAGToDAGISel::selectConstantFP(SDNode *N) {
+  SDLoc DL(N);
+  uint32_t Bits = cast<ConstantFPSDNode>(N)
+                      ->getValueAPF()
+                      .bitcastToAPInt()
+                      .getZExtValue();
+  if (isInt<16>(int32_t(Bits))) {
+    CurDAG->SelectNodeTo(N, TriCore::MOV_RLC_Di, MVT::f32,
+                         getImm(int32_t(Bits), DL));
+    return;
+  }
+  int64_t Low = SignExtend64<16>(Bits);
+  SDValue High = CurDAG->getTargetConstant((Bits - uint32_t(Low)) >> 16, DL,
+                                           MVT::i32);
+  if (!Low) {
+    CurDAG->SelectNodeTo(N, TriCore::MOVH_RLC, MVT::f32, High);
+    return;
+  }
+  SDValue Word(CurDAG->getMachineNode(TriCore::MOVH_RLC, DL, MVT::i32, High),
+               0);
+  CurDAG->SelectNodeTo(N, TriCore::ADDI_RLC, MVT::f32, Word, getImm(Low, DL));
+}
+
+// The operand of CMPSWAP.W and SWAPMSK.W is a pair, and the previous word
+// replaces its even register. SWAP.W takes one register, and LDMST has no
+// result.
+void TriCoreDAGToDAGISel::selectAtomic(SDNode *N, unsigned Opcode,
+                                       SDValue Value, SDValue Other) {
+  SDLoc DL(N);
+  bool IsIntrinsic = N->getOpcode() == ISD::INTRINSIC_W_CHAIN ||
+                     N->getOpcode() == ISD::INTRINSIC_VOID;
+  SDValue Base = N->getOperand(IsIntrinsic ? 2 : 1);
+  int64_t Offset = 0;
+  if (CurDAG->isBaseWithConstantOffset(Base)) {
+    int64_t Imm = cast<ConstantSDNode>(Base.getOperand(1))->getSExtValue();
+    if (isInt<10>(Imm)) {
+      Offset = Imm;
+      Base = Base.getOperand(0);
+    }
+  }
+  SDValue Data = Other ? getPair(Value, Other, DL) : Value;
+  SDValue Ops[] = {Base, getImm(Offset, DL), Data, N->getOperand(0)};
+  bool HasResult = Opcode != TriCore::LDMST_BO;
+  SDVTList Types =
+      HasResult
+          ? CurDAG->getVTList(Other ? MVT::Untyped : MVT::i32, MVT::Other)
+          : CurDAG->getVTList(MVT::Other);
+  MachineSDNode *Result = CurDAG->getMachineNode(Opcode, DL, Types, Ops);
+  if (auto *Mem = dyn_cast<MemSDNode>(N))
+    CurDAG->setNodeMemRefs(Result, {Mem->getMemOperand()});
+  if (HasResult)
+    ReplaceUses(SDValue(N, 0),
+                Other ? CurDAG->getTargetExtractSubreg(TriCore::sub_even, DL,
+                                                       MVT::i32,
+                                                       SDValue(Result, 0))
+                      : SDValue(Result, 0));
+  ReplaceUses(SDValue(N, HasResult), SDValue(Result, HasResult));
+  CurDAG->RemoveDeadNode(N);
+}
+
 void TriCoreDAGToDAGISel::Select(SDNode *N) {
   if (N->isMachineOpcode()) {
     N->setNodeId(-1);
     return;
   }
+  SDLoc DL(N);
+  auto Not = [&](SDValue V) {
+    return SDValue(CurDAG->getMachineNode(TriCore::NOR_RC, DL, MVT::i32, V,
+                                          getImm(0, DL)),
+                   0);
+  };
   switch (N->getOpcode()) {
+  case ISD::ConstantFP:
+    return selectConstantFP(N);
+  case TriCoreISD::MADD64:
+    return selectMAC64(N, TriCore::MADD_RRR2_EEDD);
+  case TriCoreISD::MADDU64:
+    return selectMAC64(N, TriCore::MADD_U_RRR2);
+  case TriCoreISD::MSUB64:
+    return selectMAC64(N, TriCore::MSUB_RRR2_EEDD);
+  case TriCoreISD::MSUBU64:
+    return selectMAC64(N, TriCore::MSUB_U_RRR2);
+  // Operands: chain, address, expected value, new value.
+  case ISD::ATOMIC_CMP_SWAP:
+    return selectAtomic(N, TriCore::CMPSWAP_W_BO, N->getOperand(3),
+                        N->getOperand(2));
+  case ISD::ATOMIC_SWAP:
+    return selectAtomic(N, TriCore::SWAP_W_BO, N->getOperand(2), SDValue());
+  // Set the bits of the operand, or clear the bits that it does not have.
+  case ISD::ATOMIC_LOAD_OR:
+    return selectAtomic(N, TriCore::SWAPMSK_W_BO, N->getOperand(2),
+                        N->getOperand(2));
+  case ISD::ATOMIC_LOAD_AND:
+    return selectAtomic(N, TriCore::SWAPMSK_W_BO, N->getOperand(2),
+                        Not(N->getOperand(2)));
+  case ISD::INTRINSIC_W_CHAIN:
+    if (N->getConstantOperandVal(1) == Intrinsic::tricore_swapmsk_w)
+      return selectAtomic(N, TriCore::SWAPMSK_W_BO, N->getOperand(3),
+                          N->getOperand(4));
+    break;
+  case ISD::INTRINSIC_VOID:
+    if (N->getConstantOperandVal(1) == Intrinsic::tricore_ldmst)
+      return selectAtomic(N, TriCore::LDMST_BO, N->getOperand(3),
+                          N->getOperand(4));
+    break;
+  case ISD::OR:
+    if (selectInsert(N))
+      return;
+    break;
+  case ISD::SRA:
+  case ISD::SIGN_EXTEND_INREG:
+    if (selectSignedBitField(N))
+      return;
+    break;
   case ISD::SMUL_LOHI:
     return selectPair(N, TriCore::MUL_RR2_EDD);
   case ISD::UMUL_LOHI:

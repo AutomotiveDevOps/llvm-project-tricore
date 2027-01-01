@@ -60,10 +60,11 @@ define void @fence() { fence seq_cst
 }
 
 ; CHECK-LABEL: atom:
-; CHECK: mov %d4, 1
-; CHECK-NEXT: mov %d5, 5
-; CHECK-NEXT: call __atomic_fetch_add_4
-; CHECK-NEXT: ret
+; CHECK: dsync
+; CHECK: cmpswap.w [%a4]0, %e
+; CHECK: jne
+; CHECK: dsync
+; CHECK: ret
 define i32 @atom(ptr %p) {
   %r = atomicrmw add ptr %p, i32 1 seq_cst
   ret i32 %r

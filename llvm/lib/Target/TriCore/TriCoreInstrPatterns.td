@@ -37,6 +37,29 @@ def tricore_ret : SDNode<"TriCoreISD::RET_GLUE", SDTNone,
 def tricore_hi : SDNode<"TriCoreISD::HI", SDTIntUnaryOp>;
 def tricore_lo : SDNode<"TriCoreISD::LO", SDTIntUnaryOp>;
 
+// CMP.F sets one bit for each of less, equal, greater and unordered.
+def SDT_TriCoreCmpF : SDTypeProfile<1, 2, [SDTCisVT<0, i32>, SDTCisVT<1, f32>,
+                                           SDTCisSameAs<1, 2>]>;
+def tricore_cmpf : SDNode<"TriCoreISD::CMPF", SDT_TriCoreCmpF>;
+def tricore_strict_cmpf : SDNode<"TriCoreISD::STRICT_CMPF", SDT_TriCoreCmpF,
+                                 [SDNPHasChain]>;
+def tricore_any_cmpf : PatFrags<(ops node:$a, node:$b),
+                                [(tricore_strict_cmpf node:$a, node:$b),
+                                 (tricore_cmpf node:$a, node:$b)]>;
+// An estimate of 1 / sqrt(x).
+def tricore_qseed : SDNode<"TriCoreISD::QSEED", SDTFPUnaryOp>;
+
+// Multiply and add with a 64-bit sum: low and high word of the sum, and the
+// two factors.
+def SDT_TriCoreMAC64 : SDTypeProfile<2, 4, [SDTCisVT<0, i32>, SDTCisVT<1, i32>,
+                                            SDTCisVT<2, i32>, SDTCisVT<3, i32>,
+                                            SDTCisVT<4, i32>,
+                                            SDTCisVT<5, i32>]>;
+def tricore_madd : SDNode<"TriCoreISD::MADD64", SDT_TriCoreMAC64>;
+def tricore_maddu : SDNode<"TriCoreISD::MADDU64", SDT_TriCoreMAC64>;
+def tricore_msub : SDNode<"TriCoreISD::MSUB64", SDT_TriCoreMAC64>;
+def tricore_msubu : SDNode<"TriCoreISD::MSUBU64", SDT_TriCoreMAC64>;
+
 //===----------------------------------------------------------------------===//
 // Operands
 //===----------------------------------------------------------------------===//
@@ -167,6 +190,21 @@ def : Pat<(subc i32:$a, i32:$b), (SUBX_RR $a, $b)>;
 def : Pat<(sube i32:$a, i32:$b), (SUBC_RR $a, $b)>;
 def : Pat<(abs i32:$a), (ABS_RR $a)>;
 
+// Saturating arithmetic.
+defm : BinaryPat<saddsat, ADDS_RR, ADDS_RC, ImmS9>;
+defm : BinaryPat<uaddsat, ADDS_U_RR, ADDS_U_RC, ImmS9>;
+def : Pat<(ssubsat i32:$a, i32:$b), (SUBS_RR $a, $b)>;
+def : Pat<(ssubsat ImmS9:$a, i32:$b), (RSUBS_RC $b, imm:$a)>;
+def : Pat<(usubsat i32:$a, i32:$b), (SUBS_U_RR $a, $b)>;
+def : Pat<(sshlsat i32:$a, i32:$n), (SHAS_RR $a, $n)>;
+def : Pat<(sshlsat i32:$a, ImmShift:$n), (SHAS_RC $a, imm:$n)>;
+defm : BinaryPat<abds, ABSDIF_RR, ABSDIF_RC, ImmS9>;
+def : Pat<(smin (smax i32:$a, -128), 127), (SAT_B_RR $a)>;
+def : Pat<(smax (smin i32:$a, 127), -128), (SAT_B_RR $a)>;
+def : Pat<(smin (smax i32:$a, -32768), 32767), (SAT_H_RR $a)>;
+def : Pat<(smax (smin i32:$a, 32767), -32768), (SAT_H_RR $a)>;
+def : Pat<(umin i32:$a, 65535), (SAT_HU_RR $a)>;
+
 // Keep the multiplication when its result has another use.
 def mul_su : PatFrag<(ops node:$a, node:$b), (mul node:$a, node:$b), [{
   return N->hasOneUse();
@@ -246,6 +284,60 @@ def : Pat<(select i32:$d, i32:$a, ImmS9:$b), (SEL_RCR $d, $a, imm:$b)>;
 def : Pat<(select i32:$d, ImmS9:$a, i32:$b), (SELN_RCR $d, $b, imm:$a)>;
 
 //===----------------------------------------------------------------------===//
+// Floating point
+//===----------------------------------------------------------------------===//
+
+// One bit of a word, moved to bit 0. SEL tests all the bits, so it does not
+// need the shift.
+def OneBit : PatFrag<(ops node:$x, node:$m),
+                     (srl (and node:$x, node:$m), (i32 imm)), [{
+  auto *Mask = dyn_cast<ConstantSDNode>(N->getOperand(0).getOperand(1));
+  return Mask && isUInt<9>(Mask->getZExtValue()) &&
+         isPowerOf2_64(Mask->getZExtValue()) &&
+         Mask->getAPIntValue().logBase2() == N->getConstantOperandVal(1);
+}]>;
+
+// Reference: plans/20270101_020043_tricore-llvm-backend.md, "DSP, FPU and atomic
+// operations"; TC-EXT-002, TC-EXT-004. Architecture manual volume 2, 3.2.
+let Predicates = [HasFPU] in {
+def : Pat<(any_fadd f32:$a, f32:$b), (ADD_F_RRR $a, $b)>;
+def : Pat<(any_fsub f32:$a, f32:$b), (SUB_F_RRR $a, $b)>;
+def : Pat<(any_fmul f32:$a, f32:$b), (MUL_F_RR $a, $b)>;
+def : Pat<(any_fdiv f32:$a, f32:$b), (DIV_F_RR $a, $b)>;
+// Both instructions round once.
+def : Pat<(any_fma f32:$a, f32:$b, f32:$d), (MADD_F_RRR $d, $a, $b)>;
+def : Pat<(any_fma (fneg f32:$a), f32:$b, f32:$d), (MSUB_F_RRR $d, $a, $b)>;
+def : Pat<(any_fma f32:$a, (fneg f32:$b), f32:$d), (MSUB_F_RRR $d, $a, $b)>;
+
+// Operations on the sign bit.
+def : Pat<(f32 (fneg f32:$a)), (ADDIH_RLC $a, 0x8000)>;
+def : Pat<(f32 (fabs f32:$a)), (INSERT_RCPW $a, 0, 31, 1)>;
+def : Pat<(f32 (fneg (fabs f32:$a))), (INSERT_RCPW $a, 1, 31, 1)>;
+def : Pat<(f32 (fcopysign f32:$a, f32:$b)), (INS_T_BIT $a, 31, $b, 31)>;
+
+def : Pat<(i32 (any_fp_to_sint f32:$a)), (FTOIZ_RR $a)>;
+def : Pat<(i32 (any_fp_to_uint f32:$a)), (FTOUZ_RR $a)>;
+// The instructions saturate, and they give 0 for a NaN.
+def : Pat<(i32 (fp_to_sint_sat f32:$a, i32)), (FTOIZ_RR $a)>;
+def : Pat<(i32 (fp_to_uint_sat f32:$a, i32)), (FTOUZ_RR $a)>;
+def : Pat<(f32 (any_sint_to_fp i32:$a)), (ITOF_RR $a)>;
+def : Pat<(f32 (any_uint_to_fp i32:$a)), (UTOF_RR $a)>;
+def : Pat<(f32 (any_f16_to_fp i32:$a)), (HPTOF_RR $a)>;
+def : Pat<(i32 (any_fp_to_f16 f32:$a)), (FTOHP_RR $a)>;
+
+def : Pat<(tricore_any_cmpf f32:$a, f32:$b), (CMP_F_RR $a, $b)>;
+def : Pat<(f32 (tricore_qseed f32:$a)), (QSEED_F_RR $a)>;
+
+def : Pat<(f32 (select i32:$d, f32:$a, f32:$b)), (SEL_RRR $d, $a, $b)>;
+def : Pat<(f32 (select (OneBit i32:$d, imm:$m), f32:$a, f32:$b)),
+          (SEL_RRR (AND_RC $d, imm:$m), $a, $b)>;
+def : Pat<(f32 (bitconvert i32:$a)), (COPY_TO_REGCLASS $a, DR)>;
+def : Pat<(i32 (bitconvert f32:$a)), (COPY_TO_REGCLASS $a, DR)>;
+def : Pat<(f32 (load (Addr AR:$b, i32:$o))), (LD_W_BOL AR:$b, $o)>;
+def : Pat<(store f32:$v, (Addr AR:$b, i32:$o)), (ST_W_BOL AR:$b, $o, $v)>;
+}
+
+//===----------------------------------------------------------------------===//
 // Branches
 //===----------------------------------------------------------------------===//
 
@@ -294,7 +386,7 @@ def : Pat<(brcc SETNE, (and i32:$a, ImmPow2:$n), 0, bb:$t),
 // Memory
 //===----------------------------------------------------------------------===//
 
-multiclass LoadPat<PatFrag load, Instruction inst> {
+multiclass LoadPat<SDPatternOperator load, Instruction inst> {
   def : Pat<(i32 (load (Addr AR:$b, i32:$o))), (inst AR:$b, $o)>;
 }
 defm : LoadPat<load, LD_W_BOL>;
@@ -305,12 +397,23 @@ defm : LoadPat<sextloadi16, LD_H_BOL>;
 defm : LoadPat<zextloadi16, LD_HU_BOL>;
 defm : LoadPat<extloadi16, LD_HU_BOL>;
 
-multiclass StorePat<PatFrag store, Instruction inst> {
+multiclass StorePat<SDPatternOperator store, Instruction inst> {
   def : Pat<(store i32:$v, (Addr AR:$b, i32:$o)), (inst AR:$b, $o, $v)>;
 }
 defm : StorePat<store, ST_W_BOL>;
 defm : StorePat<truncstorei8, ST_B_BOL>;
 defm : StorePat<truncstorei16, ST_H_BOL>;
+
+// Atomic accesses up to one word. AtomicExpand puts the fences around them, and
+// TriCoreISelDAGToDAG.cpp selects the operations that read and write.
+defm : LoadPat<atomic_load_sext_8, LD_B_BOL>;
+defm : LoadPat<atomic_load_azext_8, LD_BU_BOL>;
+defm : LoadPat<atomic_load_sext_16, LD_H_BOL>;
+defm : LoadPat<atomic_load_azext_16, LD_HU_BOL>;
+defm : LoadPat<atomic_load_nonext_32, LD_W_BOL>;
+defm : StorePat<atomic_store_8, ST_B_BOL>;
+defm : StorePat<atomic_store_16, ST_H_BOL>;
+defm : StorePat<atomic_store_32, ST_W_BOL>;
 
 // Reference: architecture manual volume 2, page 3-87. DSYNC waits for all
 // earlier accesses, which is enough for every ordering.
@@ -335,6 +438,7 @@ def : Pat<(int_tricore_restore i32:$state), (RESTORE_SYS $state)>;
 def : Pat<(int_tricore_debug), (DEBUG_SYS)>;
 def : Pat<(int_tricore_nop), (NOP_SYS)>;
 def : Pat<(int_tricore_wait), (WAIT_SYS)>;
+def : Pat<(int_tricore_updfl i32:$value), (UPDFL_RR $value)>;
 
 def : Pat<(int_tricore_crc32_b i32:$crc, i32:$data), (CRC32_B_RR $crc, $data)>;
 def : Pat<(int_tricore_crc32b_w i32:$crc, i32:$data),

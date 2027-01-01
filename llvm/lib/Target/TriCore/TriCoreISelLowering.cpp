@@ -22,7 +22,10 @@
 #include "llvm/CodeGen/MachineRegisterInfo.h"
 #include "llvm/CodeGen/SelectionDAG.h"
 #include "llvm/IR/DiagnosticInfo.h"
+#include "llvm/IR/IRBuilder.h"
+#include "llvm/IR/IntrinsicsTriCore.h"
 #include "llvm/Support/ErrorHandling.h"
+#include "llvm/Support/KnownBits.h"
 #include "llvm/Target/TargetMachine.h"
 
 using namespace llvm;
@@ -30,11 +33,13 @@ using namespace llvm;
 TriCoreTargetLowering::TriCoreTargetLowering(const TargetMachine &TM,
                                              const TriCoreSubtarget &STI)
     : TargetLowering(TM, STI) {
-  // 32-bit integers and pointers are the only legal type. Their home is a data
-  // register, and copies to address registers appear where an instruction
-  // needs one. Floating-point values are in data registers too and use library
-  // functions.
+  // The home of 32-bit integers and pointers is a data register, and copies to
+  // address registers appear where an instruction needs one. Floating-point
+  // values are in data registers too. Double precision, and single precision
+  // without the FPU, use library functions.
   addRegisterClass(MVT::i32, &TriCore::DRRegClass);
+  if (STI.hasFPU())
+    addRegisterClass(MVT::f32, &TriCore::DRRegClass);
   computeRegisterProperties(STI.getRegisterInfo());
 
   setStackPointerRegisterToSaveRestore(TriCore::A10);
@@ -42,8 +47,14 @@ TriCoreTargetLowering::TriCoreTargetLowering(const TargetMachine &TM,
   // The other schedulers need a type for register pairs.
   setSchedulingPreference(Sched::RegPressure);
   setMinFunctionAlignment(Align(2));
-  // Atomic operations are library calls.
-  setMaxAtomicSizeInBitsSupported(0);
+  // CMPSWAP.W, SWAP.W and SWAPMSK.W work on words. Larger atomic operations are
+  // library calls.
+  setMaxAtomicSizeInBitsSupported(32);
+  setMinCmpXchgSizeInBits(32);
+  setOperationAction(ISD::ATOMIC_FENCE, MVT::Other, Custom);
+  // By default, a small atomic load would become a CMPSWAP.W of a full word.
+  setAtomicLoadExtAction({ISD::EXTLOAD, ISD::SEXTLOAD, ISD::ZEXTLOAD},
+                         MVT::i32, {MVT::i8, MVT::i16}, Legal);
 
   for (unsigned Op :
        {ISD::GlobalAddress, ISD::ExternalSymbol, ISD::BlockAddress,
@@ -78,13 +89,41 @@ TriCoreTargetLowering::TriCoreTargetLowering(const TargetMachine &TM,
     setOperationAction(Op, MVT::i32, Custom);
   for (unsigned Op : {ISD::ROTL, ISD::FSHL, ISD::CTLZ, ISD::CTPOP, ISD::BSWAP,
                       ISD::BITREVERSE, ISD::ABS, ISD::SMIN, ISD::SMAX,
-                      ISD::UMIN, ISD::UMAX})
+                      ISD::UMIN, ISD::UMAX, ISD::SADDSAT, ISD::UADDSAT,
+                      ISD::SSUBSAT, ISD::USUBSAT, ISD::SSHLSAT, ISD::ABDS})
     setOperationAction(Op, MVT::i32, Legal);
   for (MVT VT : {MVT::i1, MVT::i8, MVT::i16})
     setOperationAction(ISD::SIGN_EXTEND_INREG, VT, Legal);
 
   for (auto Ext : {ISD::EXTLOAD, ISD::ZEXTLOAD, ISD::SEXTLOAD})
     setLoadExtAction(Ext, MVT::i32, MVT::i1, Promote);
+
+  // MADD and MSUB with a 64-bit sum.
+  setTargetDAGCombine({ISD::ADD, ISD::SUB});
+
+  if (STI.hasFPU()) {
+    IsStrictFPEnabled = true;
+    for (unsigned Op :
+         {ISD::STRICT_FADD, ISD::STRICT_FSUB, ISD::STRICT_FMUL,
+          ISD::STRICT_FDIV, ISD::FMA, ISD::STRICT_FMA, ISD::FCOPYSIGN,
+          ISD::ConstantFP, ISD::FP16_TO_FP, ISD::STRICT_FP16_TO_FP})
+      setOperationAction(Op, MVT::f32, Legal);
+    for (unsigned Op :
+         {ISD::FP_TO_SINT, ISD::FP_TO_UINT, ISD::SINT_TO_FP, ISD::UINT_TO_FP,
+          ISD::STRICT_FP_TO_SINT, ISD::STRICT_FP_TO_UINT,
+          ISD::STRICT_SINT_TO_FP, ISD::STRICT_UINT_TO_FP})
+      setOperationAction(Op, MVT::i32, Legal);
+    setOperationAction(ISD::FP_TO_FP16, MVT::f32, Legal);
+    setOperationAction(ISD::STRICT_FP_TO_FP16, MVT::f32, Legal);
+    setOperationAction({ISD::FP_TO_SINT_SAT, ISD::FP_TO_UINT_SAT}, MVT::i32,
+                       Custom);
+    for (unsigned Op : {ISD::SETCC, ISD::STRICT_FSETCC, ISD::STRICT_FSETCCS,
+                        ISD::BR_CC})
+      setOperationAction(Op, MVT::f32, Custom);
+    for (unsigned Op : {ISD::SELECT_CC, ISD::FSQRT, ISD::FREM, ISD::FPOW,
+                        ISD::FSIN, ISD::FCOS, ISD::FSINCOS})
+      setOperationAction(Op, MVT::f32, Expand);
+  }
 
   // Every other trap becomes a call to abort().
   setOperationAction(ISD::TRAP, MVT::Other, Expand);
@@ -424,6 +463,21 @@ SDValue TriCoreTargetLowering::LowerOperation(SDValue Op,
     expandShiftParts(Op.getNode(), Lo, Hi, DAG);
     return DAG.getMergeValues({Lo, Hi}, SDLoc(Op));
   }
+  case ISD::ATOMIC_FENCE:
+    // A fence for the same thread, such as atomic_signal_fence, only stops the
+    // compiler.
+    if (Op.getConstantOperandVal(2) == SyncScope::SingleThread)
+      return DAG.getNode(ISD::MEMBARRIER, SDLoc(Op), MVT::Other,
+                         Op.getOperand(0));
+    return Op;
+  case ISD::SETCC:
+  case ISD::STRICT_FSETCC:
+  case ISD::STRICT_FSETCCS:
+  case ISD::BR_CC:
+    return lowerFPCompare(Op, DAG);
+  case ISD::FP_TO_SINT_SAT:
+  case ISD::FP_TO_UINT_SAT:
+    return lowerFPToIntSat(Op, DAG);
   case ISD::VASTART:
     return lowerVAStart(Op, DAG);
   case ISD::FRAMEADDR:
@@ -432,6 +486,157 @@ SDValue TriCoreTargetLowering::LowerOperation(SDValue Op,
     return lowerReturnAddress(Op, DAG);
   }
   llvm_unreachable("unexpected operation");
+}
+
+// Bit 0 of the result of CMP.F is "less", bit 1 is "equal", bit 2 is "greater"
+// and bit 3 is "unordered". It does not raise an exception for a quiet NaN, also
+// not for an ordered comparison.
+SDValue TriCoreTargetLowering::lowerFPCompare(SDValue Op,
+                                              SelectionDAG &DAG) const {
+  SDLoc DL(Op);
+  bool IsBranch = Op.getOpcode() == ISD::BR_CC;
+  bool IsStrict = Op->isStrictFPOpcode();
+  unsigned First = IsBranch ? 2 : IsStrict ? 1 : 0;
+  ISD::CondCode CC =
+      cast<CondCodeSDNode>(Op.getOperand(IsBranch ? 1 : First + 2))->get();
+  SDValue LHS = Op.getOperand(First), RHS = Op.getOperand(First + 1);
+
+  // The codes above SETTRUE do not care about NaNs.
+  unsigned Mask = 0;
+  Mask |= CC & ISD::SETOLT ? 1 : 0;
+  Mask |= CC & ISD::SETOEQ ? 2 : 0;
+  Mask |= CC & ISD::SETOGT ? 4 : 0;
+  Mask |= CC <= ISD::SETTRUE && (CC & ISD::SETUO) ? 8 : 0;
+
+  SDValue Flags, Chain;
+  if (IsStrict) {
+    Flags = DAG.getNode(TriCoreISD::STRICT_CMPF, DL,
+                        DAG.getVTList(MVT::i32, MVT::Other),
+                        {Op.getOperand(0), LHS, RHS}, Op->getFlags());
+    Chain = Flags.getValue(1);
+  } else {
+    Flags = DAG.getNode(TriCoreISD::CMPF, DL, MVT::i32, LHS, RHS);
+  }
+  SDValue Bits = DAG.getNode(ISD::AND, DL, MVT::i32, Flags,
+                             DAG.getConstant(Mask, DL, MVT::i32));
+  SDValue Zero = DAG.getConstant(0, DL, MVT::i32);
+  if (IsBranch)
+    return DAG.getNode(ISD::BR_CC, DL, MVT::Other, Op.getOperand(0),
+                       DAG.getCondCode(ISD::SETNE), Bits, Zero,
+                       Op.getOperand(4));
+  SDValue Result = DAG.getSetCC(DL, MVT::i32, Bits, Zero, ISD::SETNE);
+  return IsStrict ? DAG.getMergeValues({Result, Chain}, DL) : Result;
+}
+
+// FTOIZ and FTOUZ saturate to 32 bits and give 0 for a NaN.
+SDValue TriCoreTargetLowering::lowerFPToIntSat(SDValue Op,
+                                               SelectionDAG &DAG) const {
+  if (Op.getOperand(0).getValueType() != MVT::f32)
+    return SDValue();
+  unsigned Width =
+      cast<VTSDNode>(Op.getOperand(1))->getVT().getScalarSizeInBits();
+  if (Width == 32)
+    return Op;
+  SDLoc DL(Op);
+  SDValue Word = DAG.getNode(Op.getOpcode(), DL, MVT::i32, Op.getOperand(0),
+                             DAG.getValueType(MVT::i32));
+  if (Op.getOpcode() == ISD::FP_TO_UINT_SAT)
+    return DAG.getNode(
+        ISD::UMIN, DL, MVT::i32, Word,
+        DAG.getConstant(APInt::getLowBitsSet(32, Width), DL, MVT::i32));
+  Word = DAG.getNode(
+      ISD::SMAX, DL, MVT::i32, Word,
+      DAG.getConstant(APInt::getSignedMinValue(Width).sext(32), DL, MVT::i32));
+  return DAG.getNode(
+      ISD::SMIN, DL, MVT::i32, Word,
+      DAG.getConstant(APInt::getSignedMaxValue(Width).sext(32), DL, MVT::i32));
+}
+
+void TriCoreTargetLowering::computeKnownBitsForTargetNode(
+    const SDValue Op, KnownBits &Known, const APInt &DemandedElts,
+    const SelectionDAG &DAG, unsigned Depth) const {
+  Known.resetAll();
+  if (Op.getResNo() == 0 && (Op.getOpcode() == TriCoreISD::CMPF ||
+                             Op.getOpcode() == TriCoreISD::STRICT_CMPF))
+    Known.Zero.setBitsFrom(6);
+}
+
+// QSEED.F has 6.75 correct bits, and each step doubles them.
+SDValue TriCoreTargetLowering::getSqrtEstimate(SDValue Operand,
+                                               SelectionDAG &DAG, int Enabled,
+                                               int &RefinementSteps,
+                                               bool &UseOneConstNR,
+                                               bool Reciprocal) const {
+  if (Operand.getValueType() != MVT::f32 || !isTypeLegal(MVT::f32))
+    return SDValue();
+  if (RefinementSteps == ReciprocalEstimate::Unspecified)
+    RefinementSteps = 2;
+  UseOneConstNR = false;
+  return DAG.getNode(TriCoreISD::QSEED, SDLoc(Operand), MVT::f32, Operand);
+}
+
+// Find a 64-bit sum with a product of two 32-bit factors before the 64-bit type
+// is split: MADD, MADD.U, MSUB and MSUB.U.
+SDValue TriCoreTargetLowering::PerformDAGCombine(SDNode *N,
+                                                 DAGCombinerInfo &DCI) const {
+  if ((N->getOpcode() != ISD::ADD && N->getOpcode() != ISD::SUB) ||
+      N->getValueType(0) != MVT::i64 || !DCI.isBeforeLegalize())
+    return SDValue();
+  SelectionDAG &DAG = DCI.DAG;
+  bool IsSub = N->getOpcode() == ISD::SUB;
+  SDValue Sum = N->getOperand(0), Product = N->getOperand(1);
+  if (!IsSub && Product.getOpcode() != ISD::MUL)
+    std::swap(Sum, Product);
+  if (Product.getOpcode() != ISD::MUL || !Product.hasOneUse())
+    return SDValue();
+
+  SDValue A = Product.getOperand(0), B = Product.getOperand(1);
+  unsigned Opcode;
+  APInt High = APInt::getHighBitsSet(64, 32);
+  if (DAG.ComputeNumSignBits(A) > 32 && DAG.ComputeNumSignBits(B) > 32)
+    Opcode = IsSub ? TriCoreISD::MSUB64 : TriCoreISD::MADD64;
+  else if (DAG.MaskedValueIsZero(A, High) && DAG.MaskedValueIsZero(B, High))
+    Opcode = IsSub ? TriCoreISD::MSUBU64 : TriCoreISD::MADDU64;
+  else
+    return SDValue();
+
+  SDLoc DL(N);
+  auto [Lo, Hi] = DAG.SplitScalar(Sum, DL, MVT::i32, MVT::i32);
+  SDValue Result =
+      DAG.getNode(Opcode, DL, DAG.getVTList(MVT::i32, MVT::i32), Lo, Hi,
+                  DAG.getNode(ISD::TRUNCATE, DL, MVT::i32, A),
+                  DAG.getNode(ISD::TRUNCATE, DL, MVT::i32, B));
+  return DAG.getNode(ISD::BUILD_PAIR, DL, MVT::i64, Result, Result.getValue(1));
+}
+
+//===----------------------------------------------------------------------===//
+// Atomic operations
+//===----------------------------------------------------------------------===//
+
+// SWAPMSK.W replaces any bits of a word, which covers an exchange, "and" and
+// "or". Other operations are loops with CMPSWAP.W.
+TargetLowering::AtomicExpansionKind
+TriCoreTargetLowering::shouldExpandAtomicRMWInIR(
+    const AtomicRMWInst *RMW) const {
+  switch (RMW->getOperation()) {
+  case AtomicRMWInst::Xchg:
+  case AtomicRMWInst::And:
+  case AtomicRMWInst::Or:
+    return RMW->getType()->getPrimitiveSizeInBits() == 32
+               ? AtomicExpansionKind::None
+               : AtomicExpansionKind::MaskedIntrinsic;
+  default:
+    return AtomicExpansionKind::CmpXChg;
+  }
+}
+
+// An exchange of 8 or 16 bits.
+Value *TriCoreTargetLowering::emitMaskedAtomicRMWIntrinsic(
+    IRBuilderBase &Builder, AtomicRMWInst *AI, Value *AlignedAddr, Value *Incr,
+    Value *Mask, Value *ShiftAmt, AtomicOrdering Ord) const {
+  assert(AI->getOperation() == AtomicRMWInst::Xchg && "unexpected operation");
+  return Builder.CreateIntrinsic(Intrinsic::tricore_swapmsk_w,
+                                 {AlignedAddr, Incr, Mask});
 }
 
 SDValue TriCoreTargetLowering::lowerVAStart(SDValue Op,
