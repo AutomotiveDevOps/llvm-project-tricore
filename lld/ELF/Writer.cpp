@@ -765,9 +765,9 @@ unsigned elf::getSectionRank(Ctx &ctx, OutputSection &osec) {
       rank |= 2;
   }
 
-  if (ctx.arg.emachine == EM_RISCV) {
+  if (ctx.arg.emachine == EM_RISCV || ctx.arg.emachine == EM_TRICORE) {
     // .sdata and .sbss are placed closer to make GP relaxation more profitable
-    // and match GNU ld.
+    // and match GNU ld. On TriCore, one base register has to reach both.
     StringRef name = osec.name;
     if (name == ".sdata" || (osec.type == SHT_NOBITS && name != ".sbss"))
       rank |= 1;
@@ -902,9 +902,11 @@ void Writer::setReservedSymbolSections() {
   }
 
   if (ctx.sym.bss) {
-    // On RISC-V, set __bss_start to the start of .sbss if present.
+    // On RISC-V and TriCore, set __bss_start to the start of .sbss if present.
     OutputSection *sbss =
-        ctx.arg.emachine == EM_RISCV ? findSection(ctx, ".sbss") : nullptr;
+        ctx.arg.emachine == EM_RISCV || ctx.arg.emachine == EM_TRICORE
+            ? findSection(ctx, ".sbss")
+            : nullptr;
     OutputSection *bss = sbss ? sbss : findSection(ctx, ".bss");
     ctx.sym.bss->section = bss ? &bss->anchor : nullptr;
   }
@@ -1874,6 +1876,27 @@ void Writer::finalizeSections() {
           if (s && s->isDefined())
             ctx.sym.riscvGlobalPointer = cast<Defined>(s);
         }
+      }
+    }
+
+    // TriCore relocations use these symbols without naming them, so define them
+    // whenever the section exists. The middle of the 64 KiB range is the base.
+    // Reference: TriCore EABI v2.9, 4.3.
+    if (ctx.arg.emachine == EM_TRICORE) {
+      auto addBase = [&](StringRef name, OutputSection *sec) {
+        if (sec)
+          ctx.symtab->addSymbol(Undefined{ctx.internalFile, name, STB_GLOBAL,
+                                          STV_DEFAULT, STT_NOTYPE});
+        addOptionalRegular(ctx, name, sec ? sec : ctx.out.elfHeader.get(),
+                           0x8000, STV_DEFAULT);
+      };
+      OutputSection *sdata = findSection(ctx, ".sdata");
+      addBase("_SMALL_DATA_", sdata ? sdata : findSection(ctx, ".sbss"));
+      // GNU linker scripts use _SMALL_DATA2_ and .sdata2 for the same purpose.
+      Symbol *sdata2 = ctx.symtab->find("_SMALL_DATA2_");
+      if (!sdata2 || !sdata2->isDefined()) {
+        OutputSection *ldata = findSection(ctx, ".ldata");
+        addBase("_LITERAL_DATA_", ldata ? ldata : findSection(ctx, ".sdata2"));
       }
     }
 

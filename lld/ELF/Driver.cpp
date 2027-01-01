@@ -184,6 +184,7 @@ static std::tuple<ELFKind, uint16_t, uint8_t> parseEmulation(Ctx &ctx,
           .Case("elf64loongarch", {ELF64LEKind, EM_LOONGARCH})
           .Case("elf64_s390", {ELF64BEKind, EM_S390})
           .Case("hexagonelf", {ELF32LEKind, EM_HEXAGON})
+          .Case("elf32tricore", {ELF32LEKind, EM_TRICORE})
           .Default({ELFNoneKind, EM_NONE});
 
   if (ret.first == ELFNoneKind)
@@ -340,6 +341,9 @@ static void checkOptions(Ctx &ctx) {
     if (ctx.arg.armBe8)
       ErrAlways(ctx) << "--be8 is only supported on ARM targets";
   }
+
+  if (ctx.arg.emachine == EM_TRICORE && ctx.arg.isPic)
+    ErrAlways(ctx) << "-shared and -pie are not supported on TriCore";
 
   if (ctx.arg.emachine != EM_AARCH64) {
     if (ctx.arg.executeOnly)

@@ -489,6 +489,7 @@ static std::pair<ELFKind, uint16_t> parseBfdName(StringRef s) {
       .Case("elf64-s390", {ELF64BEKind, EM_S390})
       .Cases({"elf32-hexagon", "elf32-littlehexagon"},
              {ELF32LEKind, EM_HEXAGON})
+      .Case("elf32-tricore", {ELF32LEKind, EM_TRICORE})
       .Default({ELFNoneKind, EM_NONE});
 }
 

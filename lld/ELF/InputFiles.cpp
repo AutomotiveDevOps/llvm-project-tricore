@@ -1980,6 +1980,8 @@ static uint16_t getBitcodeMachineKind(Ctx &ctx, StringRef path,
     return EM_SPARCV9;
   case Triple::systemz:
     return EM_S390;
+  case Triple::tricore:
+    return EM_TRICORE;
   case Triple::x86:
     return t.isOSIAMCU() ? EM_IAMCU : EM_386;
   case Triple::x86_64:

@@ -415,6 +415,18 @@ public:
   void addSymbols(ThunkSection &isec) override;
 };
 
+// TriCore CALL, J and JL reach 16 MiB, or the first 2 MiB of a segment.
+class TriCoreThunk : public Thunk {
+public:
+  TriCoreThunk(Ctx &ctx, Symbol &dest, int64_t addend)
+      : Thunk(ctx, dest, addend) {
+    alignment = 2;
+  }
+  uint32_t size() override { return 10; }
+  void writeTo(uint8_t *buf) override;
+  void addSymbols(ThunkSection &isec) override;
+};
+
 // Hexagon CPUs need thunks for R_HEX_B{9,1{3,5},22}_PCREL,
 // R_HEX_{,GD_}PLT_B22_PCREL when their destination is out of
 // range.
@@ -1239,6 +1251,22 @@ void AVRThunk::addSymbols(ThunkSection &isec) {
             isec);
 }
 
+// The EABI reserves A12 for this sequence.
+// Reference: TriCore EABI v2.9, 2.5.2.
+void TriCoreThunk::writeTo(uint8_t *buf) {
+  uint64_t s = destination.getVA(ctx, addend);
+  write32(ctx, buf, 0xc0000091);     // movh.a %a12, hi:func
+  write32(ctx, buf + 4, 0x0000ccd9); // lea    %a12, [%a12]lo:func
+  write16(ctx, buf + 8, 0x0cdc);     // ji     %a12
+  ctx.target->relocateNoSym(buf, R_TRICORE_HI, s);
+  ctx.target->relocateNoSym(buf + 4, R_TRICORE_LO2, s);
+}
+
+void TriCoreThunk::addSymbols(ThunkSection &isec) {
+  addSymbol(ctx.saver.save("__TriCoreThunk_" + destination.getName()),
+            STT_FUNC, 0, isec);
+}
+
 // Write MIPS LA25 thunk code to call PIC function from the non-PIC one.
 void MipsThunk::writeTo(uint8_t *buf) {
   uint64_t s = destination.getVA(ctx);
@@ -1859,9 +1887,11 @@ std::unique_ptr<Thunk> elf::addThunk(Ctx &ctx, const InputSection &isec,
     return addThunkPPC64(ctx, rel.type, s, a);
   case EM_HEXAGON:
     return addThunkHexagon(ctx, isec, rel, s);
+  case EM_TRICORE:
+    return std::make_unique<TriCoreThunk>(ctx, s, a);
   default:
-    llvm_unreachable(
-        "add Thunk only supported for ARM, AVR, Hexagon, Mips and PowerPC");
+    llvm_unreachable("add Thunk only supported for ARM, AVR, Hexagon, Mips, "
+                     "PowerPC and TriCore");
   }
 }
 

@@ -44,6 +44,17 @@ The source of every encoding is architecture manual volume 2, V1.2.2.
 
 First result: 831 forms, no overlapping encodings, and no difference in the bits against the GNU disassembler for 12 random words per form.
 
+## Linker rules
+
+| Subject | Rule |
+|---|---|
+| `e_flags` | V1.2, V1.3, V1.3.1, V1.6, V1.6.1 and V1.6.2 combine to the newest (EABI 4.1.3). The reserved value, PCP, mixed bits and unknown bits are errors. An object without code may have 0. |
+| Relocations | 0 to 17 of EABI v2.9. The PCP relocations (25 to 29) do not apply to TC1.6.2 and are errors. |
+| GNU numbers | GNU as gives 13 to 15 other meanings than the EABI and uses numbers that the EABI does not list. Unlisted numbers are errors. For the A1, A8 and A9 relocations, the base register in the instruction has to match, which refuses the GNU uses seen so far (DEC-003). |
+| Base registers | A0 is `_SMALL_DATA_`. A1 is `_LITERAL_DATA_`, or `_SMALL_DATA2_` as in GNU ld. A8 and A9 are `_SMALL_DATA3_` and `_SMALL_DATA4_` as in GNU ld. The linker defines only the first two. It never changes the register (EABI 4.4.3 is optional). |
+| Far calls | Relative, then absolute, then a 10-byte thunk through A12 (EABI 2.5.2). FCALL never uses a thunk, because it does not save A12. |
+| Refused | `-shared`, `-pie`, shared objects, thread-local and ifunc symbols (TC-LD-011). |
+
 ## Build
 
 Release with assertions, `ccache` in front of `distcc`. `10.0.0.59` compiles correctly with the matching GCC 15.2 and clang 21.1.8. `10.0.0.20` is excluded: clang jobs fail and its GCC rejects the GCC 15 headers. Single object files are built to lint each edit; full builds only at milestones.
@@ -60,7 +71,7 @@ Release with assertions, `ccache` in front of `distcc`. `10.0.0.59` compiles cor
 - [x] Instruction inventory with evidence status
 - [x] MC: emitter, printer, parser, disassembler, fixups, ELF writer
 - [x] Codegen: calling convention, frame lowering, selection, branch relaxation
-- [ ] LLD: relocations, range checks, flag merge
+- [x] LLD: relocations, range checks, flag merge
 - [ ] Clang: target info, driver, `-march`, `-mcpu`, `-mabi`, builtins
 - [ ] compiler-rt builtins
 - [ ] DSP, FPU and atomic operations
