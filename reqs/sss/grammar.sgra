@@ -1,0 +1,42 @@
+[GRAMMAR]
+ELEMENTS:
+- TAG: REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATUS
+    TYPE: SingleChoice(Proposed, Approved, Implemented, Verified, Failed, Blocked, Superseded)
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: RATIONALE
+    TYPE: String
+    REQUIRED: False
+  - TITLE: COMMENT
+    TYPE: String
+    REQUIRED: False
+  - TITLE: GATE
+    TYPE: String
+    REQUIRED: False
+  - TITLE: METHOD
+    TYPE: String
+    REQUIRED: False
+  - TITLE: ACCEPTANCE_FACTOR
+    TYPE: String
+    REQUIRED: False
+  - TITLE: AF_UID
+    TYPE: String
+    REQUIRED: False
+  - TITLE: REFERENCE
+    TYPE: String
+    REQUIRED: False
+  - TITLE: SOURCE
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
