@@ -111,6 +111,10 @@ clang_tablegen(BuiltinsAVR.inc -gen-clang-builtins
   SOURCE BuiltinsAVR.td
   TARGET ClangBuiltinsAVR)
 
+clang_tablegen(BuiltinsTriCore.inc -gen-clang-builtins
+  SOURCE BuiltinsTriCore.td
+  TARGET ClangBuiltinsTriCore)
+
 clang_tablegen(BuiltinsBPF.inc -gen-clang-builtins
   SOURCE BuiltinsBPF.td
   TARGET ClangBuiltinsBPF)

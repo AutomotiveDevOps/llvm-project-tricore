@@ -184,6 +184,7 @@ class SemaSPIRV;
 class SemaSYCL;
 class SemaSwift;
 class SemaSystemZ;
+class SemaTriCore;
 class SemaWasm;
 class SemaX86;
 class StandardConversionSequence;
@@ -1613,6 +1614,11 @@ public:
     return *SystemZPtr;
   }
 
+  SemaTriCore &TriCore() {
+    assert(TriCorePtr);
+    return *TriCorePtr;
+  }
+
   SemaWasm &Wasm() {
     assert(WasmPtr);
     return *WasmPtr;
@@ -1680,6 +1686,7 @@ private:
   std::unique_ptr<SemaSYCL> SYCLPtr;
   std::unique_ptr<SemaSwift> SwiftPtr;
   std::unique_ptr<SemaSystemZ> SystemZPtr;
+  std::unique_ptr<SemaTriCore> TriCorePtr;
   std::unique_ptr<SemaWasm> WasmPtr;
   std::unique_ptr<SemaX86> X86Ptr;
 

@@ -78,6 +78,7 @@
 #include "clang/Sema/SemaSPIRV.h"
 #include "clang/Sema/SemaSYCL.h"
 #include "clang/Sema/SemaSystemZ.h"
+#include "clang/Sema/SemaTriCore.h"
 #include "clang/Sema/SemaWasm.h"
 #include "clang/Sema/SemaX86.h"
 #include "llvm/ADT/APFloat.h"
@@ -2567,6 +2568,8 @@ bool Sema::CheckTSBuiltinFunctionCall(const TargetInfo &TI, unsigned BuiltinID,
     return false;
   case llvm::Triple::systemz:
     return SystemZ().CheckSystemZBuiltinFunctionCall(BuiltinID, TheCall);
+  case llvm::Triple::tricore:
+    return TriCore().CheckTriCoreBuiltinFunctionCall(BuiltinID, TheCall);
   case llvm::Triple::x86:
   case llvm::Triple::x86_64:
     return X86().CheckBuiltinFunctionCall(TI, BuiltinID, TheCall);
