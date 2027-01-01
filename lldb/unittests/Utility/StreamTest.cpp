@@ -6,7 +6,9 @@
 //
 //===----------------------------------------------------------------------===//
 
+#include "lldb/Utility/Endian.h"
 #include "lldb/Utility/StreamString.h"
+#include "llvm/Support/FormatVariadic.h"
 #include "gtest/gtest.h"
 
 using namespace lldb_private;
@@ -416,6 +418,14 @@ TEST_F(StreamTest, ShiftOperatorStrings) {
   EXPECT_EQ("cstring\nllvm::StringRef\n", TakeValue());
 }
 
+TEST_F(StreamTest, ShiftOperatorFormatv) {
+  s << llvm::formatv("x{0}y", 42);
+  EXPECT_EQ("x42y", TakeValue());
+
+  s << llvm::formatv("{0} {1}", "hello", "world") << '!';
+  EXPECT_EQ("hello world!", TakeValue());
+}
+
 TEST_F(StreamTest, ShiftOperatorPtr) {
   // This test is a bit tricky because pretty much everything related to
   // pointer printing seems to lead to UB or IB. So let's make the most basic
@@ -442,9 +452,7 @@ TEST_F(StreamTest, PutPtr) {
   EXPECT_TRUE(!TakeValue().empty());
 }
 
-// Alias to make it more clear that 'invalid' means for the Stream interface
-// that it should use the host byte order.
-const static auto hostByteOrder = lldb::eByteOrderInvalid;
+const static auto hostByteOrder = endian::InlHostByteOrder();
 
 // PutRawBytes/PutBytesAsRawHex tests.
 
@@ -453,7 +461,7 @@ TEST_F(StreamTest, PutBytesAsRawHex8ToBigEndian) {
   s.PutBytesAsRawHex8(static_cast<void*>(&value), sizeof(value),
                       hostByteOrder, lldb::eByteOrderBig);
   EXPECT_EQ(8U, s.GetWrittenBytes());
-  EXPECT_EQ("78563412", TakeValue());
+  EXPECT_EQ("12345678", TakeValue());
 }
 
 TEST_F(StreamTest, PutRawBytesToBigEndian) {
@@ -461,7 +469,7 @@ TEST_F(StreamTest, PutRawBytesToBigEndian) {
   s.PutRawBytes(static_cast<void*>(&value), sizeof(value),
                       hostByteOrder, lldb::eByteOrderBig);
   EXPECT_EQ(4U, s.GetWrittenBytes());
-  EXPECT_EQ("\x78\x56\x34\x12", TakeValue());
+  EXPECT_EQ("\x12\x34\x56\x78", TakeValue());
 }
 
 TEST_F(StreamTest, PutBytesAsRawHex8ToLittleEndian) {
@@ -469,7 +477,7 @@ TEST_F(StreamTest, PutBytesAsRawHex8ToLittleEndian) {
   s.PutBytesAsRawHex8(static_cast<void*>(&value), sizeof(value),
                       hostByteOrder, lldb::eByteOrderLittle);
   EXPECT_EQ(8U, s.GetWrittenBytes());
-  EXPECT_EQ("12345678", TakeValue());
+  EXPECT_EQ("78563412", TakeValue());
 }
 
 TEST_F(StreamTest, PutRawBytesToLittleEndian) {
@@ -477,7 +485,7 @@ TEST_F(StreamTest, PutRawBytesToLittleEndian) {
   s.PutRawBytes(static_cast<void*>(&value), sizeof(value),
                       hostByteOrder, lldb::eByteOrderLittle);
   EXPECT_EQ(4U, s.GetWrittenBytes());
-  EXPECT_EQ("\x12\x34\x56\x78", TakeValue());
+  EXPECT_EQ("\x78\x56\x34\x12", TakeValue());
 }
 
 TEST_F(StreamTest, PutBytesAsRawHex8ToMixedEndian) {
@@ -504,7 +512,7 @@ TEST_F(StreamTest, PutRawBytesToMixedEndian) {
 #endif
 }
 
-TEST_F(StreamTest, PutRawBytesZeroLenght) {
+TEST_F(StreamTest, PutRawBytesZeroLength) {
   uint32_t value = 0x12345678;
 
   s.PutRawBytes(static_cast<void *>(&value), 0, hostByteOrder,
@@ -516,7 +524,7 @@ TEST_F(StreamTest, PutRawBytesZeroLenght) {
   EXPECT_EQ(0U, s.GetWrittenBytes());
 }
 
-TEST_F(StreamTest, PutBytesAsRawHex8ZeroLenght) {
+TEST_F(StreamTest, PutBytesAsRawHex8ZeroLength) {
   uint32_t value = 0x12345678;
 
   s.PutBytesAsRawHex8(static_cast<void *>(&value), 0, hostByteOrder,
@@ -717,4 +725,31 @@ TEST_F(StreamTest, PutSLEB128) {
   EXPECT_EQ(6U, s.GetWrittenBytes());
   EXPECT_EQ("0x6533", TakeValue());
   EXPECT_EQ(6U, bytes);
+}
+
+TEST_F(StreamTest, PutCStringColorHighlightedCaseInsensitive) {
+  Stream::HighlightSettings settings("hello", "[", "]", true);
+  s.PutCStringColorHighlighted("Say Hello World", settings);
+  EXPECT_EQ("Say [Hello] World", TakeValue());
+}
+
+TEST_F(StreamTest, PutCStringColorHighlightedCaseSensitive) {
+  Stream::HighlightSettings settings("hello", "[", "]", false);
+  s.PutCStringColorHighlighted("Say Hello World", settings);
+  EXPECT_EQ("Say Hello World", TakeValue());
+}
+
+TEST_F(StreamTest, PutCStringColorHighlightedMultipleMatches) {
+  Stream::HighlightSettings settings("o", "[", "]", false);
+  s.PutCStringColorHighlighted("foo bar boo", settings);
+  EXPECT_EQ("f[o][o] bar b[o][o]", TakeValue());
+}
+
+TEST_F(StreamTest, BoolOperator) {
+  s << true;
+  EXPECT_EQ("true", TakeValue());
+  s << false;
+  EXPECT_EQ("false", TakeValue());
+  s << "x=" << true << " y=" << false;
+  EXPECT_EQ("x=true y=false", TakeValue());
 }

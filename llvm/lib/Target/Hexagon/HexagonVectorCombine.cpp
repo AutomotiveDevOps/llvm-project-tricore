@@ -15,12 +15,15 @@
 #include "llvm/ADT/APInt.h"
 #include "llvm/ADT/ArrayRef.h"
 #include "llvm/ADT/DenseMap.h"
+#include "llvm/ADT/MapVector.h"
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/Analysis/AliasAnalysis.h"
+#include "llvm/Analysis/AssumeBundleQueries.h"
 #include "llvm/Analysis/AssumptionCache.h"
 #include "llvm/Analysis/InstSimplifyFolder.h"
 #include "llvm/Analysis/InstructionSimplify.h"
+#include "llvm/Analysis/OptimizationRemarkEmitter.h"
 #include "llvm/Analysis/ScalarEvolutionExpressions.h"
 #include "llvm/Analysis/TargetLibraryInfo.h"
 #include "llvm/Analysis/ValueTracking.h"
@@ -42,6 +45,7 @@
 #include "llvm/Support/raw_ostream.h"
 #include "llvm/Target/TargetMachine.h"
 #include "llvm/Transforms/Utils/Local.h"
+#include "llvm/Transforms/Utils/MetadataUtils.h"
 
 #include "Hexagon.h"
 #include "HexagonSubtarget.h"
@@ -49,7 +53,6 @@
 
 #include <algorithm>
 #include <deque>
-#include <map>
 #include <optional>
 #include <set>
 #include <utility>
@@ -57,27 +60,25 @@
 
 #define DEBUG_TYPE "hexagon-vc"
 
+// This is a const that represents default HVX VTCM page size.
+// It is boot time configurable, so we probably want an API to
+// read it, but for now assume 128KB
+#define DEFAULT_HVX_VTCM_PAGE_SIZE 131072
+
 using namespace llvm;
 
 namespace {
-cl::opt<bool> DumpModule("hvc-dump-module", cl::Hidden);
-cl::opt<bool> VAEnabled("hvc-va", cl::Hidden, cl::init(true)); // Align
-cl::opt<bool> VIEnabled("hvc-vi", cl::Hidden, cl::init(true)); // Idioms
-cl::opt<bool> VADoFullStores("hvc-va-full-stores", cl::Hidden);
-
-cl::opt<unsigned> VAGroupCountLimit("hvc-va-group-count-limit", cl::Hidden,
-                                    cl::init(~0));
-cl::opt<unsigned> VAGroupSizeLimit("hvc-va-group-size-limit", cl::Hidden,
-                                   cl::init(~0));
 
 class HexagonVectorCombine {
 public:
   HexagonVectorCombine(Function &F_, AliasAnalysis &AA_, AssumptionCache &AC_,
                        DominatorTree &DT_, ScalarEvolution &SE_,
-                       TargetLibraryInfo &TLI_, const TargetMachine &TM_)
-      : F(F_), DL(F.getDataLayout()), AA(AA_), AC(AC_), DT(DT_),
-        SE(SE_), TLI(TLI_),
-        HST(static_cast<const HexagonSubtarget &>(*TM_.getSubtargetImpl(F))) {}
+                       TargetLibraryInfo &TLI_, const TargetMachine &TM_,
+                       OptimizationRemarkEmitter &ORE_)
+      : F(F_), DL(F.getDataLayout()), AA(AA_), AC(AC_), DT(DT_), SE(SE_),
+        TLI(TLI_),
+        HST(static_cast<const HexagonSubtarget &>(*TM_.getSubtargetImpl(F))),
+        ORE(ORE_) {}
 
   bool run();
 
@@ -114,10 +115,6 @@ public:
   int getTypeAlignment(Type *Ty) const;
   size_t length(Value *Val) const;
   size_t length(Type *Ty) const;
-
-  Constant *getNullValue(Type *Ty) const;
-  Constant *getFullValue(Type *Ty) const;
-  Constant *getConstSplat(Type *Ty, int Val) const;
 
   Value *simplify(Value *Val) const;
 
@@ -175,6 +172,7 @@ public:
   ScalarEvolution &SE;
   TargetLibraryInfo &TLI;
   const HexagonSubtarget &HST;
+  OptimizationRemarkEmitter &ORE;
 
 private:
   Value *getElementRange(IRBuilderBase &Builder, Value *Lo, Value *Hi,
@@ -207,11 +205,11 @@ private:
 
   struct AddrInfo {
     AddrInfo(const AddrInfo &) = default;
+    AddrInfo &operator=(const AddrInfo &) = default;
     AddrInfo(const HexagonVectorCombine &HVC, Instruction *I, Value *A, Type *T,
              Align H)
         : Inst(I), Addr(A), ValTy(T), HaveAlign(H),
           NeedAlign(HVC.getTypeAlignment(ValTy)) {}
-    AddrInfo &operator=(const AddrInfo &) = default;
 
     // XXX: add Size member?
     Instruction *Inst;
@@ -300,7 +298,6 @@ private:
     const_iterator end() const { return Blocks.end(); }
   };
 
-  Align getAlignFromValue(const Value *V) const;
   std::optional<AddrInfo> getAddrInfo(Instruction &In) const;
   bool isHvx(const AddrInfo &AI) const;
   // This function is only used for assertions at the moment.
@@ -350,22 +347,58 @@ private:
                         int ScLen, Value *AlignVal, Value *AlignAddr) const;
   void realignStoreGroup(IRBuilderBase &Builder, const ByteSpan &VSpan,
                          int ScLen, Value *AlignVal, Value *AlignAddr) const;
-  bool realignGroup(const MoveGroup &Move) const;
-
+  bool realignGroup(const MoveGroup &Move);
   Value *makeTestIfUnaligned(IRBuilderBase &Builder, Value *AlignVal,
                              int Alignment) const;
 
+  using AddrGroupMap = MapVector<Instruction *, AddrList>;
+  AddrGroupMap AddrGroups;
+
+  friend raw_ostream &operator<<(raw_ostream &OS, const AddrList &L);
   friend raw_ostream &operator<<(raw_ostream &OS, const AddrInfo &AI);
   friend raw_ostream &operator<<(raw_ostream &OS, const MoveGroup &MG);
+  friend raw_ostream &operator<<(raw_ostream &OS, const MoveList &L);
   friend raw_ostream &operator<<(raw_ostream &OS, const ByteSpan::Block &B);
   friend raw_ostream &operator<<(raw_ostream &OS, const ByteSpan &BS);
+  friend raw_ostream &operator<<(raw_ostream &OS, const AddrGroupMap &AG);
+  friend raw_ostream &operator<<(raw_ostream &OS, const AddrList &L);
+  friend raw_ostream &operator<<(raw_ostream &OS, const AddrInfo &AI);
+  friend raw_ostream &operator<<(raw_ostream &OS, const MoveGroup &MG);
+  friend raw_ostream &operator<<(raw_ostream &OS, const MoveList &L);
+  friend raw_ostream &operator<<(raw_ostream &OS, const ByteSpan::Block &B);
+  friend raw_ostream &operator<<(raw_ostream &OS, const ByteSpan &BS);
+  friend raw_ostream &operator<<(raw_ostream &OS, const AddrGroupMap &AG);
 
-  std::map<Instruction *, AddrList> AddrGroups;
   const HexagonVectorCombine &HVC;
 };
 
-LLVM_ATTRIBUTE_UNUSED
-raw_ostream &operator<<(raw_ostream &OS, const AlignVectors::AddrInfo &AI) {
+[[maybe_unused]] raw_ostream &operator<<(raw_ostream &OS,
+                                         const AlignVectors::AddrGroupMap &AG) {
+  OS << "Printing AddrGroups:"
+     << "\n";
+  for (auto &It : AG) {
+    OS << "\n\tInstruction: ";
+    It.first->dump();
+    OS << "\n\tAddrInfo: ";
+    for (auto &AI : It.second)
+      OS << AI << "\n";
+  }
+  return OS;
+}
+
+[[maybe_unused]] raw_ostream &operator<<(raw_ostream &OS,
+                                         const AlignVectors::AddrList &AL) {
+  OS << "\n *** Addr List: ***\n";
+  for (auto &AG : AL) {
+    OS << "\n *** Addr Group: ***\n";
+    OS << AG;
+    OS << "\n";
+  }
+  return OS;
+}
+
+[[maybe_unused]] raw_ostream &operator<<(raw_ostream &OS,
+                                         const AlignVectors::AddrInfo &AI) {
   OS << "Inst: " << AI.Inst << "  " << *AI.Inst << '\n';
   OS << "Addr: " << *AI.Addr << '\n';
   OS << "Type: " << *AI.ValTy << '\n';
@@ -375,8 +408,19 @@ raw_ostream &operator<<(raw_ostream &OS, const AlignVectors::AddrInfo &AI) {
   return OS;
 }
 
-LLVM_ATTRIBUTE_UNUSED
-raw_ostream &operator<<(raw_ostream &OS, const AlignVectors::MoveGroup &MG) {
+[[maybe_unused]] raw_ostream &operator<<(raw_ostream &OS,
+                                         const AlignVectors::MoveList &ML) {
+  OS << "\n *** Move List: ***\n";
+  for (auto &MG : ML) {
+    OS << "\n *** Move Group: ***\n";
+    OS << MG;
+    OS << "\n";
+  }
+  return OS;
+}
+
+[[maybe_unused]] raw_ostream &operator<<(raw_ostream &OS,
+                                         const AlignVectors::MoveGroup &MG) {
   OS << "IsLoad:" << (MG.IsLoad ? "yes" : "no");
   OS << ", IsHvx:" << (MG.IsHvx ? "yes" : "no") << '\n';
   OS << "Main\n";
@@ -394,9 +438,8 @@ raw_ostream &operator<<(raw_ostream &OS, const AlignVectors::MoveGroup &MG) {
   return OS;
 }
 
-LLVM_ATTRIBUTE_UNUSED
-raw_ostream &operator<<(raw_ostream &OS,
-                        const AlignVectors::ByteSpan::Block &B) {
+[[maybe_unused]] raw_ostream &
+operator<<(raw_ostream &OS, const AlignVectors::ByteSpan::Block &B) {
   OS << "  @" << B.Pos << " [" << B.Seg.Start << ',' << B.Seg.Size << "] ";
   if (B.Seg.Val == reinterpret_cast<const Value *>(&B)) {
     OS << "(self:" << B.Seg.Val << ')';
@@ -408,8 +451,8 @@ raw_ostream &operator<<(raw_ostream &OS,
   return OS;
 }
 
-LLVM_ATTRIBUTE_UNUSED
-raw_ostream &operator<<(raw_ostream &OS, const AlignVectors::ByteSpan &BS) {
+[[maybe_unused]] raw_ostream &operator<<(raw_ostream &OS,
+                                         const AlignVectors::ByteSpan &BS) {
   OS << "ByteSpan[size=" << BS.size() << ", extent=" << BS.extent() << '\n';
   for (const AlignVectors::ByteSpan::Block &B : BS)
     OS << B << '\n';
@@ -419,6 +462,18 @@ raw_ostream &operator<<(raw_ostream &OS, const AlignVectors::ByteSpan &BS) {
 
 class HvxIdioms {
 public:
+  enum DstQualifier {
+    Undefined = 0,
+    Arithmetic,
+    LdSt,
+    LLVM_Gather,
+    LLVM_Scatter,
+    HEX_Gather_Scatter,
+    HEX_Gather,
+    HEX_Scatter,
+    Call
+  };
+
   HvxIdioms(const HexagonVectorCombine &HVC_) : HVC(HVC_) {
     auto *Int32Ty = HVC.getIntTy(32);
     HvxI32Ty = HVC.getHvxTy(Int32Ty, /*Pair=*/false);
@@ -445,6 +500,11 @@ private:
     // If present, add 1 << RoundAt before shift:
     std::optional<unsigned> RoundAt;
     VectorType *ResTy;
+    // True if the shift by Frac was an arithmetic shift. The lowering
+    // computes the exact product and then extracts the shifted result from
+    // it, so it needs to know whether the bits above the product are the
+    // replicated sign bit (arithmetic shift) or zeros (logical shift).
+    bool ArithShr = false;
   };
 
   auto getNumSignificantBits(Value *V, Instruction *In) const
@@ -474,6 +534,18 @@ private:
   auto createMulLong(IRBuilderBase &Builder, ArrayRef<Value *> WordX,
                      Signedness SgnX, ArrayRef<Value *> WordY,
                      Signedness SgnY) const -> SmallVector<Value *>;
+
+  bool matchMLoad(Instruction &In) const;
+  bool matchMStore(Instruction &In) const;
+  Value *processMLoad(Instruction &In) const;
+  Value *processMStore(Instruction &In) const;
+  Align getAlignment(Instruction &In, Value *Ptr) const;
+
+  // Vector manipulations for Ripple
+  bool matchScatter(Instruction &In) const;
+  bool matchGather(Instruction &In) const;
+  Value *processVScatter(Instruction &In) const;
+  Value *processVGather(Instruction &In) const;
 
   VectorType *HvxI32Ty;
   VectorType *HvxP32Ty;
@@ -513,25 +585,6 @@ template <> LoadInst *isCandidate<LoadInst>(Instruction *In) {
 }
 template <> StoreInst *isCandidate<StoreInst>(Instruction *In) {
   return getIfUnordered(dyn_cast<StoreInst>(In));
-}
-
-#if !defined(_MSC_VER) || _MSC_VER >= 1926
-// VS2017 and some versions of VS2019 have trouble compiling this:
-// error C2976: 'std::map': too few template arguments
-// VS 2019 16.x is known to work, except for 16.4/16.5 (MSC_VER 1924/1925)
-template <typename Pred, typename... Ts>
-void erase_if(std::map<Ts...> &map, Pred p)
-#else
-template <typename Pred, typename T, typename U>
-void erase_if(std::map<T, U> &map, Pred p)
-#endif
-{
-  for (auto i = map.begin(), e = map.end(); i != e;) {
-    if (p(*i))
-      i = map.erase(i);
-    else
-      i = std::next(i);
-  }
 }
 
 // Forward other erase_ifs to the LLVM implementations.
@@ -612,10 +665,14 @@ auto AlignVectors::ByteSpan::values() const -> SmallVector<Value *, 8> {
   return Values;
 }
 
-auto AlignVectors::getAlignFromValue(const Value *V) const -> Align {
-  const auto *C = dyn_cast<ConstantInt>(V);
-  assert(C && "Alignment must be a compile-time constant integer");
-  return C->getAlignValue();
+// Turn a requested integer alignment into the effective Align to use.
+// If Requested == 0 -> use ABI alignment of the value type (old semantics).
+// 0 means "ABI alignment" in old IR.
+static Align effectiveAlignForValueTy(const DataLayout &DL, Type *ValTy,
+                                      int Requested) {
+  if (Requested > 0)
+    return Align(static_cast<uint64_t>(Requested));
+  return Align(DL.getABITypeAlign(ValTy).value());
 }
 
 auto AlignVectors::getAddrInfo(Instruction &In) const
@@ -631,11 +688,11 @@ auto AlignVectors::getAddrInfo(Instruction &In) const
     switch (ID) {
     case Intrinsic::masked_load:
       return AddrInfo(HVC, II, II->getArgOperand(0), II->getType(),
-                      getAlignFromValue(II->getArgOperand(1)));
+                      II->getParamAlign(0).valueOrOne());
     case Intrinsic::masked_store:
       return AddrInfo(HVC, II, II->getArgOperand(1),
                       II->getArgOperand(0)->getType(),
-                      getAlignFromValue(II->getArgOperand(2)));
+                      II->getParamAlign(1).valueOrOne());
     }
   }
   return std::nullopt;
@@ -660,22 +717,22 @@ auto AlignVectors::getMask(Value *Val) const -> Value * {
   if (auto *II = dyn_cast<IntrinsicInst>(Val)) {
     switch (II->getIntrinsicID()) {
     case Intrinsic::masked_load:
-      return II->getArgOperand(2);
+      return II->getArgOperand(1);
     case Intrinsic::masked_store:
-      return II->getArgOperand(3);
+      return II->getArgOperand(2);
     }
   }
 
   Type *ValTy = getPayload(Val)->getType();
   if (auto *VecTy = dyn_cast<VectorType>(ValTy))
-    return HVC.getFullValue(HVC.getBoolTy(HVC.length(VecTy)));
-  return HVC.getFullValue(HVC.getBoolTy());
+    return Constant::getAllOnesValue(HVC.getBoolTy(HVC.length(VecTy)));
+  return Constant::getAllOnesValue(HVC.getBoolTy());
 }
 
 auto AlignVectors::getPassThrough(Value *Val) const -> Value * {
   if (auto *II = dyn_cast<IntrinsicInst>(Val)) {
     if (II->getIntrinsicID() == Intrinsic::masked_load)
-      return II->getArgOperand(3);
+      return II->getArgOperand(2);
   }
   return UndefValue::get(getPayload(Val)->getType());
 }
@@ -687,7 +744,7 @@ auto AlignVectors::createAdjustedPointer(IRBuilderBase &Builder, Value *Ptr,
   if (auto *I = dyn_cast<Instruction>(Ptr))
     if (Instruction *New = CloneMap.lookup(I))
       Ptr = New;
-  return Builder.CreatePtrAdd(Ptr, HVC.getConstInt(Adjust), "gep");
+  return Builder.CreatePtrAddWithSignedOffset(Ptr, Adjust, "gep");
 }
 
 auto AlignVectors::createAlignedPointer(IRBuilderBase &Builder, Value *Ptr,
@@ -713,14 +770,13 @@ auto AlignVectors::createLoad(IRBuilderBase &Builder, Type *ValTy, Value *Ptr,
                               Value *Predicate, int Alignment, Value *Mask,
                               Value *PassThru,
                               ArrayRef<Value *> MDSources) const -> Value * {
-  bool HvxHasPredLoad = HVC.HST.useHVXV62Ops();
   // Predicate is nullptr if not creating predicated load
   if (Predicate) {
     assert(!Predicate->getType()->isVectorTy() &&
            "Expectning scalar predicate");
     if (HVC.isFalse(Predicate))
       return UndefValue::get(ValTy);
-    if (!HVC.isTrue(Predicate) && HvxHasPredLoad) {
+    if (!HVC.isTrue(Predicate)) {
       Value *Load = createPredicatedLoad(Builder, ValTy, Ptr, Predicate,
                                          Alignment, MDSources);
       return Builder.CreateSelect(Mask, Load, PassThru);
@@ -730,12 +786,15 @@ auto AlignVectors::createLoad(IRBuilderBase &Builder, Type *ValTy, Value *Ptr,
   assert(!HVC.isUndef(Mask)); // Should this be allowed?
   if (HVC.isZero(Mask))
     return PassThru;
-  if (HVC.isTrue(Mask))
-    return createSimpleLoad(Builder, ValTy, Ptr, Alignment, MDSources);
 
-  Instruction *Load = Builder.CreateMaskedLoad(ValTy, Ptr, Align(Alignment),
-                                               Mask, PassThru, "mld");
-  propagateMetadata(Load, MDSources);
+  Align EffA = effectiveAlignForValueTy(HVC.DL, ValTy, Alignment);
+  if (HVC.isTrue(Mask))
+    return createSimpleLoad(Builder, ValTy, Ptr, EffA.value(), MDSources);
+
+  Instruction *Load =
+      Builder.CreateMaskedLoad(ValTy, Ptr, EffA, Mask, PassThru, "mld");
+  LLVM_DEBUG(dbgs() << "\t[Creating masked Load:] "; Load->dump());
+  propagateMetadataForVectorization(Load, MDSources);
   return Load;
 }
 
@@ -743,9 +802,10 @@ auto AlignVectors::createSimpleLoad(IRBuilderBase &Builder, Type *ValTy,
                                     Value *Ptr, int Alignment,
                                     ArrayRef<Value *> MDSources) const
     -> Value * {
-  Instruction *Load =
-      Builder.CreateAlignedLoad(ValTy, Ptr, Align(Alignment), "ald");
-  propagateMetadata(Load, MDSources);
+  Align EffA = effectiveAlignForValueTy(HVC.DL, ValTy, Alignment);
+  Instruction *Load = Builder.CreateAlignedLoad(ValTy, Ptr, EffA, "ald");
+  propagateMetadataForVectorization(Load, MDSources);
+  LLVM_DEBUG(dbgs() << "\t[Creating Load:] "; Load->dump());
   return Load;
 }
 
@@ -758,11 +818,13 @@ auto AlignVectors::createPredicatedLoad(IRBuilderBase &Builder, Type *ValTy,
          "Predicates 'scalar' vector loads not yet supported");
   assert(Predicate);
   assert(!Predicate->getType()->isVectorTy() && "Expectning scalar predicate");
-  assert(HVC.getSizeOf(ValTy, HVC.Alloc) % Alignment == 0);
+  Align EffA = effectiveAlignForValueTy(HVC.DL, ValTy, Alignment);
+  assert(HVC.getSizeOf(ValTy, HVC.Alloc) % EffA.value() == 0);
+
   if (HVC.isFalse(Predicate))
     return UndefValue::get(ValTy);
   if (HVC.isTrue(Predicate))
-    return createSimpleLoad(Builder, ValTy, Ptr, Alignment, MDSources);
+    return createSimpleLoad(Builder, ValTy, Ptr, EffA.value(), MDSources);
 
   auto V6_vL32b_pred_ai = HVC.HST.getIntrinsicId(Hexagon::V6_vL32b_pred_ai);
   // FIXME: This may not put the offset from Ptr into the vmem offset.
@@ -799,7 +861,7 @@ auto AlignVectors::createStore(IRBuilderBase &Builder, Value *Val, Value *Ptr,
   if (!Predicate) {
     Instruction *Store =
         Builder.CreateMaskedStore(Val, Ptr, Align(Alignment), Mask);
-    propagateMetadata(Store, MDSources);
+    propagateMetadataForVectorization(Store, MDSources);
     return Store;
   }
 
@@ -816,8 +878,10 @@ auto AlignVectors::createSimpleStore(IRBuilderBase &Builder, Value *Val,
                                      Value *Ptr, int Alignment,
                                      ArrayRef<Value *> MDSources) const
     -> Value * {
-  Instruction *Store = Builder.CreateAlignedStore(Val, Ptr, Align(Alignment));
-  propagateMetadata(Store, MDSources);
+  Align EffA = effectiveAlignForValueTy(HVC.DL, Val->getType(), Alignment);
+  Instruction *Store = Builder.CreateAlignedStore(Val, Ptr, EffA);
+  LLVM_DEBUG(dbgs() << "\t[Creating store:] "; Store->dump());
+  propagateMetadataForVectorization(Store, MDSources);
   return Store;
 }
 
@@ -826,15 +890,16 @@ auto AlignVectors::createPredicatedStore(IRBuilderBase &Builder, Value *Val,
                                          int Alignment,
                                          ArrayRef<Value *> MDSources) const
     -> Value * {
+  Align EffA = effectiveAlignForValueTy(HVC.DL, Val->getType(), Alignment);
   assert(HVC.HST.isTypeForHVX(Val->getType()) &&
          "Predicates 'scalar' vector stores not yet supported");
   assert(Predicate);
   if (HVC.isFalse(Predicate))
     return UndefValue::get(Val->getType());
   if (HVC.isTrue(Predicate))
-    return createSimpleStore(Builder, Val, Ptr, Alignment, MDSources);
+    return createSimpleStore(Builder, Val, Ptr, EffA.value(), MDSources);
 
-  assert(HVC.getSizeOf(Val, HVC.Alloc) % Alignment == 0);
+  assert(HVC.getSizeOf(Val, HVC.Alloc) % EffA.value() == 0);
   auto V6_vS32b_pred_ai = HVC.HST.getIntrinsicId(Hexagon::V6_vS32b_pred_ai);
   // FIXME: This may not put the offset from Ptr into the vmem offset.
   return HVC.createHvxIntrinsic(Builder, V6_vS32b_pred_ai, nullptr,
@@ -908,15 +973,15 @@ auto AlignVectors::createAddressGroups() -> bool {
   assert(WorkStack.empty());
 
   // AddrGroups are formed.
-
   // Remove groups of size 1.
-  erase_if(AddrGroups, [](auto &G) { return G.second.size() == 1; });
+  AddrGroups.remove_if([](auto &G) { return G.second.size() == 1; });
   // Remove groups that don't use HVX types.
-  erase_if(AddrGroups, [&](auto &G) {
+  AddrGroups.remove_if([&](auto &G) {
     return llvm::none_of(
         G.second, [&](auto &I) { return HVC.HST.isTypeForHVX(I.ValTy); });
   });
 
+  LLVM_DEBUG(dbgs() << AddrGroups);
   return !AddrGroups.empty();
 }
 
@@ -924,14 +989,21 @@ auto AlignVectors::createLoadGroups(const AddrList &Group) const -> MoveList {
   // Form load groups.
   // To avoid complications with moving code across basic blocks, only form
   // groups that are contained within a single basic block.
-  unsigned SizeLimit = VAGroupSizeLimit;
+  unsigned SizeLimit = HVC.HST.getCLOpts().hvc_va_group_size_limit;
   if (SizeLimit == 0)
     return {};
 
   auto tryAddTo = [&](const AddrInfo &Info, MoveGroup &Move) {
     assert(!Move.Main.empty() && "Move group should have non-empty Main");
-    if (Move.Main.size() >= SizeLimit)
+    if (Move.Main.size() >= SizeLimit) {
+      HVC.ORE.emit([&]() {
+        return OptimizationRemarkMissed(DEBUG_TYPE, "GroupSizeLimitExceeded",
+                                        Info.Inst->getDebugLoc(),
+                                        Info.Inst->getParent())
+               << "alignment group exceeds size limit";
+      });
       return false;
+    }
     // Don't mix HVX and non-HVX instructions.
     if (Move.IsHvx != isHvx(Info))
       return false;
@@ -940,8 +1012,15 @@ auto AlignVectors::createLoadGroups(const AddrList &Group) const -> MoveList {
     if (Base->getParent() != Info.Inst->getParent())
       return false;
     // Check if it's safe to move the load.
-    if (!HVC.isSafeToMoveBeforeInBB(*Info.Inst, Base->getIterator()))
+    if (!HVC.isSafeToMoveBeforeInBB(*Info.Inst, Base->getIterator())) {
+      HVC.ORE.emit([&]() {
+        return OptimizationRemarkMissed(DEBUG_TYPE, "UnsafeToRelocate",
+                                        Info.Inst->getDebugLoc(),
+                                        Info.Inst->getParent())
+               << "unsafe to relocate memory access for alignment";
+      });
       return false;
+    }
     // And if it's safe to clone the dependencies.
     auto isSafeToCopyAtBase = [&](const Instruction *I) {
       return HVC.isSafeToMoveBeforeInBB(*I, Base->getIterator()) &&
@@ -965,13 +1044,28 @@ auto AlignVectors::createLoadGroups(const AddrList &Group) const -> MoveList {
       LoadGroups.emplace_back(Info, Group.front().Inst, isHvx(Info), true);
   }
 
-  // Erase singleton groups.
-  erase_if(LoadGroups, [](const MoveGroup &G) { return G.Main.size() <= 1; });
+  // Erase groups smaller than the minimum load group size.
+  unsigned LoadGroupSizeLimit =
+      HVC.HST.getCLOpts().hvc_ld_min_group_size_for_alignment;
+  erase_if(LoadGroups, [LoadGroupSizeLimit](const MoveGroup &G) {
+    return G.Main.size() < LoadGroupSizeLimit;
+  });
 
   // Erase HVX groups on targets < HvxV62 (due to lack of predicated loads).
-  if (!HVC.HST.useHVXV62Ops())
+  if (!HVC.HST.useHVXV62Ops()) {
+    bool HadHvx =
+        llvm::any_of(LoadGroups, [](const MoveGroup &G) { return G.IsHvx; });
     erase_if(LoadGroups, [](const MoveGroup &G) { return G.IsHvx; });
+    if (HadHvx) {
+      HVC.ORE.emit([&]() {
+        return OptimizationRemarkMissed(DEBUG_TYPE, "HvxVersionTooLow",
+                                        HVC.F.getSubprogram(), &HVC.F.front())
+               << "HVX version too low for predicated load operations";
+      });
+    }
+  }
 
+  LLVM_DEBUG(dbgs() << "LoadGroups list: " << LoadGroups);
   return LoadGroups;
 }
 
@@ -979,14 +1073,21 @@ auto AlignVectors::createStoreGroups(const AddrList &Group) const -> MoveList {
   // Form store groups.
   // To avoid complications with moving code across basic blocks, only form
   // groups that are contained within a single basic block.
-  unsigned SizeLimit = VAGroupSizeLimit;
+  unsigned SizeLimit = HVC.HST.getCLOpts().hvc_va_group_size_limit;
   if (SizeLimit == 0)
     return {};
 
   auto tryAddTo = [&](const AddrInfo &Info, MoveGroup &Move) {
     assert(!Move.Main.empty() && "Move group should have non-empty Main");
-    if (Move.Main.size() >= SizeLimit)
+    if (Move.Main.size() >= SizeLimit) {
+      HVC.ORE.emit([&]() {
+        return OptimizationRemarkMissed(DEBUG_TYPE, "GroupSizeLimitExceeded",
+                                        Info.Inst->getDebugLoc(),
+                                        Info.Inst->getParent())
+               << "alignment group exceeds size limit";
+      });
       return false;
+    }
     // For stores with return values we'd have to collect downward dependencies.
     // There are no such stores that we handle at the moment, so omit that.
     assert(Info.Inst->getType()->isVoidTy() &&
@@ -1000,8 +1101,16 @@ auto AlignVectors::createStoreGroups(const AddrList &Group) const -> MoveList {
     Instruction *Base = Move.Main.front();
     if (Base->getParent() != Info.Inst->getParent())
       return false;
-    if (!HVC.isSafeToMoveBeforeInBB(*Info.Inst, Base->getIterator(), Move.Main))
+    if (!HVC.isSafeToMoveBeforeInBB(*Info.Inst, Base->getIterator(),
+                                    Move.Main)) {
+      HVC.ORE.emit([&]() {
+        return OptimizationRemarkMissed(DEBUG_TYPE, "UnsafeToRelocate",
+                                        Info.Inst->getDebugLoc(),
+                                        Info.Inst->getParent())
+               << "unsafe to relocate memory access for alignment";
+      });
       return false;
+    }
     Move.Main.push_back(Info.Inst);
     return true;
   };
@@ -1020,13 +1129,23 @@ auto AlignVectors::createStoreGroups(const AddrList &Group) const -> MoveList {
   erase_if(StoreGroups, [](const MoveGroup &G) { return G.Main.size() <= 1; });
 
   // Erase HVX groups on targets < HvxV62 (due to lack of predicated loads).
-  if (!HVC.HST.useHVXV62Ops())
+  if (!HVC.HST.useHVXV62Ops()) {
+    bool HadHvx =
+        llvm::any_of(StoreGroups, [](const MoveGroup &G) { return G.IsHvx; });
     erase_if(StoreGroups, [](const MoveGroup &G) { return G.IsHvx; });
+    if (HadHvx) {
+      HVC.ORE.emit([&]() {
+        return OptimizationRemarkMissed(DEBUG_TYPE, "HvxVersionTooLow",
+                                        HVC.F.getSubprogram(), &HVC.F.front())
+               << "HVX version too low for predicated store operations";
+      });
+    }
+  }
 
   // Erase groups where every store is a full HVX vector. The reason is that
   // aligning predicated stores generates complex code that may be less
   // efficient than a sequence of unaligned vector stores.
-  if (!VADoFullStores) {
+  if (!HVC.HST.getCLOpts().hvc_va_full_stores) {
     erase_if(StoreGroups, [this](const MoveGroup &G) {
       return G.IsHvx && llvm::all_of(G.Main, [this](Instruction *S) {
                auto MaybeInfo = this->getAddrInfo(*S);
@@ -1108,7 +1227,7 @@ auto AlignVectors::realignLoadGroup(IRBuilderBase &Builder,
   BasicBlock *BaseBlock = Builder.GetInsertBlock();
 
   ByteSpan ASpan;
-  auto *True = HVC.getFullValue(HVC.getBoolTy(ScLen));
+  auto *True = Constant::getAllOnesValue(HVC.getBoolTy(ScLen));
   auto *Undef = UndefValue::get(SecTy);
 
   // Created load does not have to be "Instruction" (e.g. "undef").
@@ -1335,7 +1454,7 @@ auto AlignVectors::realignStoreGroup(IRBuilderBase &Builder,
     ByteSpan VSection =
         VSpan.section(Index * ScLen, ScLen).shift(-Index * ScLen);
     Value *Undef = UndefValue::get(SecTy);
-    Value *Zero = HVC.getNullValue(SecTy);
+    Value *Zero = Constant::getNullValue(SecTy);
     Value *AccumV = Undef;
     Value *AccumM = Zero;
     for (ByteSpan::Block &S : VSection) {
@@ -1402,7 +1521,7 @@ auto AlignVectors::realignStoreGroup(IRBuilderBase &Builder,
   }
 }
 
-auto AlignVectors::realignGroup(const MoveGroup &Move) const -> bool {
+auto AlignVectors::realignGroup(const MoveGroup &Move) -> bool {
   LLVM_DEBUG(dbgs() << "Realigning group:\n" << Move << '\n');
 
   // TODO: Needs support for masked loads/stores of "scalar" vectors.
@@ -1417,7 +1536,7 @@ auto AlignVectors::realignGroup(const MoveGroup &Move) const -> bool {
     });
   };
 
-  const AddrList &BaseInfos = AddrGroups.at(Move.Base);
+  AddrList &BaseInfos = AddrGroups[Move.Base];
 
   // Conceptually, there is a vector of N bytes covering the addresses
   // starting from the minimum offset (i.e. Base.Addr+Start). This vector
@@ -1429,11 +1548,12 @@ auto AlignVectors::realignGroup(const MoveGroup &Move) const -> bool {
   // of this conceptual vector.
   //
   // This vector will be loaded/stored starting at the nearest down-aligned
-  // address and the amount od the down-alignment will be AlignVal:
+  // address and the amount of the down-alignment will be AlignVal:
   //   valign(load_vector(align_down(Base+Start)), AlignVal)
 
   std::set<Instruction *> TestSet(Move.Main.begin(), Move.Main.end());
   AddrList MoveInfos;
+
   llvm::copy_if(
       BaseInfos, std::back_inserter(MoveInfos),
       [&TestSet](const AddrInfo &AI) { return TestSet.count(AI.Inst); });
@@ -1461,8 +1581,7 @@ auto AlignVectors::realignGroup(const MoveGroup &Move) const -> bool {
     InsertAt = &*std::next(InsertAt->getIterator());
   }
 
-  IRBuilder Builder(InsertAt->getParent(), InsertAt->getIterator(),
-                    InstSimplifyFolder(HVC.DL));
+  IRBuilder Builder(InsertAt->getIterator(), InstSimplifyFolder(HVC.DL));
   Value *AlignAddr = nullptr; // Actual aligned address.
   Value *AlignVal = nullptr;  // Right-shift amount (for valign).
 
@@ -1527,6 +1646,13 @@ auto AlignVectors::realignGroup(const MoveGroup &Move) const -> bool {
   else
     realignStoreGroup(Builder, VSpan, ScLen, AlignVal, AlignAddr);
 
+  Instruction *Front = Move.Main.front();
+  HVC.ORE.emit([&]() {
+    return OptimizationRemark(DEBUG_TYPE, "VectorsAligned",
+                              Front->getDebugLoc(), Front->getParent())
+           << "aligned vector memory operations";
+  });
+
   for (auto *Inst : Move.Main)
     Inst->eraseFromParent();
 
@@ -1552,7 +1678,7 @@ auto AlignVectors::isSectorTy(Type *Ty) const -> bool {
 }
 
 auto AlignVectors::run() -> bool {
-  LLVM_DEBUG(dbgs() << "Running HVC::AlignVectors on " << HVC.F.getName()
+  LLVM_DEBUG(dbgs() << "\nRunning HVC::AlignVectors on " << HVC.F.getName()
                     << '\n');
   if (!createAddressGroups())
     return false;
@@ -1583,7 +1709,7 @@ auto AlignVectors::run() -> bool {
   });
 
   // Cumulative limit on the number of groups.
-  unsigned CountLimit = VAGroupCountLimit;
+  unsigned CountLimit = HVC.HST.getCLOpts().hvc_va_group_count_limit;
   if (CountLimit == 0)
     return false;
 
@@ -1680,6 +1806,8 @@ auto HvxIdioms::matchFxpMul(Instruction &In) const -> std::optional<FxpOp> {
   uint64_t Qn = 0;
   if (Value *T; match(Exp, m_Shr(m_Value(T), m_ConstantInt(Qn)))) {
     Op.Frac = Qn;
+    // Exp is still &In here, so this is the shift that was just matched.
+    Op.ArithShr = In.getOpcode() == Instruction::AShr;
     Exp = T;
   } else {
     Op.Frac = 0;
@@ -1739,11 +1867,19 @@ auto HvxIdioms::processFxpMul(Instruction &In, const FxpOp &Op) const
   auto [BitsX, SignX] = getNumSignificantBits(Op.X.Val, &In);
   auto [BitsY, SignY] = getNumSignificantBits(Op.Y.Val, &In);
 
+  // The lowering below forms the exact product and extracts the shifted result
+  // out of it. That is only the value the source shifted if the product fits
+  // in the type of the multiplication: if it does not, the source truncated it
+  // before shifting, and bits that the source dropped would be shifted into
+  // the result. This does not apply without a shift, where only the low bits
+  // of the product are used anyway.
+  if (Op.Frac != 0 && BitsX + BitsY > Op.ResTy->getScalarSizeInBits())
+    return nullptr;
+
   // TODO: Add multiplication of vectors by scalar registers (up to 4 bytes).
 
   Value *X = Op.X.Val, *Y = Op.Y.Val;
-  IRBuilder Builder(In.getParent(), In.getIterator(),
-                    InstSimplifyFolder(HVC.DL));
+  IRBuilder Builder(In.getIterator(), InstSimplifyFolder(HVC.DL));
 
   auto roundUpWidth = [](unsigned Width) -> unsigned {
     if (Width <= 32 && !isPowerOf2_32(Width)) {
@@ -1798,10 +1934,992 @@ auto HvxIdioms::processFxpMul(Instruction &In, const FxpOp &Op) const
     return nullptr;
 
   Value *Cat = HVC.concat(Builder, Results);
-  Value *Ext = SignX == Signed || SignY == Signed
-                   ? Builder.CreateSExt(Cat, VecTy, "sxt")
-                   : Builder.CreateZExt(Cat, VecTy, "zxt");
+  // The chopped results can be narrower than the type of the original
+  // multiplication: the Width <= 16 case returns the shifted product
+  // truncated to 16 bits. The bits above it are the ones the original shift
+  // would have shifted in, so extend according to the shift and not according
+  // to the signedness of the operands. An unsigned product still has to be
+  // sign-extended if it was shifted arithmetically, because its top bit is a
+  // value bit that the shift replicates.
+  Value *Ext = Op.ArithShr ? Builder.CreateSExt(Cat, VecTy, "sxt")
+                           : Builder.CreateZExt(Cat, VecTy, "zxt");
   return Ext;
+}
+
+inline bool HvxIdioms::matchScatter(Instruction &In) const {
+  IntrinsicInst *II = dyn_cast<IntrinsicInst>(&In);
+  if (!II)
+    return false;
+  return (II->getIntrinsicID() == Intrinsic::masked_scatter);
+}
+
+inline bool HvxIdioms::matchGather(Instruction &In) const {
+  IntrinsicInst *II = dyn_cast<IntrinsicInst>(&In);
+  if (!II)
+    return false;
+  return (II->getIntrinsicID() == Intrinsic::masked_gather);
+}
+
+inline bool HvxIdioms::matchMLoad(Instruction &In) const {
+  IntrinsicInst *II = dyn_cast<IntrinsicInst>(&In);
+  if (!II)
+    return false;
+  return (II->getIntrinsicID() == Intrinsic::masked_load);
+}
+
+inline bool HvxIdioms::matchMStore(Instruction &In) const {
+  IntrinsicInst *II = dyn_cast<IntrinsicInst>(&In);
+  if (!II)
+    return false;
+  return (II->getIntrinsicID() == Intrinsic::masked_store);
+}
+
+Instruction *locateDestination(Instruction *In, HvxIdioms::DstQualifier &Qual);
+
+// Binary instructions we want to handle as users of gather/scatter.
+inline bool isArithmetic(unsigned Opc) {
+  switch (Opc) {
+  case Instruction::Add:
+  case Instruction::Sub:
+  case Instruction::Mul:
+  case Instruction::And:
+  case Instruction::Or:
+  case Instruction::Xor:
+  case Instruction::AShr:
+  case Instruction::LShr:
+  case Instruction::Shl:
+  case Instruction::UDiv:
+    return true;
+  }
+  return false;
+}
+
+// TODO: Maybe use MemoryLocation for this. See getLocOrNone above.
+inline Value *getPointer(Value *Ptr) {
+  assert(Ptr && "Unable to extract pointer");
+  if (isa<AllocaInst>(Ptr) || isa<Argument>(Ptr) || isa<GlobalValue>(Ptr))
+    return Ptr;
+  if (isa<LoadInst>(Ptr) || isa<StoreInst>(Ptr))
+    return getLoadStorePointerOperand(Ptr);
+  if (IntrinsicInst *II = dyn_cast<IntrinsicInst>(Ptr)) {
+    if (II->getIntrinsicID() == Intrinsic::masked_store)
+      return II->getOperand(1);
+  }
+  return nullptr;
+}
+
+static Instruction *selectDestination(Instruction *In,
+                                      HvxIdioms::DstQualifier &Qual) {
+  Instruction *Destination = nullptr;
+  if (!In)
+    return Destination;
+  if (isa<StoreInst>(In)) {
+    Destination = In;
+    Qual = HvxIdioms::LdSt;
+  } else if (IntrinsicInst *II = dyn_cast<IntrinsicInst>(In)) {
+    if (II->getIntrinsicID() == Intrinsic::masked_gather) {
+      Destination = In;
+      Qual = HvxIdioms::LLVM_Gather;
+    } else if (II->getIntrinsicID() == Intrinsic::masked_scatter) {
+      Destination = In;
+      Qual = HvxIdioms::LLVM_Scatter;
+    } else if (II->getIntrinsicID() == Intrinsic::masked_store) {
+      Destination = In;
+      Qual = HvxIdioms::LdSt;
+    } else if (II->getIntrinsicID() ==
+               Intrinsic::hexagon_V6_vgather_vscattermh) {
+      Destination = In;
+      Qual = HvxIdioms::HEX_Gather_Scatter;
+    } else if (II->getIntrinsicID() == Intrinsic::hexagon_V6_vscattermh_128B) {
+      Destination = In;
+      Qual = HvxIdioms::HEX_Scatter;
+    } else if (II->getIntrinsicID() == Intrinsic::hexagon_V6_vgathermh_128B) {
+      Destination = In;
+      Qual = HvxIdioms::HEX_Gather;
+    }
+  } else if (isa<ZExtInst>(In)) {
+    return locateDestination(In, Qual);
+  } else if (isa<CastInst>(In)) {
+    return locateDestination(In, Qual);
+  } else if (isa<CallInst>(In)) {
+    Destination = In;
+    Qual = HvxIdioms::Call;
+  } else if (isa<GetElementPtrInst>(In)) {
+    return locateDestination(In, Qual);
+  } else if (isArithmetic(In->getOpcode())) {
+    Destination = In;
+    Qual = HvxIdioms::Arithmetic;
+  } else {
+    LLVM_DEBUG(dbgs() << "Unhandled destination : " << *In << "\n");
+  }
+  return Destination;
+}
+
+// This method attempts to find destination (user) for a given intrinsic.
+// Given that these are produced only by Ripple, the number of options is
+// limited. Simplest case is explicit store which in fact is redundant (since
+// HVX gater creates its own store during packetization). Nevertheless we need
+// to figure address where we storing. Other cases are more complicated, but
+// still few.
+Instruction *locateDestination(Instruction *In, HvxIdioms::DstQualifier &Qual) {
+  Instruction *Destination = nullptr;
+  if (!In)
+    return Destination;
+  // Get all possible destinations
+  SmallVector<Instruction *> Users;
+  // Iterate over the uses of the instruction
+  for (Instruction *UI : In->users()) {
+    Destination = selectDestination(UI, Qual);
+    if (Destination)
+      Users.push_back(Destination);
+  }
+  // Now see which of the users (if any) is a memory destination.
+  for (auto *I : Users)
+    if (getPointer(I))
+      return I;
+  return Destination;
+}
+
+// The two intrinsics we handle here have GEP in a different position.
+inline GetElementPtrInst *locateGepFromIntrinsic(Instruction *In) {
+  assert(In && "Bad instruction");
+  IntrinsicInst *IIn = dyn_cast<IntrinsicInst>(In);
+  assert((IIn && (IIn->getIntrinsicID() == Intrinsic::masked_gather ||
+                  IIn->getIntrinsicID() == Intrinsic::masked_scatter)) &&
+         "Not a gather Intrinsic");
+  GetElementPtrInst *GEPIndex = nullptr;
+  if (IIn->getIntrinsicID() == Intrinsic::masked_gather)
+    GEPIndex = dyn_cast<GetElementPtrInst>(IIn->getOperand(0));
+  else
+    GEPIndex = dyn_cast<GetElementPtrInst>(IIn->getOperand(1));
+  return GEPIndex;
+}
+
+// Given the intrinsic find its GEP argument and extract base address it uses.
+// The method relies on the way how Ripple typically forms the GEP for
+// scatter/gather.
+static Value *locateAddressFromIntrinsic(Instruction *In) {
+  GetElementPtrInst *GEPIndex = locateGepFromIntrinsic(In);
+  if (!GEPIndex) {
+    LLVM_DEBUG(dbgs() << "  No GEP in intrinsic\n");
+    return nullptr;
+  }
+  Value *BaseAddress = GEPIndex->getPointerOperand();
+  auto *IndexLoad = dyn_cast<LoadInst>(BaseAddress);
+  if (IndexLoad)
+    return IndexLoad;
+
+  auto *IndexZEx = dyn_cast<ZExtInst>(BaseAddress);
+  if (IndexZEx) {
+    IndexLoad = dyn_cast<LoadInst>(IndexZEx->getOperand(0));
+    if (IndexLoad)
+      return IndexLoad;
+    IntrinsicInst *II = dyn_cast<IntrinsicInst>(IndexZEx->getOperand(0));
+    if (II && II->getIntrinsicID() == Intrinsic::masked_gather)
+      return locateAddressFromIntrinsic(II);
+  }
+  auto *BaseShuffle = dyn_cast<ShuffleVectorInst>(BaseAddress);
+  if (BaseShuffle) {
+    IndexLoad = dyn_cast<LoadInst>(BaseShuffle->getOperand(0));
+    if (IndexLoad)
+      return IndexLoad;
+    auto *IE = dyn_cast<InsertElementInst>(BaseShuffle->getOperand(0));
+    if (IE) {
+      auto *Src = IE->getOperand(1);
+      IndexLoad = dyn_cast<LoadInst>(Src);
+      if (IndexLoad)
+        return IndexLoad;
+      auto *Alloca = dyn_cast<AllocaInst>(Src);
+      if (Alloca)
+        return Alloca;
+      if (isa<Argument>(Src)) {
+        return Src;
+      }
+      if (isa<GlobalValue>(Src)) {
+        return Src;
+      }
+    }
+  }
+  LLVM_DEBUG(dbgs() << "  Unable to locate Address from intrinsic\n");
+  return nullptr;
+}
+
+static Type *getIndexType(Value *In) {
+  if (!In)
+    return nullptr;
+
+  if (isa<LoadInst>(In) || isa<StoreInst>(In))
+    return getLoadStoreType(In);
+
+  if (IntrinsicInst *II = dyn_cast<IntrinsicInst>(In)) {
+    if (II->getIntrinsicID() == Intrinsic::masked_load)
+      return II->getType();
+    if (II->getIntrinsicID() == Intrinsic::masked_store)
+      return II->getOperand(0)->getType();
+  }
+  return In->getType();
+}
+
+static Value *locateIndexesFromGEP(Value *In) {
+  if (!In)
+    return nullptr;
+  if (isa<LoadInst>(In))
+    return In;
+  if (IntrinsicInst *II = dyn_cast<IntrinsicInst>(In)) {
+    if (II->getIntrinsicID() == Intrinsic::masked_load)
+      return In;
+    if (II->getIntrinsicID() == Intrinsic::masked_gather)
+      return In;
+  }
+  if (auto *IndexZEx = dyn_cast<ZExtInst>(In))
+    return locateIndexesFromGEP(IndexZEx->getOperand(0));
+  if (auto *IndexSEx = dyn_cast<SExtInst>(In))
+    return locateIndexesFromGEP(IndexSEx->getOperand(0));
+  if (auto *BaseShuffle = dyn_cast<ShuffleVectorInst>(In))
+    return locateIndexesFromGEP(BaseShuffle->getOperand(0));
+  if (auto *IE = dyn_cast<InsertElementInst>(In))
+    return locateIndexesFromGEP(IE->getOperand(1));
+  if (auto *cstDataVector = dyn_cast<ConstantDataVector>(In))
+    return cstDataVector;
+  if (auto *GEPIndex = dyn_cast<GetElementPtrInst>(In))
+    return GEPIndex->getOperand(0);
+  return nullptr;
+}
+
+// Given the intrinsic find its GEP argument and extract offsetts from the base
+// address it uses.
+static Value *locateIndexesFromIntrinsic(Instruction *In) {
+  GetElementPtrInst *GEPIndex = locateGepFromIntrinsic(In);
+  if (!GEPIndex) {
+    LLVM_DEBUG(dbgs() << "  No GEP in intrinsic\n");
+    return nullptr;
+  }
+  Value *Indexes = GEPIndex->getOperand(1);
+  if (auto *IndexLoad = locateIndexesFromGEP(Indexes))
+    return IndexLoad;
+
+  LLVM_DEBUG(dbgs() << "  Unable to locate Index from intrinsic\n");
+  return nullptr;
+}
+
+// Because of aukward definition of many Hex intrinsics we often have to
+// reinterprete HVX native <64 x i16> as <32 x i32> which in practice is a NOP
+// for all use cases, so this only exist to make IR builder happy.
+inline Value *getReinterpretiveCast_i16_to_i32(const HexagonVectorCombine &HVC,
+                                               IRBuilderBase &Builder,
+                                               LLVMContext &Ctx, Value *I) {
+  assert(I && "Unable to reinterprete cast");
+  Type *NT = HVC.getHvxTy(HVC.getIntTy(32), false);
+  std::vector<unsigned> shuffleMask;
+  for (unsigned i = 0; i < 64; ++i)
+    shuffleMask.push_back(i);
+  Constant *Mask = llvm::ConstantDataVector::get(Ctx, shuffleMask);
+  Value *CastShuffle =
+      Builder.CreateShuffleVector(I, I, Mask, "identity_shuffle");
+  return Builder.CreateBitCast(CastShuffle, NT, "cst64_i16_to_32_i32");
+}
+
+// Recast <128 x i8> as <32 x i32>
+inline Value *getReinterpretiveCast_i8_to_i32(const HexagonVectorCombine &HVC,
+                                              IRBuilderBase &Builder,
+                                              LLVMContext &Ctx, Value *I) {
+  assert(I && "Unable to reinterprete cast");
+  Type *NT = HVC.getHvxTy(HVC.getIntTy(32), false);
+  std::vector<unsigned> shuffleMask;
+  for (unsigned i = 0; i < 128; ++i)
+    shuffleMask.push_back(i);
+  Constant *Mask = llvm::ConstantDataVector::get(Ctx, shuffleMask);
+  Value *CastShuffle =
+      Builder.CreateShuffleVector(I, I, Mask, "identity_shuffle");
+  return Builder.CreateBitCast(CastShuffle, NT, "cst128_i8_to_32_i32");
+}
+
+// Create <32 x i32> mask reinterpreted as <128 x i1> with a given pattern
+inline Value *get_i32_Mask(const HexagonVectorCombine &HVC,
+                           IRBuilderBase &Builder, LLVMContext &Ctx,
+                           unsigned int pattern) {
+  std::vector<unsigned int> byteMask;
+  for (unsigned i = 0; i < 32; ++i)
+    byteMask.push_back(pattern);
+
+  return Builder.CreateIntrinsic(
+      HVC.getBoolTy(128), HVC.HST.getIntrinsicId(Hexagon::V6_vandvrt),
+      {llvm::ConstantDataVector::get(Ctx, byteMask), HVC.getConstInt(~0)},
+      nullptr);
+}
+
+Value *HvxIdioms::processVScatter(Instruction &In) const {
+  auto *InpTy = dyn_cast<VectorType>(In.getOperand(0)->getType());
+  assert(InpTy && "Cannot handle no vector type for llvm.scatter/gather");
+  unsigned InpSize = HVC.getSizeOf(InpTy);
+  auto *F = In.getFunction();
+  LLVMContext &Ctx = F->getContext();
+  auto *ElemTy = dyn_cast<IntegerType>(InpTy->getElementType());
+  assert(ElemTy && "llvm.scatter needs integer type argument");
+  unsigned ElemWidth = HVC.DL.getTypeAllocSize(ElemTy);
+  LLVM_DEBUG({
+    unsigned Elements = HVC.length(InpTy);
+    dbgs() << "\n[Process scatter](" << In << ")\n" << *In.getParent() << "\n";
+    dbgs() << "  Input type(" << *InpTy << ") elements(" << Elements
+           << ") VecLen(" << InpSize << ") type(" << *ElemTy << ") ElemWidth("
+           << ElemWidth << ")\n";
+  });
+
+  IRBuilder Builder(In.getIterator(), InstSimplifyFolder(HVC.DL));
+
+  auto *ValueToScatter = In.getOperand(0);
+  LLVM_DEBUG(dbgs() << "  ValueToScatter   : " << *ValueToScatter << "\n");
+
+  if (HVC.HST.getVectorLength() != InpSize) {
+    LLVM_DEBUG(dbgs() << "Unhandled vector size(" << InpSize
+                      << ") for vscatter\n");
+    return nullptr;
+  }
+
+  // Base address of indexes.
+  auto *IndexLoad = locateAddressFromIntrinsic(&In);
+  if (!IndexLoad)
+    return nullptr;
+  LLVM_DEBUG(dbgs() << "  IndexLoad        : " << *IndexLoad << "\n");
+
+  // Address of destination. Must be in VTCM.
+  auto *Ptr = getPointer(IndexLoad);
+  if (!Ptr)
+    return nullptr;
+  LLVM_DEBUG(dbgs() << "  Ptr              : " << *Ptr << "\n");
+  // Indexes/offsets
+  auto *Indexes = locateIndexesFromIntrinsic(&In);
+  if (!Indexes)
+    return nullptr;
+  LLVM_DEBUG(dbgs() << "  Indexes          : " << *Indexes << "\n");
+  Value *CastedDst = Builder.CreateBitOrPointerCast(Ptr, Type::getInt32Ty(Ctx),
+                                                    "cst_ptr_to_i32");
+  LLVM_DEBUG(dbgs() << "  CastedDst        : " << *CastedDst << "\n");
+  // Adjust Indexes
+  auto *cstDataVector = dyn_cast<ConstantDataVector>(Indexes);
+  Value *CastIndex = nullptr;
+  if (cstDataVector) {
+    // Our indexes are represented as a constant. We need it in a reg.
+    Type *IndexVectorType = HVC.getHvxTy(HVC.getIntTy(32), false);
+    AllocaInst *IndexesAlloca = Builder.CreateAlloca(IndexVectorType);
+    [[maybe_unused]] auto *StoreIndexes =
+        Builder.CreateStore(cstDataVector, IndexesAlloca);
+    LLVM_DEBUG(dbgs() << "  StoreIndexes     : " << *StoreIndexes << "\n");
+    CastIndex =
+        Builder.CreateLoad(IndexVectorType, IndexesAlloca, "reload_index");
+  } else {
+    if (ElemWidth == 2)
+      CastIndex = getReinterpretiveCast_i16_to_i32(HVC, Builder, Ctx, Indexes);
+    else
+      CastIndex = Indexes;
+  }
+  LLVM_DEBUG(dbgs() << "  Cast index       : " << *CastIndex << ")\n");
+
+  if (ElemWidth == 1) {
+    // v128i8 There is no native instruction for this.
+    // Do this as two Hi/Lo gathers with masking.
+    Type *NT = HVC.getHvxTy(HVC.getIntTy(32), false);
+    // Extend indexes. We assume that indexes are in 128i8 format - need to
+    // expand them to Hi/Lo 64i16
+    Value *CastIndexes = Builder.CreateBitCast(CastIndex, NT, "cast_to_32i32");
+    auto V6_vunpack = HVC.HST.getIntrinsicId(Hexagon::V6_vunpackub);
+    auto *UnpackedIndexes = Builder.CreateIntrinsic(
+        HVC.getHvxTy(HVC.getIntTy(32), true), V6_vunpack, CastIndexes, nullptr);
+    LLVM_DEBUG(dbgs() << "  UnpackedIndexes  : " << *UnpackedIndexes << ")\n");
+
+    auto V6_hi = HVC.HST.getIntrinsicId(Hexagon::V6_hi);
+    auto V6_lo = HVC.HST.getIntrinsicId(Hexagon::V6_lo);
+    [[maybe_unused]] Value *IndexHi =
+        HVC.createHvxIntrinsic(Builder, V6_hi, NT, UnpackedIndexes);
+    [[maybe_unused]] Value *IndexLo =
+        HVC.createHvxIntrinsic(Builder, V6_lo, NT, UnpackedIndexes);
+    LLVM_DEBUG(dbgs() << "  UnpackedIndHi    : " << *IndexHi << ")\n");
+    LLVM_DEBUG(dbgs() << "  UnpackedIndLo    : " << *IndexLo << ")\n");
+    // Now unpack values to scatter
+    Value *CastSrc =
+        getReinterpretiveCast_i8_to_i32(HVC, Builder, Ctx, ValueToScatter);
+    LLVM_DEBUG(dbgs() << "  CastSrc          : " << *CastSrc << ")\n");
+    auto *UnpackedValueToScatter = Builder.CreateIntrinsic(
+        HVC.getHvxTy(HVC.getIntTy(32), true), V6_vunpack, CastSrc, nullptr);
+    LLVM_DEBUG(dbgs() << "  UnpackedValToScat: " << *UnpackedValueToScatter
+                      << ")\n");
+
+    [[maybe_unused]] Value *UVSHi =
+        HVC.createHvxIntrinsic(Builder, V6_hi, NT, UnpackedValueToScatter);
+    [[maybe_unused]] Value *UVSLo =
+        HVC.createHvxIntrinsic(Builder, V6_lo, NT, UnpackedValueToScatter);
+    LLVM_DEBUG(dbgs() << "  UVSHi            : " << *UVSHi << ")\n");
+    LLVM_DEBUG(dbgs() << "  UVSLo            : " << *UVSLo << ")\n");
+
+    // Create the mask for individual bytes
+    auto *QByteMask = get_i32_Mask(HVC, Builder, Ctx, 0x00ff00ff);
+    LLVM_DEBUG(dbgs() << "  QByteMask        : " << *QByteMask << "\n");
+    [[maybe_unused]] auto *ResHi = Builder.CreateIntrinsic(
+        Type::getVoidTy(Ctx), Intrinsic::hexagon_V6_vscattermhq_128B,
+        {QByteMask, CastedDst, HVC.getConstInt(DEFAULT_HVX_VTCM_PAGE_SIZE),
+         IndexHi, UVSHi},
+        nullptr);
+    LLVM_DEBUG(dbgs() << "  ResHi            : " << *ResHi << ")\n");
+    return Builder.CreateIntrinsic(
+        Type::getVoidTy(Ctx), Intrinsic::hexagon_V6_vscattermhq_128B,
+        {QByteMask, CastedDst, HVC.getConstInt(DEFAULT_HVX_VTCM_PAGE_SIZE),
+         IndexLo, UVSLo},
+        nullptr);
+  } else if (ElemWidth == 2) {
+    Value *CastSrc =
+        getReinterpretiveCast_i16_to_i32(HVC, Builder, Ctx, ValueToScatter);
+    LLVM_DEBUG(dbgs() << "  CastSrc        : " << *CastSrc << ")\n");
+    return Builder.CreateIntrinsic(
+        Type::getVoidTy(Ctx), Intrinsic::hexagon_V6_vscattermh_128B,
+        {CastedDst, HVC.getConstInt(DEFAULT_HVX_VTCM_PAGE_SIZE), CastIndex,
+         CastSrc},
+        nullptr);
+  } else if (ElemWidth == 4) {
+    return Builder.CreateIntrinsic(
+        Type::getVoidTy(Ctx), Intrinsic::hexagon_V6_vscattermw_128B,
+        {CastedDst, HVC.getConstInt(DEFAULT_HVX_VTCM_PAGE_SIZE), CastIndex,
+         ValueToScatter},
+        nullptr);
+  } else {
+    LLVM_DEBUG(dbgs() << "Unhandled element type for vscatter\n");
+    return nullptr;
+  }
+}
+
+Value *HvxIdioms::processVGather(Instruction &In) const {
+  [[maybe_unused]] auto *InpTy =
+      dyn_cast<VectorType>(In.getOperand(0)->getType());
+  assert(InpTy && "Cannot handle no vector type for llvm.gather");
+  [[maybe_unused]] auto *ElemTy =
+      dyn_cast<PointerType>(InpTy->getElementType());
+  assert(ElemTy && "llvm.gather needs vector of ptr argument");
+  auto *F = In.getFunction();
+  LLVMContext &Ctx = F->getContext();
+  LLVM_DEBUG(dbgs() << "\n[Process gather](" << In << ")\n"
+                    << *In.getParent() << "\n");
+  LLVM_DEBUG(dbgs() << "  Input type(" << *InpTy << ") elements("
+                    << HVC.length(InpTy) << ") VecLen(" << HVC.getSizeOf(InpTy)
+                    << ") type(" << *ElemTy << ") Access alignment("
+                    << *In.getOperand(1) << ") AddressSpace("
+                    << ElemTy->getAddressSpace() << ")\n");
+
+  // TODO: Handle masking of elements.
+  assert(dyn_cast<VectorType>(In.getOperand(2)->getType()) &&
+         "llvm.gather needs vector for mask");
+  IRBuilder Builder(In.getIterator(), InstSimplifyFolder(HVC.DL));
+
+  // See who is using the result. The difference between LLVM and HVX vgather
+  // Intrinsic makes it impossible to handle all cases with temp storage. Alloca
+  // in VTCM is not yet supported, so for now we just bail out for those cases.
+  HvxIdioms::DstQualifier Qual = HvxIdioms::Undefined;
+  Instruction *Dst = locateDestination(&In, Qual);
+  if (!Dst) {
+    LLVM_DEBUG(dbgs() << "  Unable to locate vgather destination\n");
+    return nullptr;
+  }
+  LLVM_DEBUG(dbgs() << "  Destination    : " << *Dst << " Qual(" << Qual
+                    << ")\n");
+
+  // Address of destination. Must be in VTCM.
+  auto *Ptr = getPointer(Dst);
+  if (!Ptr) {
+    LLVM_DEBUG(dbgs() << "Could not locate vgather destination ptr\n");
+    return nullptr;
+  }
+
+  // Result type. Assume it is a vector type.
+  auto *DstType = cast<VectorType>(getIndexType(Dst));
+  assert(DstType && "Cannot handle non vector dst type for llvm.gather");
+
+  // Base address for sources to be loaded
+  auto *IndexLoad = locateAddressFromIntrinsic(&In);
+  if (!IndexLoad)
+    return nullptr;
+  LLVM_DEBUG(dbgs() << "  IndexLoad      : " << *IndexLoad << "\n");
+
+  // Gather indexes/offsets
+  auto *Indexes = locateIndexesFromIntrinsic(&In);
+  if (!Indexes)
+    return nullptr;
+  LLVM_DEBUG(dbgs() << "  Indexes        : " << *Indexes << "\n");
+
+  Value *Gather = nullptr;
+  Type *NT = HVC.getHvxTy(HVC.getIntTy(32), false);
+  if (Qual == HvxIdioms::LdSt || Qual == HvxIdioms::Arithmetic) {
+    // We fully assume the address space is in VTCM. We also assume that all
+    // pointers in Operand(0) have the same base(!).
+    // This is the most basic case of all the above.
+    unsigned OutputSize = HVC.getSizeOf(DstType);
+    auto *DstElemTy = cast<IntegerType>(DstType->getElementType());
+    unsigned ElemWidth = HVC.DL.getTypeAllocSize(DstElemTy);
+    LLVM_DEBUG(dbgs() << "  Buffer type    : " << *Ptr->getType()
+                      << "  Address space ("
+                      << Ptr->getType()->getPointerAddressSpace() << ")\n"
+                      << "  Result type    : " << *DstType
+                      << "\n  Size in bytes  : " << OutputSize
+                      << " element type(" << *DstElemTy
+                      << ")\n  ElemWidth      : " << ElemWidth << " bytes\n");
+
+    auto *IndexType = cast<VectorType>(getIndexType(Indexes));
+    assert(IndexType && "Cannot handle non vector index type for llvm.gather");
+    unsigned IndexWidth = HVC.DL.getTypeAllocSize(IndexType->getElementType());
+    LLVM_DEBUG(dbgs() << "  IndexWidth(" << IndexWidth << ")\n");
+
+    // Intrinsic takes i32 instead of pointer so cast.
+    Value *CastedPtr = Builder.CreateBitOrPointerCast(
+        IndexLoad, Type::getInt32Ty(Ctx), "cst_ptr_to_i32");
+    // [llvm_ptr_ty, llvm_i32_ty, llvm_i32_ty, ...]
+    // int_hexagon_V6_vgathermh       [... , llvm_v16i32_ty]
+    // int_hexagon_V6_vgathermh_128B  [... , llvm_v32i32_ty]
+    // int_hexagon_V6_vgathermhw      [... , llvm_v32i32_ty]
+    // int_hexagon_V6_vgathermhw_128B [... , llvm_v64i32_ty]
+    // int_hexagon_V6_vgathermw       [... , llvm_v16i32_ty]
+    // int_hexagon_V6_vgathermw_128B  [... , llvm_v32i32_ty]
+    if (HVC.HST.getVectorLength() == OutputSize) {
+      if (ElemWidth == 1) {
+        // v128i8 There is no native instruction for this.
+        // Do this as two Hi/Lo gathers with masking.
+        // Unpack indexes. We assume that indexes are in 128i8 format - need to
+        // expand them to Hi/Lo 64i16
+        Value *CastIndexes =
+            Builder.CreateBitCast(Indexes, NT, "cast_to_32i32");
+        auto V6_vunpack = HVC.HST.getIntrinsicId(Hexagon::V6_vunpackub);
+        auto *UnpackedIndexes =
+            Builder.CreateIntrinsic(HVC.getHvxTy(HVC.getIntTy(32), true),
+                                    V6_vunpack, CastIndexes, nullptr);
+        LLVM_DEBUG(dbgs() << "  UnpackedIndexes : " << *UnpackedIndexes
+                          << ")\n");
+
+        auto V6_hi = HVC.HST.getIntrinsicId(Hexagon::V6_hi);
+        auto V6_lo = HVC.HST.getIntrinsicId(Hexagon::V6_lo);
+        [[maybe_unused]] Value *IndexHi =
+            HVC.createHvxIntrinsic(Builder, V6_hi, NT, UnpackedIndexes);
+        [[maybe_unused]] Value *IndexLo =
+            HVC.createHvxIntrinsic(Builder, V6_lo, NT, UnpackedIndexes);
+        LLVM_DEBUG(dbgs() << "  UnpackedIndHi   : " << *IndexHi << ")\n");
+        LLVM_DEBUG(dbgs() << "  UnpackedIndLo   : " << *IndexLo << ")\n");
+        // Create the mask for individual bytes
+        auto *QByteMask = get_i32_Mask(HVC, Builder, Ctx, 0x00ff00ff);
+        LLVM_DEBUG(dbgs() << "  QByteMask       : " << *QByteMask << "\n");
+        // We use our destination allocation as a temp storage
+        // This is unlikely to work properly for masked gather.
+        auto V6_vgather = HVC.HST.getIntrinsicId(Hexagon::V6_vgathermhq);
+        [[maybe_unused]] auto GatherHi = Builder.CreateIntrinsic(
+            Type::getVoidTy(Ctx), V6_vgather,
+            {Ptr, QByteMask, CastedPtr,
+             HVC.getConstInt(DEFAULT_HVX_VTCM_PAGE_SIZE), IndexHi},
+            nullptr);
+        LLVM_DEBUG(dbgs() << "  GatherHi        : " << *GatherHi << ")\n");
+        // Rematerialize the result
+        [[maybe_unused]] Value *LoadedResultHi = Builder.CreateLoad(
+            HVC.getHvxTy(HVC.getIntTy(32), false), Ptr, "temp_result_hi");
+        LLVM_DEBUG(dbgs() << "  LoadedResultHi : " << *LoadedResultHi << "\n");
+        // Same for the low part. Here we use Gather to return non-NULL result
+        // from this function and continue to iterate. We also are deleting Dst
+        // store below.
+        Gather = Builder.CreateIntrinsic(
+            Type::getVoidTy(Ctx), V6_vgather,
+            {Ptr, QByteMask, CastedPtr,
+             HVC.getConstInt(DEFAULT_HVX_VTCM_PAGE_SIZE), IndexLo},
+            nullptr);
+        LLVM_DEBUG(dbgs() << "  GatherLo        : " << *Gather << ")\n");
+        Value *LoadedResultLo = Builder.CreateLoad(
+            HVC.getHvxTy(HVC.getIntTy(32), false), Ptr, "temp_result_lo");
+        LLVM_DEBUG(dbgs() << "  LoadedResultLo : " << *LoadedResultLo << "\n");
+        // Now we have properly sized bytes in every other position
+        // B b A a c a A b B c f F g G h H is presented as
+        // B . b . A . a . c . a . A . b . B . c . f . F . g . G . h . H
+        // Use vpack to gather them
+        auto V6_vpackeb = HVC.HST.getIntrinsicId(Hexagon::V6_vpackeb);
+        [[maybe_unused]] auto Res = Builder.CreateIntrinsic(
+            NT, V6_vpackeb, {LoadedResultHi, LoadedResultLo}, nullptr);
+        LLVM_DEBUG(dbgs() << "  ScaledRes      : " << *Res << "\n");
+        [[maybe_unused]] auto *StoreRes = Builder.CreateStore(Res, Ptr);
+        LLVM_DEBUG(dbgs() << "  StoreRes       : " << *StoreRes << "\n");
+      } else if (ElemWidth == 2) {
+        // v32i16
+        if (IndexWidth == 2) {
+          // Reinterprete 64i16 as 32i32. Only needed for syntactic IR match.
+          Value *CastIndex =
+              getReinterpretiveCast_i16_to_i32(HVC, Builder, Ctx, Indexes);
+          LLVM_DEBUG(dbgs() << "  Cast index: " << *CastIndex << ")\n");
+          // shift all i16 left by 1 to match short addressing mode instead of
+          // byte.
+          auto V6_vaslh = HVC.HST.getIntrinsicId(Hexagon::V6_vaslh);
+          Value *AdjustedIndex = HVC.createHvxIntrinsic(
+              Builder, V6_vaslh, NT, {CastIndex, HVC.getConstInt(1)});
+          LLVM_DEBUG(dbgs()
+                     << "  Shifted half index: " << *AdjustedIndex << ")\n");
+
+          auto V6_vgather = HVC.HST.getIntrinsicId(Hexagon::V6_vgathermh);
+          // The 3rd argument is the size of the region to gather from. Probably
+          // want to set it to max VTCM size.
+          Gather = Builder.CreateIntrinsic(
+              Type::getVoidTy(Ctx), V6_vgather,
+              {Ptr, CastedPtr, HVC.getConstInt(DEFAULT_HVX_VTCM_PAGE_SIZE),
+               AdjustedIndex},
+              nullptr);
+          for (Instruction *UI : Dst->users())
+            dbgs() << "    dst used by: " << *UI << "\n";
+          for (Instruction *UI : In.users())
+            dbgs() << "    In used by : " << *UI << "\n";
+          // Create temp load from result in case the result is used by any
+          // other instruction.
+          Value *LoadedResult = Builder.CreateLoad(
+              HVC.getHvxTy(HVC.getIntTy(16), false), Ptr, "temp_result");
+          LLVM_DEBUG(dbgs() << "  LoadedResult   : " << *LoadedResult << "\n");
+          In.replaceAllUsesWith(LoadedResult);
+        } else {
+          dbgs() << "    Unhandled index type for vgather\n";
+          return nullptr;
+        }
+      } else if (ElemWidth == 4) {
+        if (IndexWidth == 4) {
+          // v32i32
+          auto V6_vaslh = HVC.HST.getIntrinsicId(Hexagon::V6_vaslh);
+          Value *AdjustedIndex = HVC.createHvxIntrinsic(
+              Builder, V6_vaslh, NT, {Indexes, HVC.getConstInt(2)});
+          LLVM_DEBUG(dbgs()
+                     << "  Shifted word index: " << *AdjustedIndex << ")\n");
+          Gather = Builder.CreateIntrinsic(
+              Type::getVoidTy(Ctx), Intrinsic::hexagon_V6_vgathermw_128B,
+              {Ptr, CastedPtr, HVC.getConstInt(DEFAULT_HVX_VTCM_PAGE_SIZE),
+               AdjustedIndex},
+              nullptr);
+        } else {
+          LLVM_DEBUG(dbgs() << "    Unhandled index type for vgather\n");
+          return nullptr;
+        }
+      } else {
+        LLVM_DEBUG(dbgs() << "    Unhandled element type for vgather\n");
+        return nullptr;
+      }
+    } else if (HVC.HST.getVectorLength() == OutputSize * 2) {
+      // This is half of the reg width, duplicate low in high
+      LLVM_DEBUG(dbgs() << "    Unhandled half of register size\n");
+      return nullptr;
+    } else if (HVC.HST.getVectorLength() * 2 == OutputSize) {
+      LLVM_DEBUG(dbgs() << "    Unhandle twice the register size\n");
+      return nullptr;
+    }
+    // Erase the original intrinsic and store that consumes it.
+    // HVX will create a pseudo for gather that is expanded to gather + store
+    // during packetization.
+    Dst->eraseFromParent();
+  } else if (Qual == HvxIdioms::LLVM_Scatter) {
+    // Gather feeds directly into scatter.
+    LLVM_DEBUG({
+      auto *DstInpTy = cast<VectorType>(Dst->getOperand(1)->getType());
+      assert(DstInpTy && "Cannot handle no vector type for llvm.scatter");
+      unsigned DstInpSize = HVC.getSizeOf(DstInpTy);
+      unsigned DstElements = HVC.length(DstInpTy);
+      auto *DstElemTy = cast<PointerType>(DstInpTy->getElementType());
+      assert(DstElemTy && "llvm.scatter needs vector of ptr argument");
+      dbgs() << "  Gather feeds into scatter\n  Values to scatter : "
+             << *Dst->getOperand(0) << "\n";
+      dbgs() << "  Dst type(" << *DstInpTy << ") elements(" << DstElements
+             << ") VecLen(" << DstInpSize << ") type(" << *DstElemTy
+             << ") Access alignment(" << *Dst->getOperand(2) << ")\n";
+    });
+    // Address of source
+    auto *Src = getPointer(IndexLoad);
+    if (!Src)
+      return nullptr;
+    LLVM_DEBUG(dbgs() << "  Src            : " << *Src << "\n");
+
+    if (!isa<PointerType>(Src->getType())) {
+      LLVM_DEBUG(dbgs() << "    Source is not a pointer type...\n");
+      return nullptr;
+    }
+
+    Value *CastedSrc = Builder.CreateBitOrPointerCast(
+        Src, Type::getInt32Ty(Ctx), "cst_ptr_to_i32");
+    LLVM_DEBUG(dbgs() << "  CastedSrc: " << *CastedSrc << "\n");
+
+    auto *DstLoad = locateAddressFromIntrinsic(Dst);
+    if (!DstLoad) {
+      LLVM_DEBUG(dbgs() << "  Unable to locate DstLoad\n");
+      return nullptr;
+    }
+    LLVM_DEBUG(dbgs() << "  DstLoad  : " << *DstLoad << "\n");
+
+    Value *Ptr = getPointer(DstLoad);
+    if (!Ptr)
+      return nullptr;
+    LLVM_DEBUG(dbgs() << "  Ptr      : " << *Ptr << "\n");
+    Value *CastIndex =
+        getReinterpretiveCast_i16_to_i32(HVC, Builder, Ctx, IndexLoad);
+    LLVM_DEBUG(dbgs() << "  Cast index: " << *CastIndex << ")\n");
+    // Shift all i16 left by 1 to match short addressing mode instead of
+    // byte.
+    auto V6_vaslh = HVC.HST.getIntrinsicId(Hexagon::V6_vaslh);
+    Value *AdjustedIndex = HVC.createHvxIntrinsic(
+        Builder, V6_vaslh, NT, {CastIndex, HVC.getConstInt(1)});
+    LLVM_DEBUG(dbgs() << "  Shifted half index: " << *AdjustedIndex << ")\n");
+
+    return Builder.CreateIntrinsic(
+        Type::getVoidTy(Ctx), Intrinsic::hexagon_V6_vgathermh_128B,
+        {Ptr, CastedSrc, HVC.getConstInt(DEFAULT_HVX_VTCM_PAGE_SIZE),
+         AdjustedIndex},
+        nullptr);
+  } else if (Qual == HvxIdioms::HEX_Gather_Scatter) {
+    // Gather feeds into previously inserted pseudo intrinsic.
+    // These could not be in the same packet, so we need to generate another
+    // pseudo that is expanded to .tmp + store V6_vgathermh_pseudo
+    // V6_vgathermh_pseudo (ins IntRegs:$_dst_, s4_0Imm:$Ii, IntRegs:$Rt,
+    // ModRegs:$Mu, HvxVR:$Vv)
+    if (isa<AllocaInst>(IndexLoad)) {
+      auto *cstDataVector = dyn_cast<ConstantDataVector>(Indexes);
+      if (cstDataVector) {
+        // Our indexes are represented as a constant. We need THEM in a reg.
+        // This most likely will not work properly since alloca gives us DDR
+        // stack location. This will be fixed once we teach compiler about VTCM.
+        AllocaInst *IndexesAlloca = Builder.CreateAlloca(NT);
+        [[maybe_unused]] auto *StoreIndexes =
+            Builder.CreateStore(cstDataVector, IndexesAlloca);
+        LLVM_DEBUG(dbgs() << "  StoreIndexes   : " << *StoreIndexes << "\n");
+        Value *LoadedIndex =
+            Builder.CreateLoad(NT, IndexesAlloca, "reload_index");
+        AllocaInst *ResultAlloca = Builder.CreateAlloca(NT);
+        LLVM_DEBUG(dbgs() << "  ResultAlloca   : " << *ResultAlloca << "\n");
+
+        Value *CastedSrc = Builder.CreateBitOrPointerCast(
+            IndexLoad, Type::getInt32Ty(Ctx), "cst_ptr_to_i32");
+        LLVM_DEBUG(dbgs() << "  CastedSrc      : " << *CastedSrc << "\n");
+
+        Gather = Builder.CreateIntrinsic(
+            Type::getVoidTy(Ctx), Intrinsic::hexagon_V6_vgathermh_128B,
+            {ResultAlloca, CastedSrc,
+             HVC.getConstInt(DEFAULT_HVX_VTCM_PAGE_SIZE), LoadedIndex},
+            nullptr);
+        Value *LoadedResult = Builder.CreateLoad(
+            HVC.getHvxTy(HVC.getIntTy(16), false), ResultAlloca, "temp_result");
+        LLVM_DEBUG(dbgs() << "  LoadedResult   : " << *LoadedResult << "\n");
+        LLVM_DEBUG(dbgs() << "  Gather         : " << *Gather << "\n");
+        In.replaceAllUsesWith(LoadedResult);
+      }
+    } else {
+      // Address of source
+      auto *Src = getPointer(IndexLoad);
+      if (!Src)
+        return nullptr;
+      LLVM_DEBUG(dbgs() << "  Src      : " << *Src << "\n");
+
+      Value *CastedSrc = Builder.CreateBitOrPointerCast(
+          Src, Type::getInt32Ty(Ctx), "cst_ptr_to_i32");
+      LLVM_DEBUG(dbgs() << "  CastedSrc: " << *CastedSrc << "\n");
+
+      auto *DstLoad = locateAddressFromIntrinsic(Dst);
+      if (!DstLoad)
+        return nullptr;
+      LLVM_DEBUG(dbgs() << "  DstLoad  : " << *DstLoad << "\n");
+      auto *Ptr = getPointer(DstLoad);
+      if (!Ptr)
+        return nullptr;
+      LLVM_DEBUG(dbgs() << "  Ptr      : " << *Ptr << "\n");
+
+      Gather = Builder.CreateIntrinsic(
+          Type::getVoidTy(Ctx), Intrinsic::hexagon_V6_vgather_vscattermh,
+          {Ptr, CastedSrc, HVC.getConstInt(DEFAULT_HVX_VTCM_PAGE_SIZE),
+           Indexes},
+          nullptr);
+    }
+    return Gather;
+  } else if (Qual == HvxIdioms::HEX_Scatter) {
+    // This is the case when result of a gather is used as an argument to
+    // Intrinsic::hexagon_V6_vscattermh_128B. Most likely we just inserted it
+    // ourselves. We have to create alloca, store to it, and replace all uses
+    // with that.
+    AllocaInst *ResultAlloca = Builder.CreateAlloca(NT);
+    Value *CastedSrc = Builder.CreateBitOrPointerCast(
+        IndexLoad, Type::getInt32Ty(Ctx), "cst_ptr_to_i32");
+    LLVM_DEBUG(dbgs() << "  CastedSrc      : " << *CastedSrc << "\n");
+    Value *CastIndex =
+        getReinterpretiveCast_i16_to_i32(HVC, Builder, Ctx, Indexes);
+    LLVM_DEBUG(dbgs() << "  Cast index     : " << *CastIndex << ")\n");
+
+    Gather = Builder.CreateIntrinsic(
+        Type::getVoidTy(Ctx), Intrinsic::hexagon_V6_vgathermh_128B,
+        {ResultAlloca, CastedSrc, HVC.getConstInt(DEFAULT_HVX_VTCM_PAGE_SIZE),
+         CastIndex},
+        nullptr);
+    Value *LoadedResult = Builder.CreateLoad(
+        HVC.getHvxTy(HVC.getIntTy(16), false), ResultAlloca, "temp_result");
+    LLVM_DEBUG(dbgs() << "  LoadedResult   : " << *LoadedResult << "\n");
+    In.replaceAllUsesWith(LoadedResult);
+  } else if (Qual == HvxIdioms::HEX_Gather) {
+    // Gather feeds to another gather but already replaced with
+    // hexagon_V6_vgathermh_128B
+    if (isa<AllocaInst>(IndexLoad)) {
+      auto *cstDataVector = dyn_cast<ConstantDataVector>(Indexes);
+      if (cstDataVector) {
+        // Our indexes are represented as a constant. We need it in a reg.
+        AllocaInst *IndexesAlloca = Builder.CreateAlloca(NT);
+
+        [[maybe_unused]] auto *StoreIndexes =
+            Builder.CreateStore(cstDataVector, IndexesAlloca);
+        LLVM_DEBUG(dbgs() << "  StoreIndexes   : " << *StoreIndexes << "\n");
+        Value *LoadedIndex =
+            Builder.CreateLoad(NT, IndexesAlloca, "reload_index");
+        AllocaInst *ResultAlloca = Builder.CreateAlloca(NT);
+        LLVM_DEBUG(dbgs() << "  ResultAlloca   : " << *ResultAlloca
+                          << "\n  AddressSpace: "
+                          << ResultAlloca->getAddressSpace() << "\n";);
+
+        Value *CastedSrc = Builder.CreateBitOrPointerCast(
+            IndexLoad, Type::getInt32Ty(Ctx), "cst_ptr_to_i32");
+        LLVM_DEBUG(dbgs() << "  CastedSrc      : " << *CastedSrc << "\n");
+
+        Gather = Builder.CreateIntrinsic(
+            Type::getVoidTy(Ctx), Intrinsic::hexagon_V6_vgathermh_128B,
+            {ResultAlloca, CastedSrc,
+             HVC.getConstInt(DEFAULT_HVX_VTCM_PAGE_SIZE), LoadedIndex},
+            nullptr);
+        Value *LoadedResult = Builder.CreateLoad(
+            HVC.getHvxTy(HVC.getIntTy(16), false), ResultAlloca, "temp_result");
+        LLVM_DEBUG(dbgs() << "  LoadedResult   : " << *LoadedResult << "\n");
+        LLVM_DEBUG(dbgs() << "  Gather         : " << *Gather << "\n");
+        In.replaceAllUsesWith(LoadedResult);
+      }
+    }
+  } else if (Qual == HvxIdioms::LLVM_Gather) {
+    // Gather feeds into another gather
+    errs() << " Underimplemented vgather to vgather sequence\n";
+    return nullptr;
+  } else
+    llvm_unreachable("Unhandled Qual enum");
+
+  return Gather;
+}
+
+// Walk back from Ptr through PHIs and GEPs, summing constant offsets. Ptr is
+// aligned to the minimum of: each base's alignment and offset, the difference
+// between two sums reaching the same value, and each variable index's known
+// trailing zeros. Facts are queried where the value is used.
+Align HvxIdioms::getAlignment(Instruction &In, Value *Ptr) const {
+  Align KnownAlign = getKnownAlignment(Ptr, HVC.DL, &In, &HVC.AC, &HVC.DT);
+  LLVM_DEBUG(dbgs() << "[getAlignment] for : " << *Ptr << "\n  VC align("
+                    << KnownAlign.value() << ")\n");
+
+  unsigned BW = HVC.DL.getIndexTypeSizeInBits(Ptr->getType());
+  unsigned MinTZ = Value::MaxAlignmentExponent;
+  auto LimitTo = [&](const APInt &Offset) {
+    MinTZ = std::min(MinTZ, Offset.countr_zero());
+  };
+  struct Edge {
+    Value *V;
+    Instruction *Ctx;
+    APInt Offset;
+  };
+  SmallVector<Edge, 16> Worklist = {{Ptr, &In, APInt(BW, 0)}};
+  SmallDenseMap<Value *, APInt, 16> FirstOffset;
+  bool SawBase = false;
+  while (!Worklist.empty()) {
+    auto [V, Ctx, Offset] = Worklist.pop_back_val();
+    // Each edge is visited once. PHIs and GEPs expand only on the first visit
+    // of V, but a base is queried on every visit: each edge has its own
+    // context instruction, and a fact may hold at one but not another.
+    auto [It, IsNew] = FirstOffset.try_emplace(V, Offset);
+    if (!IsNew)
+      LimitTo(Offset - It->second);
+    if (FirstOffset.size() > 32) // Compile-time cap.
+      return KnownAlign;
+
+    if (auto *Phi = dyn_cast<PHINode>(V)) {
+      if (IsNew)
+        for (unsigned I = 0, E = Phi->getNumIncomingValues(); I != E; ++I)
+          Worklist.push_back({Phi->getIncomingValue(I),
+                              Phi->getIncomingBlock(I)->getTerminator(),
+                              Offset});
+      continue;
+    }
+    if (auto *GEP = dyn_cast<GetElementPtrInst>(V)) {
+      SmallMapVector<Value *, APInt, 4> VarOffsets;
+      APInt ConstOffset(BW, 0);
+      if (GEP->collectOffset(HVC.DL, BW, VarOffsets, ConstOffset)) {
+        if (IsNew) {
+          for (auto &[Idx, Scale] : VarOffsets) {
+            KnownBits Known =
+                computeKnownBits(Idx, HVC.DL, &HVC.AC, GEP, &HVC.DT);
+            MinTZ = std::min(MinTZ, Scale.countr_zero() +
+                                        Known.countMinTrailingZeros());
+          }
+          Worklist.push_back(
+              {GEP->getPointerOperand(), GEP, Offset + ConstOffset});
+        }
+        continue;
+      }
+    }
+    Align BaseAlign = getKnownAlignment(V, HVC.DL, Ctx, &HVC.AC, &HVC.DT);
+    SawBase = true;
+    MinTZ = std::min(MinTZ, unsigned(Log2(BaseAlign)));
+    LimitTo(Offset);
+    LLVM_DEBUG(dbgs() << "  base " << *V << " align(" << BaseAlign.value()
+                      << ") offset(" << Offset << ")\n");
+  }
+  if (!SawBase) // Unreachable cycle.
+    return KnownAlign;
+  Align WalkAlign(uint64_t(1) << MinTZ);
+  LLVM_DEBUG(dbgs() << "  walk align(" << WalkAlign.value() << ")\n");
+  return std::max(KnownAlign, WalkAlign);
+}
+
+Value *HvxIdioms::processMStore(Instruction &In) const {
+  [[maybe_unused]] auto *InpTy =
+      dyn_cast<VectorType>(In.getOperand(0)->getType());
+  assert(InpTy && "Cannot handle no vector type for llvm.masked.store");
+
+  LLVM_DEBUG(dbgs() << "\n[Process mstore](" << In << ")\n"
+                    << *In.getParent() << "\n");
+  LLVM_DEBUG(dbgs() << "  Input type(" << *InpTy << ") elements("
+                    << HVC.length(InpTy) << ") VecLen(" << HVC.getSizeOf(InpTy)
+                    << ") type(" << *InpTy->getElementType() << ") of size("
+                    << InpTy->getScalarSizeInBits() << ")bits\n");
+  auto *CI = dyn_cast<CallBase>(&In);
+  assert(CI && "Expected llvm.masked.store to be a call");
+  Align HaveAlign = CI->getParamAlign(1).valueOrOne();
+
+  Align EffA = getAlignment(In, In.getOperand(1)); // ptr operand
+  LLVM_DEBUG(dbgs() << "  HaveAlign(" << HaveAlign.value() << ") KnownAlign("
+                    << EffA.value() << ")\n");
+
+  if (EffA < HaveAlign)
+    return nullptr;
+
+  // Attach/replace the param attribute on pointer param #1.
+  AttrBuilder AttrB(CI->getContext());
+  AttrB.addAlignmentAttr(EffA);
+  CI->setAttributes(
+      CI->getAttributes().addParamAttributes(CI->getContext(), 1, AttrB));
+  return CI;
+}
+
+Value *HvxIdioms::processMLoad(Instruction &In) const {
+  [[maybe_unused]] auto *InpTy = dyn_cast<VectorType>(In.getType());
+  assert(InpTy && "Cannot handle non vector type for llvm.masked.store");
+  LLVM_DEBUG(dbgs() << "\n[Process mload](" << In << ")\n"
+                    << *In.getParent() << "\n");
+  LLVM_DEBUG(dbgs() << "  Input type(" << *InpTy << ") elements("
+                    << HVC.length(InpTy) << ") VecLen(" << HVC.getSizeOf(InpTy)
+                    << ") type(" << *InpTy->getElementType() << ") of size("
+                    << InpTy->getScalarSizeInBits() << ")bits\n");
+  auto *CI = dyn_cast<CallBase>(&In);
+  assert(CI && "Expected to be a call to llvm.masked.load");
+  // The pointer is operand #0, and its param attribute index is also 0.
+  Align HaveAlign = CI->getParamAlign(0).valueOrOne();
+
+  Align EffA = getAlignment(In, In.getOperand(0)); // ptr operand
+  if (EffA < HaveAlign)
+    return nullptr;
+  LLVM_DEBUG(dbgs() << "  HaveAlign(" << HaveAlign.value() << ") KnownAlign("
+                    << EffA.value() << ")\n");
+
+  // Attach/replace the param attribute on pointer param #0.
+  AttrBuilder AttrB(CI->getContext());
+  AttrB.addAlignmentAttr(EffA);
+  CI->setAttributes(
+      CI->getAttributes().addParamAttributes(CI->getContext(), 0, AttrB));
+  return CI;
 }
 
 auto HvxIdioms::processFxpMulChopped(IRBuilderBase &Builder, Instruction &In,
@@ -1845,14 +2963,27 @@ auto HvxIdioms::processFxpMulChopped(IRBuilderBase &Builder, Instruction &In,
     // Do full-precision multiply and shift.
     Value *Prod32 = createMul16(Builder, Op.X, Op.Y);
     if (Rounding) {
-      Value *RoundVal = HVC.getConstSplat(Prod32->getType(), 1 << *Op.RoundAt);
+      Value *RoundVal =
+          ConstantInt::get(Prod32->getType(), 1ull << *Op.RoundAt);
       Prod32 = Builder.CreateAdd(Prod32, RoundVal, "add");
     }
 
-    Value *ShiftAmt = HVC.getConstSplat(Prod32->getType(), Op.Frac);
-    Value *Shifted = Op.X.Sgn == Signed || Op.Y.Sgn == Signed
-                         ? Builder.CreateAShr(Prod32, ShiftAmt, "asr")
-                         : Builder.CreateLShr(Prod32, ShiftAmt, "lsr");
+    Value *ShiftAmt = ConstantInt::get(Prod32->getType(), Op.Frac);
+    Value *Shifted = Op.ArithShr ? Builder.CreateAShr(Prod32, ShiftAmt, "asr")
+                                 : Builder.CreateLShr(Prod32, ShiftAmt, "lsr");
+    // The product of two Width-bit values takes 2*Width bits, so the shifted
+    // product only fits back into Width-bit elements once at least Width
+    // fraction bits have been dropped. With a shorter shift, truncating here
+    // would cut off bits that belong to the result, so keep the full-precision
+    // value instead and let the caller widen it to the type of the
+    // multiplication. If even that type cannot hold the product then the
+    // multiplication in the source truncated it before shifting, and the
+    // product computed here is not the value that was shifted, so bail out.
+    if (Op.Frac < Width) {
+      if (Op.ResTy->getScalarSizeInBits() < 2 * Width)
+        return nullptr;
+      return Shifted;
+    }
     return Builder.CreateTrunc(Shifted, InpTy, "trn");
   }
 
@@ -1868,10 +2999,10 @@ auto HvxIdioms::processFxpMulChopped(IRBuilderBase &Builder, Instruction &In,
 
   // Add the optional rounding to the proper word.
   if (Op.RoundAt.has_value()) {
-    Value *Zero = HVC.getNullValue(WordX[0]->getType());
+    Value *Zero = Constant::getNullValue(WordX[0]->getType());
     SmallVector<Value *> RoundV(WordP.size(), Zero);
     RoundV[*Op.RoundAt / 32] =
-        HVC.getConstSplat(HvxWordTy, 1 << (*Op.RoundAt % 32));
+        ConstantInt::get(HvxWordTy, 1ull << (*Op.RoundAt % 32));
     WordP = createAddLong(Builder, WordP, RoundV);
   }
 
@@ -1879,23 +3010,42 @@ auto HvxIdioms::processFxpMulChopped(IRBuilderBase &Builder, Instruction &In,
 
   // Shift all products right by Op.Frac.
   unsigned SkipWords = Op.Frac / 32;
-  Constant *ShiftAmt = HVC.getConstSplat(HvxWordTy, Op.Frac % 32);
+  Constant *ShiftAmt = ConstantInt::get(HvxWordTy, Op.Frac % 32);
 
+  // The words of the product below the most significant one are plain bit
+  // patterns: they are always filled from the word above them. The shift of
+  // the most significant word is the only one that brings in bits from above
+  // the product, so it must fill them the way the original shift did:
+  // replicate the sign bit for an arithmetic shift, shift in zeros for a
+  // logical one. Shifting arithmetically in both cases corrupts an unsigned
+  // multiply-high whose shift amount is not a multiple of 32, which is the
+  // sequence emitted for an unsigned division by a non-power-of-2 constant.
   for (int Dst = 0, End = WordP.size() - SkipWords; Dst != End; ++Dst) {
     int Src = Dst + SkipWords;
     Value *Lo = WordP[Src];
-    if (Src + 1 < End) {
+    if (Src + 1 < static_cast<int>(WordP.size())) {
       Value *Hi = WordP[Src + 1];
       WordP[Dst] = Builder.CreateIntrinsic(HvxWordTy, Intrinsic::fshr,
                                            {Hi, Lo, ShiftAmt},
                                            /*FMFSource*/ nullptr, "int");
     } else {
       // The shift of the most significant word.
-      WordP[Dst] = Builder.CreateAShr(Lo, ShiftAmt, "asr");
+      WordP[Dst] = Op.ArithShr ? Builder.CreateAShr(Lo, ShiftAmt, "asr")
+                               : Builder.CreateLShr(Lo, ShiftAmt, "lsr");
     }
   }
   if (SkipWords != 0)
     WordP.resize(WordP.size() - SkipWords);
+
+  // If the shift dropped whole words, the result can need more words than are
+  // left. joinVectorElements fills the missing ones with the sign of the last
+  // word, which is what an arithmetic shift needs, but a logical shift brings
+  // in zeros, so supply them here.
+  if (!Op.ArithShr) {
+    unsigned NeedWords = Op.ResTy->getScalarSizeInBits() / 32;
+    if (WordP.size() < NeedWords)
+      WordP.resize(NeedWords, Constant::getNullValue(HvxWordTy));
+  }
 
   return HVC.joinVectorElements(Builder, WordP, Op.ResTy);
 }
@@ -1948,7 +3098,7 @@ auto HvxIdioms::createAddCarry(IRBuilderBase &Builder, Value *X, Value *Y,
     } else {
       AddCarry = HVC.HST.getIntrinsicId(Hexagon::V6_vaddcarry);
       if (CarryIn == nullptr)
-        CarryIn = HVC.getNullValue(HVC.getBoolTy(HVC.length(VecTy)));
+        CarryIn = Constant::getNullValue(HVC.getBoolTy(HVC.length(VecTy)));
       Args.push_back(CarryIn);
     }
     Value *Ret = HVC.createHvxIntrinsic(Builder, AddCarry,
@@ -2096,7 +3246,7 @@ auto HvxIdioms::createMulLong(IRBuilderBase &Builder, ArrayRef<Value *> WordX,
     }
   }
 
-  Value *Zero = HVC.getNullValue(WordX[0]->getType());
+  Value *Zero = Constant::getNullValue(WordX[0]->getType());
 
   auto pop_back_or_zero = [Zero](auto &Vector) -> Value * {
     if (Vector.empty())
@@ -2145,6 +3295,38 @@ auto HvxIdioms::run() -> bool {
         It = StartOver ? B.rbegin()
                        : cast<Instruction>(New)->getReverseIterator();
         Changed = true;
+      } else if (matchGather(*It)) {
+        Value *New = processVGather(*It);
+        if (!New)
+          continue;
+        LLVM_DEBUG(dbgs() << "  Gather : " << *New << "\n");
+        // We replace original intrinsic with a new pseudo call.
+        It->eraseFromParent();
+        It = cast<Instruction>(New)->getReverseIterator();
+        RecursivelyDeleteTriviallyDeadInstructions(&*It, &HVC.TLI);
+        Changed = true;
+      } else if (matchScatter(*It)) {
+        Value *New = processVScatter(*It);
+        if (!New)
+          continue;
+        LLVM_DEBUG(dbgs() << "  Scatter : " << *New << "\n");
+        // We replace original intrinsic with a new pseudo call.
+        It->eraseFromParent();
+        It = cast<Instruction>(New)->getReverseIterator();
+        RecursivelyDeleteTriviallyDeadInstructions(&*It, &HVC.TLI);
+        Changed = true;
+      } else if (matchMLoad(*It)) {
+        Value *New = processMLoad(*It);
+        if (!New)
+          continue;
+        LLVM_DEBUG(dbgs() << "  MLoad : " << *New << "\n");
+        Changed = true;
+      } else if (matchMStore(*It)) {
+        Value *New = processMStore(*It);
+        if (!New)
+          continue;
+        LLVM_DEBUG(dbgs() << "  MStore : " << *New << "\n");
+        Changed = true;
       }
     }
   }
@@ -2155,18 +3337,18 @@ auto HvxIdioms::run() -> bool {
 // --- End HvxIdioms
 
 auto HexagonVectorCombine::run() -> bool {
-  if (DumpModule)
+  if (HST.getCLOpts().hvc_dump_module)
     dbgs() << "Module before HexagonVectorCombine\n" << *F.getParent();
 
   bool Changed = false;
   if (HST.useHVXOps()) {
-    if (VAEnabled)
+    if (HST.getCLOpts().hvc_va)
       Changed |= AlignVectors(*this).run();
-    if (VIEnabled)
+    if (HST.getCLOpts().hvc_vi)
       Changed |= HvxIdioms(*this).run();
   }
 
-  if (DumpModule) {
+  if (HST.getCLOpts().hvc_dump_module) {
     dbgs() << "Module " << (Changed ? "(modified)" : "(unchanged)")
            << " after HexagonVectorCombine\n"
            << *F.getParent();
@@ -2201,7 +3383,7 @@ auto HexagonVectorCombine::getConstInt(int Val, unsigned Width) const
 
 auto HexagonVectorCombine::isZero(const Value *Val) const -> bool {
   if (auto *C = dyn_cast<Constant>(Val))
-    return C->isZeroValue();
+    return C->isNullValue();
   return false;
 }
 
@@ -2270,33 +3452,6 @@ auto HexagonVectorCombine::length(Type *Ty) const -> size_t {
   auto *VecTy = dyn_cast<VectorType>(Ty);
   assert(VecTy && "Must be a vector type");
   return VecTy->getElementCount().getFixedValue();
-}
-
-auto HexagonVectorCombine::getNullValue(Type *Ty) const -> Constant * {
-  assert(Ty->isIntOrIntVectorTy());
-  auto Zero = ConstantInt::get(Ty->getScalarType(), 0);
-  if (auto *VecTy = dyn_cast<VectorType>(Ty))
-    return ConstantVector::getSplat(VecTy->getElementCount(), Zero);
-  return Zero;
-}
-
-auto HexagonVectorCombine::getFullValue(Type *Ty) const -> Constant * {
-  assert(Ty->isIntOrIntVectorTy());
-  auto Minus1 = ConstantInt::get(Ty->getScalarType(), -1);
-  if (auto *VecTy = dyn_cast<VectorType>(Ty))
-    return ConstantVector::getSplat(VecTy->getElementCount(), Minus1);
-  return Minus1;
-}
-
-auto HexagonVectorCombine::getConstSplat(Type *Ty, int Val) const
-    -> Constant * {
-  assert(Ty->isVectorTy());
-  auto VecTy = cast<VectorType>(Ty);
-  Type *ElemTy = VecTy->getElementType();
-  // Add support for floats if needed.
-  auto *Splat = ConstantVector::getSplat(VecTy->getElementCount(),
-                                         ConstantInt::get(ElemTy, Val));
-  return Splat;
 }
 
 auto HexagonVectorCombine::simplify(Value *V) const -> Value * {
@@ -2613,7 +3768,7 @@ auto HexagonVectorCombine::createHvxIntrinsic(IRBuilderBase &Builder,
 
   MemoryEffects ME = Call->getAttributes().getMemoryEffects();
   if (!ME.doesNotAccessMemory() && !ME.onlyAccessesInaccessibleMem())
-    propagateMetadata(Call, MDSources);
+    propagateMetadataForVectorization(Call, MDSources);
 
   Type *CallTy = Call->getType();
   if (RetTy == nullptr || CallTy == RetTy)
@@ -2706,7 +3861,7 @@ auto HexagonVectorCombine::joinVectorElements(IRBuilderBase &Builder,
     // If there are too few, fill them with the sign bit.
     Value *Last = Inputs.back();
     Value *Sign = Builder.CreateAShr(
-        Last, getConstSplat(Last->getType(), Width - 1), "asr");
+        Last, ConstantInt::get(Last->getType(), Width - 1), "asr");
     Inputs.resize(NeedInputs, Sign);
   }
 
@@ -2785,6 +3940,13 @@ auto HexagonVectorCombine::calculatePointerDifference(Value *Ptr0,
   if (Gep0->getNumOperands() != 2 || Gep1->getNumOperands() != 2)
     return std::nullopt;
 
+  // Only indices already in the pointer's index type are subtracted. Other
+  // widths can assert (mixed types) or wrap (narrow types), so give up.
+  Type *IdxTy = DL.getIndexType(Gep0->getType());
+  if (Gep0->getOperand(1)->getType() != IdxTy ||
+      Gep1->getOperand(1)->getType() != IdxTy)
+    return std::nullopt;
+
   Value *Idx0 = Gep0->getOperand(1);
   Value *Idx1 = Gep1->getOperand(1);
 
@@ -2829,7 +3991,7 @@ auto HexagonVectorCombine::calculatePointerDifference(Value *Ptr0,
 auto HexagonVectorCombine::getNumSignificantBits(const Value *V,
                                                  const Instruction *CtxI) const
     -> unsigned {
-  return ComputeMaxSignificantBits(V, DL, &AC, CtxI, &DT);
+  return ComputeMaxSignificantBits(V, SimplifyQuery(DL, &DT, &AC, CtxI));
 }
 
 auto HexagonVectorCombine::getKnownBits(const Value *V,
@@ -2949,6 +4111,7 @@ public:
     AU.addRequired<ScalarEvolutionWrapperPass>();
     AU.addRequired<TargetLibraryInfoWrapperPass>();
     AU.addRequired<TargetPassConfig>();
+    AU.addRequired<OptimizationRemarkEmitterWrapperPass>();
     FunctionPass::getAnalysisUsage(AU);
   }
 
@@ -2963,7 +4126,8 @@ public:
     TargetLibraryInfo &TLI =
         getAnalysis<TargetLibraryInfoWrapperPass>().getTLI(F);
     auto &TM = getAnalysis<TargetPassConfig>().getTM<HexagonTargetMachine>();
-    HexagonVectorCombine HVC(F, AA, AC, DT, SE, TLI, TM);
+    auto &ORE = getAnalysis<OptimizationRemarkEmitterWrapperPass>().getORE();
+    HexagonVectorCombine HVC(F, AA, AC, DT, SE, TLI, TM, ORE);
     return HVC.run();
   }
 };
@@ -2979,6 +4143,7 @@ INITIALIZE_PASS_DEPENDENCY(DominatorTreeWrapperPass)
 INITIALIZE_PASS_DEPENDENCY(ScalarEvolutionWrapperPass)
 INITIALIZE_PASS_DEPENDENCY(TargetLibraryInfoWrapperPass)
 INITIALIZE_PASS_DEPENDENCY(TargetPassConfig)
+INITIALIZE_PASS_DEPENDENCY(OptimizationRemarkEmitterWrapperPass)
 INITIALIZE_PASS_END(HexagonVectorCombineLegacy, DEBUG_TYPE,
                     "Hexagon Vector Combine", false, false)
 

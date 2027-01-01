@@ -65,7 +65,7 @@ public:
   lldb::LanguageType
   ParseLanguage(lldb_private::CompileUnit &comp_unit) override;
 
-  lldb_private::XcodeSDK
+  lldb_private::XcodeSDKAndSysroot
   ParseXcodeSDK(lldb_private::CompileUnit &comp_unit) override;
 
   void InitializeObject() override;
@@ -127,7 +127,8 @@ public:
       lldb_private::SymbolContextList &sc_list) override;
 
   void Dump(lldb_private::Stream &s) override;
-  void DumpClangAST(lldb_private::Stream &s, llvm::StringRef filter) override;
+  void DumpClangAST(lldb_private::Stream &s, llvm::StringRef filter,
+                    bool show_color) override;
 
   void
   FindGlobalVariables(lldb_private::ConstString name,
@@ -174,7 +175,8 @@ public:
   GetUnwindPlan(const Address &address,
                 const RegisterInfoResolver &resolver) override;
 
-  llvm::Expected<lldb::addr_t> GetParameterStackSize(Symbol &symbol) override;
+  llvm::Expected<lldb::addr_t>
+  GetParameterStackSize(const Symbol &symbol) override;
 
   void PreloadSymbols() override;
 
@@ -229,7 +231,11 @@ public:
                                                  load_all_debug_info);
   }
 
-  lldb::TypeSP MakeType(lldb::user_id_t uid, ConstString name,
+  lldb_private::ModuleSpecList GetSeparateDebugInfoFiles() override {
+    return m_sym_file_impl->GetSeparateDebugInfoFiles();
+  }
+
+  lldb::TypeSP MakeType(lldb::user_id_t uid, std::string name,
                         std::optional<uint64_t> byte_size,
                         SymbolContextScope *context,
                         lldb::user_id_t encoding_uid,
@@ -239,18 +245,23 @@ public:
                         Type::ResolveState compiler_type_resolve_state,
                         uint32_t opaque_payload = 0) override {
     return m_sym_file_impl->MakeType(
-        uid, name, byte_size, context, encoding_uid, encoding_uid_type, decl,
-        compiler_qual_type, compiler_type_resolve_state, opaque_payload);
+        uid, std::move(name), byte_size, context, encoding_uid,
+        encoding_uid_type, decl, compiler_qual_type,
+        compiler_type_resolve_state, opaque_payload);
   }
 
   lldb::TypeSP CopyType(const lldb::TypeSP &other_type) override {
     return m_sym_file_impl->CopyType(other_type);
   }
 
+  lldb::TypeSP GetTypeEnclosingVariableUID(lldb::user_id_t uid) override {
+    return m_sym_file_impl->GetTypeEnclosingVariableUID(uid);
+  }
+
 private:
   Log *GetLog() const { return ::lldb_private::GetLog(LLDBLog::OnDemand); }
 
-  ConstString GetSymbolFileName() {
+  llvm::StringRef GetSymbolFileName() {
     return GetObjectFile()->GetFileSpec().GetFilename();
   }
 

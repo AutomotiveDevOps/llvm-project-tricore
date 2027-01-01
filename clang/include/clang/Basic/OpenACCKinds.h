@@ -42,6 +42,7 @@ enum class OpenACCDirectiveKind : uint8_t {
   // Misc.
   Loop,
   Cache,
+  Prefetch,
 
   // Combined Constructs.
   ParallelLoop,
@@ -99,6 +100,9 @@ inline StreamTy &printOpenACCDirectiveKind(StreamTy &Out,
 
   case OpenACCDirectiveKind::Cache:
     return Out << "cache";
+
+  case OpenACCDirectiveKind::Prefetch:
+    return Out << "prefetch";
 
   case OpenACCDirectiveKind::ParallelLoop:
     return Out << "parallel loop";
@@ -494,7 +498,7 @@ inline StreamTy &printOpenACCClauseKind(StreamTy &Out, OpenACCClauseKind K) {
 
   case OpenACCClauseKind::Shortloop:
     llvm_unreachable("Shortloop shouldn't be generated in clang");
-    LLVM_FALLTHROUGH;
+    [[fallthrough]];
   case OpenACCClauseKind::Invalid:
     return Out << "<invalid>";
   }

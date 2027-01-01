@@ -19,7 +19,7 @@ using namespace lldb;
 using namespace lldb_private;
 
 BreakpointSite::BreakpointSite(const BreakpointLocationSP &constituent,
-                               lldb::addr_t addr, bool use_hardware)
+                               const ProcessAddress &addr, bool use_hardware)
     : StoppointSite(GetNextID(), addr, 0, use_hardware),
       m_type(eSoftware), // Process subclasses need to set this correctly using
                          // SetType()
@@ -45,7 +45,9 @@ break_id_t BreakpointSite::GetNextID() {
 // RETURNS - true if we should stop at this breakpoint, false if we
 // should continue.
 
-bool BreakpointSite::ShouldStop(StoppointCallbackContext *context) {
+bool BreakpointSite::ShouldStop(
+    StoppointCallbackContext *context,
+    BreakpointLocationCollection &stopping_bp_locs) {
   m_hit_counter.Increment();
   // ShouldStop can do a lot of work, and might even come back and hit
   // this breakpoint site again.  So don't hold the m_constituents_mutex the
@@ -56,7 +58,7 @@ bool BreakpointSite::ShouldStop(StoppointCallbackContext *context) {
     std::lock_guard<std::recursive_mutex> guard(m_constituents_mutex);
     constituents_copy = m_constituents;
   }
-  return constituents_copy.ShouldStop(context);
+  return constituents_copy.ShouldStop(context, stopping_bp_locs);
 }
 
 bool BreakpointSite::IsBreakpointAtThisSite(lldb::break_id_t bp_id) {
@@ -75,8 +77,8 @@ void BreakpointSite::Dump(Stream *s) const {
 
   s->Printf("BreakpointSite %u: addr = 0x%8.8" PRIx64
             "  type = %s breakpoint  hit_count = %-4u",
-            GetID(), (uint64_t)m_addr, IsHardware() ? "hardware" : "software",
-            GetHitCount());
+            GetID(), (uint64_t)GetLoadAddress(),
+            IsHardware() ? "hardware" : "software", GetHitCount());
 }
 
 void BreakpointSite::GetDescription(Stream *s, lldb::DescriptionLevel level) {
@@ -133,8 +135,6 @@ const uint8_t *BreakpointSite::GetSavedOpcodeBytes() const {
   return &m_saved_opcode[0];
 }
 
-bool BreakpointSite::IsEnabled() const { return m_enabled; }
-
 void BreakpointSite::SetEnabled(bool enabled) { m_enabled = enabled; }
 
 void BreakpointSite::AddConstituent(const BreakpointLocationSP &constituent) {
@@ -166,6 +166,22 @@ bool BreakpointSite::ValidForThisThread(Thread &thread) {
   return m_constituents.ValidForThisThread(thread);
 }
 
+bool BreakpointSite::ContainsUserBreakpointForThread(Thread &thread) {
+  if (ThreadSP backed_thread = thread.GetBackedThread())
+    return ContainsUserBreakpointForThread(*backed_thread);
+
+  std::lock_guard<std::recursive_mutex> guard(m_constituents_mutex);
+  for (const BreakpointLocationSP &bp_loc :
+       m_constituents.BreakpointLocations()) {
+    const Breakpoint &bp = bp_loc->GetBreakpoint();
+    if (bp.IsInternal())
+      continue;
+    if (bp_loc->ValidForThisThread(thread))
+      return true;
+  }
+  return false;
+}
+
 void BreakpointSite::BumpHitCounts() {
   std::lock_guard<std::recursive_mutex> guard(m_constituents_mutex);
   for (BreakpointLocationSP loc_sp : m_constituents.BreakpointLocations()) {
@@ -183,31 +199,32 @@ bool BreakpointSite::IntersectsRange(lldb::addr_t addr, size_t size,
   if (m_byte_size == 0)
     return false;
 
-  const lldb::addr_t bp_end_addr = m_addr + m_byte_size;
+  const lldb::addr_t site_addr = GetLoadAddress();
+  const lldb::addr_t bp_end_addr = site_addr + m_byte_size;
   const lldb::addr_t end_addr = addr + size;
   // Is the breakpoint end address before the passed in start address?
   if (bp_end_addr <= addr)
     return false;
 
   // Is the breakpoint start address after passed in end address?
-  if (end_addr <= m_addr)
+  if (end_addr <= site_addr)
     return false;
 
   if (intersect_addr || intersect_size || opcode_offset) {
-    if (m_addr < addr) {
+    if (site_addr < addr) {
       if (intersect_addr)
         *intersect_addr = addr;
       if (intersect_size)
         *intersect_size =
             std::min<lldb::addr_t>(bp_end_addr, end_addr) - addr;
       if (opcode_offset)
-        *opcode_offset = addr - m_addr;
+        *opcode_offset = addr - site_addr;
     } else {
       if (intersect_addr)
-        *intersect_addr = m_addr;
+        *intersect_addr = site_addr;
       if (intersect_size)
         *intersect_size =
-            std::min<lldb::addr_t>(bp_end_addr, end_addr) - m_addr;
+            std::min<lldb::addr_t>(bp_end_addr, end_addr) - site_addr;
       if (opcode_offset)
         *opcode_offset = 0;
     }

@@ -16,6 +16,7 @@
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/SmallBitVector.h"
 #include "llvm/ADT/SmallVector.h"
+#include "llvm/ADT/SmallVectorExtras.h"
 #include "llvm/Support/Compiler.h"
 #include "llvm/Support/ErrorHandling.h"
 #include "llvm/Support/raw_ostream.h"
@@ -34,7 +35,7 @@ using Direction = Simplex::Direction;
 const int nullIndex = std::numeric_limits<int>::max();
 
 // Return a + scale*b;
-LLVM_ATTRIBUTE_UNUSED
+[[maybe_unused]]
 static SmallVector<DynamicAPInt, 8>
 scaleAndAddForAssert(ArrayRef<DynamicAPInt> a, const DynamicAPInt &scale,
                      ArrayRef<DynamicAPInt> b) {
@@ -329,8 +330,7 @@ MaybeOptimum<SmallVector<DynamicAPInt, 8>> LexSimplex::findIntegerLexMin() {
   assert(!sample.isEmpty() && "If we reached here the sample should exist!");
   if (sample.isUnbounded())
     return OptimumKind::Unbounded;
-  return llvm::to_vector<8>(
-      llvm::map_range(*sample, std::mem_fn(&Fraction::getAsInteger)));
+  return llvm::map_to_vector<8>(*sample, std::mem_fn(&Fraction::getAsInteger));
 }
 
 bool LexSimplex::isSeparateInequality(ArrayRef<DynamicAPInt> coeffs) {
@@ -433,7 +433,7 @@ LogicalResult SymbolicLexSimplex::addSymbolicCut(unsigned row) {
   normalizeDiv(divCoeffs, divDenom);
 
   domainSimplex.addDivisionVariable(divCoeffs, divDenom);
-  domainPoly.addLocalFloorDiv(divCoeffs, divDenom);
+  (void)domainPoly.addLocalFloorDiv(divCoeffs, divDenom);
 
   // Update `this` to account for the additional symbol we just added.
   appendSymbol();
@@ -990,6 +990,7 @@ void SimplexBase::pivot(unsigned pivotRow, unsigned pivotCol) {
 /// no more upward pivots can be performed. Return success if we were able to
 /// bring the row to a non-negative sample value, and failure otherwise.
 LogicalResult Simplex::restoreRow(Unknown &u) {
+  assert(!empty && "Cannot restore a row of an empty tableau");
   assert(u.orientation == Orientation::Row &&
          "unknown should be in row position");
 
@@ -1106,8 +1107,15 @@ void SimplexBase::markEmpty() {
 /// We add the inequality and mark it as restricted. We then try to make its
 /// sample value non-negative. If this is not possible, the tableau has become
 /// empty and we mark it as such.
+///
+/// Once the tableau is empty, the row that made it empty has a negative sample
+/// value, so pivoting no longer keeps the other restricted rows non-negative.
+/// Skip `restoreRow` while the tableau is empty so that rolling back past the
+/// conflicting constraint restores a consistent tableau.
 void Simplex::addInequality(ArrayRef<DynamicAPInt> coeffs) {
   unsigned conIndex = addRow(coeffs, /*makeRestricted=*/true);
+  if (empty)
+    return;
   LogicalResult result = restoreRow(con[conIndex]);
   if (result.failed())
     markEmpty();
@@ -1343,6 +1351,7 @@ void SimplexBase::intersectIntegerRelation(const IntegerRelation &rel) {
 
 MaybeOptimum<Fraction> Simplex::computeRowOptimum(Direction direction,
                                                   unsigned row) {
+  assert(!empty && "Cannot optimize over an empty Simplex!");
   // Keep trying to find a pivot for the row in the specified direction.
   while (std::optional<Pivot> maybePivot = findPivot(row, direction)) {
     // If findPivot returns a pivot involving the row itself, then the optimum
@@ -1663,7 +1672,7 @@ public:
   /// First pushes a snapshot for the current simplex state to the stack so
   /// that this can be rolled back later.
   void addEqualityForDirection(ArrayRef<DynamicAPInt> dir) {
-    assert(llvm::any_of(dir, [](const DynamicAPInt &x) { return x != 0; }) &&
+    assert(llvm::any_of(dir, [](const DynamicAPInt &X) { return X != 0; }) &&
            "Direction passed is the zero vector!");
     snapshotStack.emplace_back(simplex.getSnapshot());
     simplex.addEquality(getCoeffsForDirection(dir));
@@ -2156,10 +2165,10 @@ void SimplexBase::print(raw_ostream &os) const {
   for (unsigned row = 0, numRows = getNumRows(); row < numRows; ++row)
     for (unsigned col = 0, numCols = getNumColumns(); col < numCols; ++col)
       updatePrintMetrics<DynamicAPInt>(tableau(row, col), ptm);
-  unsigned MIN_SPACING = 1;
+  unsigned minSpacing = 1;
   for (unsigned row = 0, numRows = getNumRows(); row < numRows; ++row) {
     for (unsigned col = 0, numCols = getNumColumns(); col < numCols; ++col) {
-      printWithPrintMetrics<DynamicAPInt>(os, tableau(row, col), MIN_SPACING,
+      printWithPrintMetrics<DynamicAPInt>(os, tableau(row, col), minSpacing,
                                           ptm);
     }
     os << '\n';
@@ -2167,7 +2176,9 @@ void SimplexBase::print(raw_ostream &os) const {
   os << '\n';
 }
 
+#if !defined(NDEBUG) || defined(LLVM_ENABLE_DUMP)
 void SimplexBase::dump() const { print(llvm::errs()); }
+#endif
 
 bool Simplex::isRationalSubsetOf(const IntegerRelation &rel) {
   if (isEmpty())
@@ -2199,6 +2210,8 @@ bool Simplex::isRationalSubsetOf(const IntegerRelation &rel) {
 /// points of the polytope satisfy the inequality, which means it is a separate
 /// inequality.
 Simplex::IneqType Simplex::findIneqType(ArrayRef<DynamicAPInt> coeffs) {
+  assert(!empty && "It is not meaningful to classify an inequality with "
+                   "respect to an empty set!");
   MaybeOptimum<Fraction> minimum = computeOptimum(Direction::Down, coeffs);
   if (minimum.isBounded() && *minimum >= Fraction(0, 1)) {
     return IneqType::Redundant;

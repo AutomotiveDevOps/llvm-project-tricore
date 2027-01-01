@@ -44,6 +44,11 @@ RValue ABIInfo::EmitMSVAArg(CodeGenFunction &CGF, Address VAListAddr,
   return RValue::getIgnored();
 }
 
+RValue ABIInfo::EmitZOSVAArg(CodeGenFunction &CGF, Address VAListAddr,
+                             QualType Ty, AggValueSlot Slot) const {
+  return RValue::getIgnored();
+}
+
 bool ABIInfo::isHomogeneousAggregateBaseType(QualType Ty) const {
   return false;
 }
@@ -67,8 +72,17 @@ bool ABIInfo::isHomogeneousAggregate(QualType Ty, const Type *&Base,
     if (!isHomogeneousAggregate(AT->getElementType(), Base, Members))
       return false;
     Members *= NElements;
-  } else if (const RecordType *RT = Ty->getAs<RecordType>()) {
-    const RecordDecl *RD = RT->getOriginalDecl()->getDefinitionOrSelf();
+  } else if (Ty->isConstantMatrixType() &&
+             getContext().getLangOpts().getClangABICompat() >
+                 LangOptions::ClangABI::Ver23) {
+    const ConstantMatrixType *MT = Ty->castAs<ConstantMatrixType>();
+    uint64_t NElements = MT->getNumElementsFlattened();
+    if (NElements == 0)
+      return false;
+    if (!isHomogeneousAggregate(MT->getElementType(), Base, Members))
+      return false;
+    Members *= NElements;
+  } else if (const auto *RD = Ty->getAsRecordDecl()) {
     if (RD->hasFlexibleArrayMember())
       return false;
 
@@ -242,6 +256,20 @@ ABIInfo::getOptimalVectorMemoryType(llvm::FixedVectorType *T,
   if (T->getNumElements() == 3 && !Opt.PreserveVec3Type)
     return llvm::FixedVectorType::get(T->getElementType(), 4);
   return T;
+}
+
+llvm::Value *ABIInfo::createCoercedLoad(Address SrcAddr, const ABIArgInfo &AI,
+                                        CodeGenFunction &CGF) const {
+  return nullptr;
+}
+
+void ABIInfo::createCoercedStore(llvm::Value *Val, Address DstAddr,
+                                 const ABIArgInfo &AI, bool DestIsVolatile,
+                                 CodeGenFunction &CGF) const {}
+
+ABIArgInfo ABIInfo::classifyArgForArm64ECVarArg(QualType Ty,
+                                                bool IsNamedArg) const {
+  llvm_unreachable("Only implemented for x86");
 }
 
 // Pin the vtable to this file.

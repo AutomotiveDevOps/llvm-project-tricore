@@ -7,7 +7,9 @@
 //===----------------------------------------------------------------------===//
 
 #include "llvm/MC/MCInstPrinter.h"
+#include "llvm/ADT/bit.h"
 #include "llvm/MC/MCAsmInfo.h"
+#include "llvm/MC/MCInst.h"
 #include "llvm/MC/MCInstrInfo.h"
 #include "llvm/MC/MCRegisterInfo.h"
 #include "llvm/MC/MCTargetOptions.h"
@@ -31,22 +33,22 @@ public:
     llvm::InitializeAllTargetInfos();
     llvm::InitializeAllTargetMCs();
 
-    std::string TripleName = "x86_64-pc-linux";
+    StringRef TripleName = "x86_64-pc-linux";
+    Triple TT(TripleName);
     std::string ErrorStr;
 
-    const Target *TheTarget =
-        TargetRegistry::lookupTarget(TripleName, ErrorStr);
+    const Target *TheTarget = TargetRegistry::lookupTarget(TT, ErrorStr);
 
     // If we didn't build x86, do not run the test.
     if (!TheTarget)
       return;
 
-    MRI.reset(TheTarget->createMCRegInfo(TripleName));
+    MRI.reset(TheTarget->createMCRegInfo(TT));
     MCTargetOptions MCOptions;
-    MAI.reset(TheTarget->createMCAsmInfo(*MRI, TripleName, MCOptions));
+    MAI.reset(TheTarget->createMCAsmInfo(*MRI, TT, MCOptions));
     MII.reset(TheTarget->createMCInstrInfo());
-    Printer.reset(TheTarget->createMCInstPrinter(
-        Triple(TripleName), MAI->getAssemblerDialect(), *MAI, *MII, *MRI));
+    Printer.reset(TheTarget->createMCInstPrinter(TT, MAI->getAssemblerDialect(),
+                                                 *MAI, *MII, *MRI));
   }
 
   template <typename T> std::string formatHex(T i) {
@@ -67,4 +69,29 @@ TEST_F(MCInstPrinterTest, formatHex) {
             formatHex(std::numeric_limits<int64_t>::max()));
   EXPECT_EQ("-0x8000000000000000",
             formatHex(std::numeric_limits<int64_t>::min()));
+}
+
+TEST(MCInstPrintCompact, FallbackAndOperands) {
+  MCInst Nested;
+  Nested.setOpcode(99);
+
+  MCInst Inst;
+  Inst.setOpcode(123);
+  Inst.addOperand(MCOperand());
+  Inst.addOperand(MCOperand::createReg(MCRegister()));
+  Inst.addOperand(MCOperand::createReg(7));
+  Inst.addOperand(MCOperand::createImm(-5));
+  Inst.addOperand(MCOperand::createHFPImm(0x3c00));
+  Inst.addOperand(MCOperand::createSFPImm(llvm::bit_cast<uint32_t>(1.5f)));
+  Inst.addOperand(MCOperand::createDFPImm(llvm::bit_cast<uint64_t>(2.5)));
+  Inst.addOperand(MCOperand::createInst(&Nested));
+  Inst.addOperand(MCOperand::createInst(nullptr));
+
+  std::string Buffer;
+  raw_string_ostream OS(Buffer);
+  Inst.printCompact(OS);
+  EXPECT_EQ("INST#123(invalid, reg:noreg, reg:7, imm:-5, hfpimm:15360, "
+            "sfpimm:1.500000e+00, dfpimm:2.500000e+00, inst:INST#99(), "
+            "inst:null)",
+            Buffer);
 }

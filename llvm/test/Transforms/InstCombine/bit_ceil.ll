@@ -284,6 +284,44 @@ define <4 x i32> @bit_ceil_v4i32(<4 x i32> %x) {
   ret <4 x i32> %sel
 }
 
+define <4 x i32> @bit_ceil_not_v4i32(<4 x i32> %x) {
+; CHECK-LABEL: @bit_ceil_not_v4i32(
+; CHECK-NEXT:    [[NOT:%.*]] = xor <4 x i32> [[X:%.*]], splat (i32 -1)
+; CHECK-NEXT:    [[CTLZ:%.*]] = tail call range(i32 0, 33) <4 x i32> @llvm.ctlz.v4i32(<4 x i32> [[NOT]], i1 false)
+; CHECK-NEXT:    [[TMP1:%.*]] = sub nsw <4 x i32> zeroinitializer, [[CTLZ]]
+; CHECK-NEXT:    [[TMP2:%.*]] = and <4 x i32> [[TMP1]], splat (i32 31)
+; CHECK-NEXT:    [[SEL:%.*]] = shl nuw <4 x i32> splat (i32 1), [[TMP2]]
+; CHECK-NEXT:    ret <4 x i32> [[SEL]]
+;
+  %not = xor <4 x i32> %x, splat (i32 -1)
+  %ctlz = tail call <4 x i32> @llvm.ctlz.v4i32(<4 x i32> %not, i1 false)
+  %sub = sub <4 x i32> splat (i32 32), %ctlz
+  %shl = shl <4 x i32> splat (i32 1), %sub
+  %slt = icmp slt <4 x i32> %x, splat (i32 -1)
+  %sel = select <4 x i1> %slt, <4 x i32> %shl, <4 x i32> splat (i32 1)
+  ret <4 x i32> %sel
+}
+
+; Negative test: the select blocks poison from the poison xor lane
+define <4 x i32> @bit_ceil_not_v4i32_poison(<4 x i32> %x) {
+; CHECK-LABEL: @bit_ceil_not_v4i32_poison(
+; CHECK-NEXT:    [[NOT:%.*]] = xor <4 x i32> [[X:%.*]], <i32 -1, i32 -1, i32 -1, i32 poison>
+; CHECK-NEXT:    [[CTLZ:%.*]] = tail call range(i32 0, 33) <4 x i32> @llvm.ctlz.v4i32(<4 x i32> [[NOT]], i1 false)
+; CHECK-NEXT:    [[TMP2:%.*]] = sub nuw nsw <4 x i32> splat (i32 32), [[CTLZ]]
+; CHECK-NEXT:    [[SEL:%.*]] = shl nuw <4 x i32> splat (i32 1), [[TMP2]]
+; CHECK-NEXT:    [[SLT:%.*]] = icmp slt <4 x i32> [[X]], splat (i32 -1)
+; CHECK-NEXT:    [[SEL1:%.*]] = select <4 x i1> [[SLT]], <4 x i32> [[SEL]], <4 x i32> splat (i32 1)
+; CHECK-NEXT:    ret <4 x i32> [[SEL1]]
+;
+  %not = xor <4 x i32> %x, <i32 -1, i32 -1, i32 -1, i32 poison>
+  %ctlz = tail call <4 x i32> @llvm.ctlz.v4i32(<4 x i32> %not, i1 false)
+  %sub = sub <4 x i32> splat (i32 32), %ctlz
+  %shl = shl <4 x i32> splat (i32 1), %sub
+  %slt = icmp slt <4 x i32> %x, splat (i32 -1)
+  %sel = select <4 x i1> %slt, <4 x i32> %shl, <4 x i32> splat (i32 1)
+  ret <4 x i32> %sel
+}
+
 define i32 @pr91691(i32 %0) {
 ; CHECK-LABEL: @pr91691(
 ; CHECK-NEXT:    [[TMP2:%.*]] = sub i32 -2, [[TMP0:%.*]]
@@ -337,6 +375,25 @@ define i32 @test_drop_range_attr(i32 %x) {
   ret i32 %sel
 }
 
+define i33 @test_bit_ceil_i33_non_pow2(i33 %x) {
+; CHECK-LABEL: @test_bit_ceil_i33_non_pow2(
+; CHECK-NEXT:    [[CTLZ:%.*]] = call range(i33 0, 34) i33 @llvm.ctlz.i33(i33 [[X:%.*]], i1 false)
+; CHECK-NEXT:    [[TMP2:%.*]] = sub nuw nsw i33 33, [[CTLZ]]
+; CHECK-NEXT:    [[SEL:%.*]] = shl nuw i33 1, [[TMP2]]
+; CHECK-NEXT:    [[DEC:%.*]] = add i33 [[X]], -1
+; CHECK-NEXT:    [[ULT:%.*]] = icmp ult i33 [[DEC]], -2
+; CHECK-NEXT:    [[SEL1:%.*]] = select i1 [[ULT]], i33 [[SEL]], i33 1
+; CHECK-NEXT:    ret i33 [[SEL1]]
+;
+  %ctlz = call i33 @llvm.ctlz.i33(i33 %x, i1 false)
+  %sub = sub i33 33, %ctlz
+  %shl = shl i33 1, %sub
+  %dec = add i33 %x, -1
+  %ult = icmp ult i33 %dec, -2
+  %sel = select i1 %ult, i33 %shl, i33 1
+  ret i33 %sel
+}
+
 define i32 @bit_ceil_plus_nsw(i32 %x) {
 ; CHECK-LABEL: @bit_ceil_plus_nsw(
 ; CHECK-NEXT:  entry:
@@ -361,7 +418,7 @@ define i32 @bit_ceil_plus_nuw(i32 %x) {
 ; CHECK-LABEL: @bit_ceil_plus_nuw(
 ; CHECK-NEXT:  entry:
 ; CHECK-NEXT:    [[SUB:%.*]] = add i32 [[X:%.*]], 1
-; CHECK-NEXT:    [[CTLZ:%.*]] = tail call range(i32 0, 33) i32 @llvm.ctlz.i32(i32 [[SUB]], i1 false)
+; CHECK-NEXT:    [[CTLZ:%.*]] = call range(i32 0, 33) i32 @llvm.ctlz.i32(i32 [[SUB]], i1 false)
 ; CHECK-NEXT:    [[TMP0:%.*]] = sub nsw i32 0, [[CTLZ]]
 ; CHECK-NEXT:    [[SUB2:%.*]] = and i32 [[TMP0]], 31
 ; CHECK-NEXT:    [[SHL:%.*]] = shl nuw i32 1, [[SUB2]]
@@ -378,5 +435,6 @@ entry:
 }
 
 declare i32 @llvm.ctlz.i32(i32, i1 immarg)
+declare i33 @llvm.ctlz.i33(i33, i1 immarg)
 declare i64 @llvm.ctlz.i64(i64, i1 immarg)
 declare <4 x i32> @llvm.ctlz.v4i32(<4 x i32>, i1)

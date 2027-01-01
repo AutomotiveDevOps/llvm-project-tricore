@@ -26,12 +26,15 @@ static_library("Interpreter") {
   sources = [
     "CodeCompletion.cpp",
     "DeviceOffload.cpp",
-    "IncrementalExecutor.cpp",
+    "ErrorRecovery.cpp",
+    "IncrementalAction.cpp",
+    "IncrementalExecutorBuilder.cpp",
     "IncrementalParser.cpp",
     "Interpreter.cpp",
     "InterpreterUtils.cpp",
     "InterpreterValuePrinter.cpp",
-    "RemoteJITUtils.cpp",
+    "OrcIncrementalExecutor.cpp",
+    "OrcIncrementalExecutorBuilder.cpp",
     "Value.cpp",
   ]
 }

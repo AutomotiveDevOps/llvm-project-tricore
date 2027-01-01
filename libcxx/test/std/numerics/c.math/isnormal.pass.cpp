@@ -11,11 +11,10 @@
 // We don't control the implementation on windows
 // UNSUPPORTED: windows
 
-// XFAIL: FROZEN-CXX03-HEADERS-FIXME
-
 #include <cassert>
 #include <cmath>
 #include <limits>
+#include <type_traits>
 
 #include "test_macros.h"
 #include "type_algorithms.h"
@@ -72,6 +71,9 @@ struct ConvertibleTo {
 int main(int, char**) {
   types::for_each(types::floating_point_types(), TestFloat());
   types::for_each(types::integral_types(), TestInt());
+#if TEST_HAS_BITINT
+  types::for_each(types::bit_ints_8_16_32_64(), TestInt());
+#endif
 
   // Make sure we can call `std::isnormal` with convertible types. This checks
   // whether overloads for all cv-unqualified floating-point types are working

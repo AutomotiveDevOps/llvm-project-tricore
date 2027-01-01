@@ -12,6 +12,11 @@
 #include "chunk.h"
 #include "string_utils.h"
 
+#ifndef __STDC_FORMAT_MACROS
+// Ensure PRIu64 macro is available
+#define __STDC_FORMAT_MACROS 1
+#endif
+#include <inttypes.h>
 #include <stdarg.h>
 
 namespace scudo {
@@ -19,7 +24,7 @@ namespace scudo {
 class ScopedErrorReport {
 public:
   ScopedErrorReport() : Message() { Message.append("Scudo ERROR: "); }
-  void append(const char *Format, ...) {
+  FORMAT(2, 3) void append(const char *Format, ...) {
     va_list Args;
     va_start(Args, Format);
     Message.vappend(Format, Args);
@@ -42,7 +47,8 @@ void NORETURN reportCheckFailed(const char *File, int Line,
     trap();
   }
   ScopedErrorReport Report;
-  Report.append("CHECK failed @ %s:%d %s ((u64)op1=%llu, (u64)op2=%llu)\n",
+  Report.append("CHECK failed @ %s:%d %s ((u64)op1=%" PRIu64
+                ", (u64)op2=%" PRIu64 ")\n",
                 File, Line, Condition, Value1, Value2);
 }
 
@@ -106,7 +112,7 @@ void NORETURN reportAllocationSizeTooBig(uptr UserSize, uptr TotalSize,
 
 void NORETURN reportOutOfBatchClass() {
   ScopedErrorReport Report;
-  Report.append("BatchClass region is used up, can't hold any free block\n");
+  Report.append("Unable to allocate a batch object\n");
 }
 
 void NORETURN reportOutOfMemory(uptr RequestedSize) {
@@ -128,6 +134,33 @@ static const char *stringifyAction(AllocatorAction Action) {
   return "<invalid action>";
 }
 
+static const char *stringifyOrigin(u8 Origin) {
+  switch (Chunk::originBaseType(Origin)) {
+  case Chunk::Origin::Malloc:
+    return "malloc";
+  case Chunk::Origin::New:
+    return "new";
+  case Chunk::Origin::NewArray:
+    return "new[]";
+  case Chunk::Origin::Memalign:
+    return "memalign";
+  default:
+    return "<invalid origin>";
+  }
+}
+
+static const char *stringifyOriginFlags(u8 Origin) {
+  bool Sized = Chunk::originSized(Origin);
+  bool Aligned = Chunk::originAligned(Origin);
+  if (Sized && Aligned)
+    return "sized aligned ";
+  else if (Sized)
+    return "sized ";
+  else if (Aligned)
+    return "aligned ";
+  return "";
+}
+
 // The chunk is not in a state congruent with the operation we want to perform.
 // This is usually the case with a double-free, a realloc of a freed pointer.
 void NORETURN reportInvalidChunkState(AllocatorAction Action, const void *Ptr) {
@@ -145,20 +178,37 @@ void NORETURN reportMisalignedPointer(AllocatorAction Action, const void *Ptr) {
 // The deallocation function used is at odds with the one used to allocate the
 // chunk (eg: new[]/delete or malloc/delete, and so on).
 void NORETURN reportDeallocTypeMismatch(AllocatorAction Action, const void *Ptr,
-                                        u8 TypeA, u8 TypeB) {
+                                        u8 AllocOrigin, u8 DeallocOrigin) {
   ScopedErrorReport Report;
-  Report.append("allocation type mismatch when %s address %p (%d vs %d)\n",
-                stringifyAction(Action), Ptr, TypeA, TypeB);
+  Report.append("allocation type mismatch when %s address %p (%s%s vs %s%s)\n",
+                stringifyAction(Action), Ptr, stringifyOriginFlags(AllocOrigin),
+                stringifyOrigin(AllocOrigin),
+                stringifyOriginFlags(DeallocOrigin),
+                stringifyOrigin(DeallocOrigin));
 }
 
 // The size specified to the delete operator does not match the one that was
 // passed to new when allocating the chunk.
 void NORETURN reportDeleteSizeMismatch(const void *Ptr, uptr Size,
-                                       uptr ExpectedSize) {
+                                       uptr ExpectedSize,
+                                       uptr ExpectedUsableSize) {
   ScopedErrorReport Report;
-  Report.append(
-      "invalid sized delete when deallocating address %p (%zu vs %zu)\n", Ptr,
-      Size, ExpectedSize);
+  Report.append("invalid sized delete when deallocating address %p (%zu vs ",
+                Ptr, Size);
+  if (ExpectedUsableSize == 0)
+    Report.append("%zu", ExpectedSize);
+  else
+    Report.append("[%zu,%zu]", ExpectedSize, ExpectedUsableSize);
+  Report.append(")\n");
+}
+
+void NORETURN reportDeleteAlignmentMismatch(const void *Ptr, uptr Alignment) {
+  ScopedErrorReport Report;
+  Report.append("invalid aligned delete when deallocating address %p (%zu bit "
+                "align vs %zu bit align)\n",
+                Ptr,
+                getLeastSignificantSetBitIndex(reinterpret_cast<uptr>(Ptr)),
+                getLeastSignificantSetBitIndex(Alignment));
 }
 
 void NORETURN reportAlignmentNotPowerOfTwo(uptr Alignment) {
@@ -172,6 +222,13 @@ void NORETURN reportCallocOverflow(uptr Count, uptr Size) {
   ScopedErrorReport Report;
   Report.append("calloc parameters overflow: count * size (%zu * %zu) cannot "
                 "be represented with type size_t\n",
+                Count, Size);
+}
+
+void NORETURN reportReallocarrayOverflow(uptr Count, uptr Size) {
+  ScopedErrorReport Report;
+  Report.append("reallocarray parameters overflow: count * size (%zu * %zu) "
+                "cannot be represented with type size_t\n",
                 Count, Size);
 }
 

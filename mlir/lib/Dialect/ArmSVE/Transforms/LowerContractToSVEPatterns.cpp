@@ -7,7 +7,8 @@
 //===----------------------------------------------------------------------===//
 //
 // This file implements lowering patterns from vector.contract to operations
-// that map to instructions from the SVE FEAT_I8MM and FEAT_BF16 extensions.
+// that map to instructions from the SVE ISA, including matrix-multiplication
+// extensions: FEAT_I8MM and FEAT_BF16.
 //
 // TODO: There may be opportunities to unify this with a similar pattern
 // for Neon. See:
@@ -20,6 +21,7 @@
 #include "mlir/Dialect/ArmSVE/IR/ArmSVEDialect.h"
 #include "mlir/Dialect/ArmSVE/Transforms/Transforms.h"
 #include "mlir/Dialect/Func/IR/FuncOps.h"
+#include "mlir/Dialect/LLVMIR/LLVMVectorIntrinsicOps.h"
 #include "mlir/Dialect/UB/IR/UBOps.h"
 #include "mlir/Dialect/Vector/IR/VectorOps.h"
 #include "mlir/IR/AffineMap.h"
@@ -31,6 +33,7 @@
 #define DEBUG_TYPE "lower-contract-to-arm-sve-i8mm"
 
 using namespace mlir;
+using namespace mlir::arm_sve;
 
 namespace {
 // Get the operand of a `vector.contract`. This function is intended to abstract
@@ -183,9 +186,9 @@ protected:
   Value acc;
 
   // Conventional names for matrix dimensions.
-  int64_t M = 0;
-  int64_t N = 0;
-  int64_t K = 0;
+  int64_t m = 0;
+  int64_t n = 0;
+  int64_t k = 0;
 
   // Create the matrix mulitply and accumulate operation according to
   // `mmlaOp`.
@@ -286,41 +289,41 @@ Value VectorContractRewriter::lower(vector::ContractionOp op,
 
   // Single-dimension vector type for the entire RHS tile.
 
-  auto flatRhsTileType = VectorType::get(/*shape=*/K * N, operandEltType,
+  auto flatRhsTileType = VectorType::get(/*shape=*/k * n, operandEltType,
                                          /*scalableDims=*/{true});
 
   // Vector type having the same number of elements as a row in the
   // accumulator/output tile and the same element type.
-  auto accRowTy = VectorType::get(/*shape=*/N, resultEltType,
+  auto accRowTy = VectorType::get(/*shape=*/n, resultEltType,
                                   /*scalableDims=*/{true});
 
   // Vector type having twice the number of elements as a row in the
   // accumulator/output tile the same element type.
-  auto accRowX2Ty = VectorType::get(/*shape=*/2 * N, resultEltType,
+  auto accRowX2Ty = VectorType::get(/*shape=*/2 * n, resultEltType,
                                     /*scalableDims=*/{true});
   // Vector type having half the number of elements as a row in the
   // accumulator/output tile and an integer element type with twice the bit
   // width.
-  auto accRow64Ty = VectorType::get(/*shape=*/N / 2, rewriter.getI64Type(),
+  auto accRow64Ty = VectorType::get(/*shape=*/n / 2, rewriter.getI64Type(),
                                     /*scalableDims=*/{true});
   // Vector type having the same the number of elements as a row in the
   // accumulator/output tile and an integer element type with twice the bit
   // width.
-  auto accRowX264Ty = VectorType::get(/*shape=*/N, rewriter.getI64Type(),
+  auto accRowX264Ty = VectorType::get(/*shape=*/n, rewriter.getI64Type(),
                                       /*scalableDims=*/{true});
 
   Location loc = op.getLoc();
 
   // Extract LHS sub-tiles with logical shape <2xK>.
   SmallVector<Value> lhsTile;
-  for (int64_t i = 0; i < M; i += 2) {
+  for (int64_t i = 0; i < m; i += 2) {
     // Extract two consecutive rows of the LHS tile.
     auto r0 =
         vector::ExtractOp::create(rewriter, loc, lhs, ArrayRef<int64_t>{i});
     auto r1 =
         vector::ExtractOp::create(rewriter, loc, lhs, ArrayRef<int64_t>{i + 1});
     // Concatenate to obtain a 2 x K x <input-type> flattened sub-tile.
-    SmallVector<int64_t> shuffleIdx(2 * K);
+    SmallVector<int64_t> shuffleIdx(2 * k);
     std::iota(shuffleIdx.begin(), shuffleIdx.end(), 0);
     auto t = vector::ShuffleOp::create(rewriter, loc, r0, r1, shuffleIdx);
     // Turn it into a scalable vector.
@@ -337,13 +340,13 @@ Value VectorContractRewriter::lower(vector::ContractionOp op,
 
   // Extract the RHS sub-tiles with logical shape <Kx[2]>.
   SmallVector<Value> rhsTile;
-  for (int64_t j = 0; j < N; j += 2)
+  for (int64_t j = 0; j < n; j += 2)
     rhsTile.push_back(vector::ScalableExtractOp::create(
-        rewriter, loc, flatRhsType, rhs, j * K));
+        rewriter, loc, flatRhsType, rhs, j * k));
 
   // Extract and pack the ACC sub-tiles.
   SmallVector<Value> accTile;
-  for (int64_t i = 0; i < M; i += 2) {
+  for (int64_t i = 0; i < m; i += 2) {
     // Extract two consecutive rows of the accumulator tile.
     auto r0 = vector::ExtractOp::create(rewriter, loc, op.getAcc(),
                                         ArrayRef<int64_t>{i});
@@ -370,28 +373,28 @@ Value VectorContractRewriter::lower(vector::ContractionOp op,
           vector::BitCastOp::create(rewriter, loc, accRowX2Ty, intrI64);
     }
     // Extract ACC sub-tiles.
-    for (int64_t j = 0; j < N; j += 2)
+    for (int64_t j = 0; j < n; j += 2)
       accTile.push_back(vector::ScalableExtractOp::create(
           rewriter, loc, flatAccType, accTileVec, j * 2));
   }
 
   // Emit sub-tile matrix multiplications.
   SmallVector<Value> outTile;
-  for (int64_t i = 0; i < M / 2; ++i)
-    for (int64_t j = 0; j < N / 2; ++j) {
-      Value mmla = createMMLA(rewriter, loc, accTile[i * N / 2 + j], lhsTile[i],
+  for (int64_t i = 0; i < m / 2; ++i)
+    for (int64_t j = 0; j < n / 2; ++j) {
+      Value mmla = createMMLA(rewriter, loc, accTile[i * n / 2 + j], lhsTile[i],
                               rhsTile[j]);
       outTile.push_back(mmla);
     }
 
   // Unpack the OUT sub-tiles and insert into the result.
   Value result = ub::PoisonOp::create(rewriter, loc, op.getResultType());
-  for (int64_t i = 0; i < M / 2; ++i) {
+  for (int64_t i = 0; i < m / 2; ++i) {
     // Collect a number of sub-tiles in a row.
     Value row = ub::PoisonOp::create(rewriter, loc, accRowX2Ty);
-    for (int64_t j = 0; j < N / 2; ++j)
+    for (int64_t j = 0; j < n / 2; ++j)
       row = vector::ScalableInsertOp::create(
-          rewriter, loc, outTile[i * N / 2 + j], row, j * 4);
+          rewriter, loc, outTile[i * n / 2 + j], row, j * 4);
 
     // Unpack the row to obtain two rows of the output. If we have the out
     // sub-tiles transposed we obtain two consecutive output rows by
@@ -400,8 +403,8 @@ Value VectorContractRewriter::lower(vector::ContractionOp op,
     Value out0, out1;
     if (swapOperands) {
       auto tmp = vector::DeinterleaveOp::create(rewriter, loc, row);
-      out0 = tmp.getRes1();
-      out1 = tmp.getRes2();
+      out0 = tmp.getResultEven();
+      out1 = tmp.getResultOdd();
     } else {
       // Deinterleave by pairs.
       auto row64 = vector::BitCastOp::create(rewriter, loc, accRowX264Ty, row);
@@ -409,9 +412,9 @@ Value VectorContractRewriter::lower(vector::ContractionOp op,
 
       // Bitcast back into original element type and insert into the result.
       out0 = vector::BitCastOp::create(rewriter, loc, accRowTy,
-                                       deintr64.getRes1());
+                                       deintr64.getResultEven());
       out1 = vector::BitCastOp::create(rewriter, loc, accRowTy,
-                                       deintr64.getRes2());
+                                       deintr64.getResultOdd());
     }
     result = vector::InsertOp::create(rewriter, loc, out0, result, i * 2);
     result = vector::InsertOp::create(rewriter, loc, out1, result, i * 2 + 1);
@@ -432,9 +435,9 @@ public:
     VectorType lhsType = op.getLhsType();
     VectorType rhsType = op.getRhsType();
 
-    M = lhsType.getDimSize(0);
-    N = rhsType.getDimSize(0);
-    K = rhsType.getDimSize(1);
+    m = lhsType.getDimSize(0);
+    n = rhsType.getDimSize(0);
+    k = rhsType.getDimSize(1);
 
     // Check the operands have the expected shape:
     //  * for LHS: fixed vector MxK
@@ -442,9 +445,8 @@ public:
     //  * K == 8
     //  * M and N even and at least 2
     if (lhsType.isScalable() || !rhsType.getScalableDims()[0] ||
-        rhsType.getScalableDims()[1] || lhsType.getDimSize(1) != K || K != 8 ||
-        M < 2 || M % 2 != 0 || N < 2 || N % 2 != 0 ||
-        !rhsType.getScalableDims()[0])
+        rhsType.getScalableDims()[1] || lhsType.getDimSize(1) != k || k != 8 ||
+        m < 2 || m % 2 != 0 || n < 2 || n % 2 != 0)
       return rewriter.notifyMatchFailure(op, "non-matching operand shape");
 
     // Check the output is a vector of i32 elements.
@@ -504,9 +506,9 @@ public:
     VectorType lhsType = op.getLhsType();
     VectorType rhsType = op.getRhsType();
 
-    M = lhsType.getDimSize(0);
-    N = rhsType.getDimSize(0);
-    K = rhsType.getDimSize(1);
+    m = lhsType.getDimSize(0);
+    n = rhsType.getDimSize(0);
+    k = rhsType.getDimSize(1);
 
     // Check the operands have the expected shape:
     //  * for LHS: fixed vector MxK
@@ -514,9 +516,8 @@ public:
     //  * K == 4
     //  * M and N even and at least 2
     if (lhsType.isScalable() || !rhsType.getScalableDims()[0] ||
-        rhsType.getScalableDims()[1] || lhsType.getDimSize(1) != K || K != 4 ||
-        M < 2 || M % 2 != 0 || N < 2 || N % 2 != 0 ||
-        !rhsType.getScalableDims()[0])
+        rhsType.getScalableDims()[1] || lhsType.getDimSize(1) != k || k != 4 ||
+        m < 2 || m % 2 != 0 || n < 2 || n % 2 != 0)
       return rewriter.notifyMatchFailure(op, "non-matching operand shape");
 
     // Check the output is a vector of Float32 elements.
@@ -544,7 +545,7 @@ public:
 class LowerContractionToSVEI8MMPattern
     : public OpRewritePattern<vector::ContractionOp> {
 public:
-  using OpRewritePattern::OpRewritePattern;
+  using Base::Base;
   LogicalResult matchAndRewrite(vector::ContractionOp op,
                                 PatternRewriter &rewriter) const override {
 
@@ -563,7 +564,7 @@ public:
 class LowerContractionToSVEBFMMLAPattern
     : public OpRewritePattern<vector::ContractionOp> {
 public:
-  using OpRewritePattern::OpRewritePattern;
+  using Base::Base;
   LogicalResult matchAndRewrite(vector::ContractionOp op,
                                 PatternRewriter &rewriter) const override {
 
@@ -579,16 +580,180 @@ public:
   }
 };
 
+/// A helper for LowerContractionToSVEIndexedFMLAPatterns to check the
+/// preconditions. Check the pattern for an overview of the conditions to
+/// check.
+static LogicalResult matchIndexed(vector::ContractionOp op,
+                                  PatternRewriter &rewriter) {
+  // Check iterator types for matrix multiplication.
+  // TODO: Extract to a helper hook.
+  auto itTypes = op.getIteratorTypesArray();
+  if (itTypes.size() != 3 || itTypes[0] != vector::IteratorType::parallel ||
+      itTypes[1] != vector::IteratorType::parallel ||
+      itTypes[2] != vector::IteratorType::reduction)
+    return rewriter.notifyMatchFailure(
+        op, "iterator types do not correspond to matrix multiplication");
+
+  // Verify that the permutation maps represent a plain matmul:
+  //   lhs: (d0, d1, d2) -> (d0, d2)
+  //   rhs: (d0, d1, d2) -> (d1, d2)
+  //   acc: (d0, d1, d2) -> (d0, d1)
+  // TODO: Extract to a helper hook.
+  if (op.getIndexingMapsArray()[0] !=
+          AffineMap::getMultiDimMapWithTargets(3, ArrayRef{0u, 2u},
+                                               op.getContext()) ||
+      op.getIndexingMapsArray()[1] !=
+          AffineMap::getMultiDimMapWithTargets(3, ArrayRef{2u, 1u},
+                                               op.getContext()) ||
+      op.getIndexingMapsArray()[2] != AffineMap::getMultiDimMapWithTargets(
+                                          3, ArrayRef{0u, 1u}, op.getContext()))
+    return rewriter.notifyMatchFailure(op, "non-matching permutation maps");
+
+  // Check the combining kind is addition.
+  // TODO: Extract to a helper hook.
+  if (op.getKind() != vector::CombiningKind::ADD)
+    return rewriter.notifyMatchFailure(op, "combining kind is not an addition");
+
+  // Check the operands have the supported shape:
+  //  * LHS: <1 x 4>
+  //  * RHS: <4 x [8]>
+  //  * ACC: <1 x [8]>
+  VectorType lhsType = op.getLhsType();
+  VectorType rhsType = op.getRhsType();
+  auto m = lhsType.getDimSize(0);
+  auto n = rhsType.getDimSize(1);
+  auto k = rhsType.getDimSize(0);
+
+  if (rhsType.getScalableDims()[0] || !rhsType.getScalableDims()[1] ||
+      lhsType.isScalable() || lhsType.getDimSize(1) != k || k != 4 || m != 1 ||
+      n != 8)
+    return rewriter.notifyMatchFailure(op, "non-matching operand shape");
+
+  // Check that output element type is Float32.
+  auto outTy = dyn_cast<VectorType>(op.getResultType());
+  if (!outTy || outTy.getElementType() != rewriter.getF32Type())
+    return rewriter.notifyMatchFailure(op,
+                                       "output type is not a vector of f32");
+
+  // Check that the input element type is Float32.
+  if (lhsType.getElementType() != rewriter.getF32Type())
+    return rewriter.notifyMatchFailure(op,
+                                       "input type is not a vector of bf16");
+
+  return success();
+}
+
+/// Lowers a matching contraction operation to SVE's "indexed" FMLAs (FP32)
+///
+/// The input contraction must represent a plain matrix-multiplication with the
+/// following dimensions:
+///
+///   vector.contract #matmul_trait %lhs, %rhs, %acc
+///     : vector<1x4xf32>, vector<4x[8]xf32> into vector<1x[8]xf32>
+///
+/// It is lowered to a sequence of indexed FMLAs, one per reduction dimension
+/// (pseudo-code illustration):
+///
+///   %acc = fmla %acc, %rhs, %lhs[0]
+///   %acc = fmla %acc, %rhs, %lhs[1]
+///   %acc = fmla %acc, %rhs, %lhs[2]
+///   %acc = fmla %acc, %rhs, %lhs[3]
+///
+/// Note that the relative order of `%rhs` and `%lhs` is reversed to match the
+/// SVE Op semantics.
+///
+/// The actual output is a bit more complex - input vectors
+/// (e.g. vector<[8]xf32>) are broken down into valid SVE vectors (e.g.
+/// vector<[4]xf32>) that the FMLA Op expects.
+class LowerContractionToSVEIndexedFMLAPatterns
+    : public OpRewritePattern<vector::ContractionOp> {
+  using Base::Base;
+
+public:
+  LogicalResult matchAndRewrite(vector::ContractionOp op,
+                                PatternRewriter &rewriter) const override {
+    // Check the specific preconditions.
+    if (failed(matchIndexed(op, rewriter)))
+      return failure();
+
+    auto loc = op.getLoc();
+    auto acc = op.getAcc();
+
+    // Legal type for indexed FMLA:
+    //  * vector<[4]xf32> rather than the input vector<[8]xf32>
+    mlir::VectorType legalType =
+        VectorType::get({4}, rewriter.getF32Type(), {true});
+
+    // Prepare LHS for indexed FMLA (2D -> 1D):
+    //  * vector<1x4xf32> -> vector<[4]xf32>
+    auto lhs1D = vector::ExtractOp::create(rewriter, loc, op.getLhs(), 0);
+    auto repeatedTy =
+        VectorType::get({4}, rewriter.getF32Type(), /*scalableDims=*/{true});
+    Value lhsScalable =
+        LLVM::vector_repeat::create(rewriter, loc, repeatedTy, lhs1D)
+            .getResult();
+
+    // Prepare ACC for indexed FMLA (split into legal vectors):
+    //    vector<1x[8]xf32> -> [vector<[4]xf32>, vector<[4]xf32>]
+    auto accRow = vector::ExtractOp::create(rewriter, loc, acc, 0);
+    auto acc0 =
+        vector::ScalableExtractOp::create(rewriter, loc, legalType, accRow, 0)
+            .getResult();
+    auto acc1 =
+        vector::ScalableExtractOp::create(rewriter, loc, legalType, accRow, 4)
+            .getResult();
+
+    // Loop over the reduction lanes
+    for (size_t laneIdx = 0; laneIdx < 4; ++laneIdx) {
+      auto lane = arith::ConstantIntOp::create(rewriter, loc, laneIdx, 32);
+
+      // Prepare RHS for indexed FMLA (select one row and split):
+      //    vector<4x[8]xf32> -> [vector<[4]xf32>, vector<[4]xf32>]
+      auto rhsRow =
+          vector::ExtractOp::create(rewriter, loc, op.getRhs(), laneIdx);
+      auto rhs0 = vector::ScalableExtractOp::create(rewriter, loc, legalType,
+                                                    rhsRow, 0);
+      auto rhs1 = vector::ScalableExtractOp::create(rewriter, loc, legalType,
+                                                    rhsRow, 4);
+
+      // FMLAs - note that the LHS and RHS operands from vector.contract are
+      // passed in the reverse order:
+      //    %acc = fmla %acc, %rhs, %lhs[0]
+      acc0 = arm_sve::FmlaOp::create(rewriter, loc, legalType, acc0, rhs0,
+                                     lhsScalable, lane)
+                 .getResult();
+      acc1 = arm_sve::FmlaOp::create(rewriter, loc, legalType, acc1, rhs1,
+                                     lhsScalable, lane)
+                 .getResult();
+    }
+
+    // Store the result back
+    acc = vector::ScalableInsertOp::create(rewriter, loc, acc0, accRow, 0);
+    acc = vector::ScalableInsertOp::create(rewriter, loc, acc1, acc, 4);
+
+    rewriter.replaceOp(op, vector::ShapeCastOp::create(
+                               rewriter, loc, op.getResultType(), acc));
+
+    return success();
+  }
+};
 } // namespace
 
-void mlir::populateLowerContractionToSVEI8MMPatterns(
+void mlir::arm_sve::populateLowerContractionToSVEI8MMPatterns(
     RewritePatternSet &patterns) {
   MLIRContext *context = patterns.getContext();
   patterns.add<LowerContractionToSVEI8MMPattern>(context, /*benefit=*/2);
 }
 
-void mlir::populateLowerContractionToSVEBFMMLAPatterns(
+void mlir::arm_sve::populateLowerContractionToSVEBFMMLAPatterns(
     RewritePatternSet &patterns) {
   MLIRContext *context = patterns.getContext();
   patterns.add<LowerContractionToSVEBFMMLAPattern>(context, /*benefit=*/2);
+}
+
+void mlir::arm_sve::populateLowerContractionToSVEIndexedFMLAPatterns(
+    RewritePatternSet &patterns) {
+  MLIRContext *context = patterns.getContext();
+  patterns.add<LowerContractionToSVEIndexedFMLAPatterns>(context,
+                                                         /*benefit=*/2);
 }

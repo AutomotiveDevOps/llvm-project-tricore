@@ -656,3 +656,80 @@ entry:
   ret <32 x i16> %1
 }
 
+define <8 x half> @ceil_sh(<8 x half> %x, <8 x half> %y) nounwind {
+; CHECK-LABEL: ceil_sh:
+; CHECK:       ## %bb.0:
+; CHECK-NEXT:    vrndscalesh $10, %xmm0, %xmm1, %xmm0 
+; CHECK-NEXT:    retq
+  %s = extractelement <8 x half> %x, i32 0
+  %call = call half @llvm.ceil.f16(half %s)
+  %res = insertelement <8 x half> %y, half %call, i32 0
+  ret <8 x half> %res
+}
+declare half @llvm.ceil.f16(half %s)
+
+define <8 x half> @floor_sh(<8 x half> %x, <8 x half> %y) nounwind {
+; CHECK-LABEL: floor_sh:
+; CHECK:       ## %bb.0:
+; CHECK-NEXT:    vrndscalesh $9, %xmm0, %xmm1, %xmm0
+; CHECK-NEXT:    retq
+  %s = extractelement <8 x half> %x, i32 0
+  %call = call half @llvm.floor.f16(half %s)
+  %res = insertelement <8 x half> %y, half %call, i32 0
+  ret <8 x half> %res
+}
+declare half @llvm.floor.f16(half %s)
+
+define <8 x half> @rint_sh(<8 x half> %x, <8 x half> %y) nounwind {
+; CHECK-LABEL: rint_sh:
+; CHECK:       ## %bb.0:
+; CHECK-NEXT:    vrndscalesh $4, %xmm0, %xmm1, %xmm0
+; CHECK-NEXT:    retq
+  %s = extractelement <8 x half> %x, i32 0
+  %call = call half @llvm.rint.f16(half %s)
+  %res = insertelement <8 x half> %y, half %call, i32 0
+  ret <8 x half> %res
+}
+declare half @llvm.rint.f16(half %s)
+
+define <8 x half> @nearbyint_sh(<8 x half> %x, <8 x half> %y) nounwind {
+; CHECK-LABEL: nearbyint_sh:
+; CHECK:       ## %bb.0:
+; CHECK-NEXT:    vrndscalesh $12, %xmm0, %xmm1, %xmm0 
+; CHECK-NEXT:    retq
+  %s = extractelement <8 x half> %x, i32 0
+  %call = call half @llvm.nearbyint.f16(half %s)
+  %res = insertelement <8 x half> %y, half %call, i32 0
+  ret <8 x half> %res
+}
+declare half @llvm.nearbyint.f16(half %s)
+
+; The square root is taken of %b and the upper elements come from %a.
+define <8 x half> @mask_sqrt_sh(<8 x half> %w, <8 x half> %a, <8 x half> %b, i8 %mask) nounwind {
+; CHECK-LABEL: mask_sqrt_sh:
+; CHECK:       ## %bb.0:
+; CHECK-NEXT:    kmovd %edi, %k1
+; CHECK-NEXT:    vsqrtsh %xmm2, %xmm1, %xmm0 {%k1}
+; CHECK-NEXT:    retq
+  %b0 = extractelement <8 x half> %b, i64 0
+  %sqrt = call half @llvm.sqrt.f16(half %b0)
+  %w0 = extractelement <8 x half> %w, i64 0
+  %m = trunc i8 %mask to i1
+  %sel = select i1 %m, half %sqrt, half %w0
+  %res = insertelement <8 x half> %a, half %sel, i64 0
+  ret <8 x half> %res
+}
+
+define <8 x half> @maskz_sqrt_sh(<8 x half> %a, <8 x half> %b, i8 %mask) nounwind {
+; CHECK-LABEL: maskz_sqrt_sh:
+; CHECK:       ## %bb.0:
+; CHECK-NEXT:    kmovd %edi, %k1
+; CHECK-NEXT:    vsqrtsh %xmm1, %xmm0, %xmm0 {%k1} {z}
+; CHECK-NEXT:    retq
+  %b0 = extractelement <8 x half> %b, i64 0
+  %sqrt = call half @llvm.sqrt.f16(half %b0)
+  %m = trunc i8 %mask to i1
+  %sel = select i1 %m, half %sqrt, half 0.0
+  %res = insertelement <8 x half> %a, half %sel, i64 0
+  ret <8 x half> %res
+}

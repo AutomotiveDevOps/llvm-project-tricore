@@ -67,7 +67,8 @@ InstrumentationRuntimeMainThreadChecker::GetPatternForRuntimeLibrary() {
 
 bool InstrumentationRuntimeMainThreadChecker::CheckIfRuntimeIsValid(
     const lldb::ModuleSP module_sp) {
-  static ConstString test_sym("__main_thread_checker_on_report");
+  static constexpr llvm::StringLiteral test_sym(
+      "__main_thread_checker_on_report");
   const Symbol *symbol =
       module_sp->FindFirstSymbolWithNameAndType(test_sym, lldb::eSymbolTypeAny);
   return symbol != nullptr;
@@ -103,7 +104,7 @@ InstrumentationRuntimeMainThreadChecker::RetrieveReportData(
 
   std::string apiName;
   Status read_error;
-  target.ReadCStringFromMemory(apiname_ptr, apiName, read_error);
+  target.ReadCStringFromMemory(Address(apiname_ptr), apiName, read_error);
   if (read_error.Fail())
     return StructuredData::ObjectSP();
 
@@ -194,7 +195,8 @@ void InstrumentationRuntimeMainThreadChecker::Activate() {
 
   ModuleSP runtime_module_sp = GetRuntimeModuleSP();
 
-  ConstString symbol_name("__main_thread_checker_on_report");
+  static constexpr llvm::StringLiteral symbol_name(
+      "__main_thread_checker_on_report");
   const Symbol *symbol = runtime_module_sp->FindFirstSymbolWithNameAndType(
       symbol_name, eSymbolTypeCode);
 
@@ -266,9 +268,9 @@ InstrumentationRuntimeMainThreadChecker::GetBacktracesFromExtendedStopInfo(
 
   // We gather symbolication addresses above, so no need for HistoryThread to
   // try to infer the call addresses.
-  bool pcs_are_call_addresses = true;
-  ThreadSP new_thread_sp = std::make_shared<HistoryThread>(
-      *process_sp, tid, PCs, pcs_are_call_addresses);
+  auto pc_type = HistoryPCType::Calls;
+  ThreadSP new_thread_sp =
+      std::make_shared<HistoryThread>(*process_sp, tid, PCs, pc_type);
 
   // Save this in the Process' ExtendedThreadList so a strong pointer retains
   // the object

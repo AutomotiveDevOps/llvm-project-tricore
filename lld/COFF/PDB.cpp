@@ -37,6 +37,7 @@
 #include "llvm/DebugInfo/PDB/Native/PDBFile.h"
 #include "llvm/DebugInfo/PDB/Native/PDBFileBuilder.h"
 #include "llvm/DebugInfo/PDB/Native/PDBStringTableBuilder.h"
+#include "llvm/DebugInfo/PDB/Native/RawTypes.h"
 #include "llvm/DebugInfo/PDB/Native/TpiHashing.h"
 #include "llvm/DebugInfo/PDB/Native/TpiStream.h"
 #include "llvm/DebugInfo/PDB/Native/TpiStreamBuilder.h"
@@ -72,6 +73,10 @@ public:
     // as the first "valid" string in the string table, so we do the same in
     // order to maintain as much byte-for-byte compatibility as possible.
     pdbStrTab.insert("");
+
+    // Call current_path() just once instead of once per file for perf reasons.
+    if (std::error_code ec = sys::fs::current_path(cwd))
+      fatal("failed to get current directory: " + ec.message());
   }
 
   /// Emit the basic PDB structure: initial streams, headers, etc.
@@ -129,11 +134,13 @@ public:
   /// Add the section map and section contributions to the PDB.
   void addSections(ArrayRef<uint8_t> sectionTable);
 
+  void addFixupSubstream();
+
   /// Write the PDB to disk and store the Guid generated for it in *Guid.
   void commit(codeview::GUID *guid);
 
-  // Print statistics regarding the final PDB
-  void printStats();
+  // Collect some statistics regarding the final PDB
+  void collectStats();
 
 private:
   void pdbMakeAbsolute(SmallVectorImpl<char> &fileName);
@@ -154,12 +161,7 @@ private:
 
   llvm::SmallString<128> nativePath;
 
-  // For statistics
-  uint64_t globalSymbols = 0;
-  uint64_t moduleSymbols = 0;
-  uint64_t publicSymbols = 0;
-  uint64_t nbTypeRecords = 0;
-  uint64_t nbTypeRecordsBytes = 0;
+  llvm::SmallString<128> cwd;
 };
 
 /// Represents an unrelocated DEBUG_S_FRAMEDATA subsection.
@@ -249,7 +251,7 @@ void PDBLinker::pdbMakeAbsolute(SmallVectorImpl<char> &fileName) {
   // nonsensical path.
   if (ctx.config.pdbSourcePath.empty()) {
     sys::path::native(fileName);
-    sys::fs::make_absolute(fileName);
+    sys::path::make_absolute(cwd, fileName);
     sys::path::remove_dots(fileName, true);
     return;
   }
@@ -609,7 +611,9 @@ void PDBLinker::analyzeSymbolSubsection(
           addGlobalSymbol(builder.getGsiBuilder(),
                           file->moduleDBI->getModuleIndex(), moduleSymOffset,
                           storage);
-          ++globalSymbols;
+
+          if (ctx.pdbStats.has_value())
+            ++ctx.pdbStats->globalSymbols;
         }
 
         // Update the module stream offset and record any string table index
@@ -618,7 +622,9 @@ void PDBLinker::analyzeSymbolSubsection(
         if (symbolGoesInModuleStream(sym, scopeLevel)) {
           recordStringTableReferences(sym, moduleSymOffset, stringTableFixups);
           moduleSymOffset += alignedSize;
-          ++moduleSymbols;
+
+          if (ctx.pdbStats.has_value())
+            ++ctx.pdbStats->moduleSymbols;
         }
 
         return Error::success();
@@ -1191,10 +1197,10 @@ void PDBLinker::addObjectsToPDB() {
     }
   }
 
-  if (ctx.config.showSummary) {
+  if (ctx.pdbStats.has_value()) {
     for (TpiSource *source : ctx.tpiSourceList) {
-      nbTypeRecords += source->nbTypeRecords;
-      nbTypeRecordsBytes += source->nbTypeRecordsBytes;
+      ctx.pdbStats->nbTypeRecords += source->nbTypeRecords;
+      ctx.pdbStats->nbTypeRecordsBytes += source->nbTypeRecordsBytes;
     }
   }
 }
@@ -1230,38 +1236,23 @@ void PDBLinker::addPublicsToPDB() {
     }
   });
 
-  if (!publics.empty()) {
-    publicSymbols = publics.size();
+  if (ctx.pdbStats.has_value())
+    ctx.pdbStats->publicSymbols = publics.size();
+
+  if (!publics.empty())
     gsiBuilder.addPublicSymbols(std::move(publics));
-  }
 }
 
-void PDBLinker::printStats() {
+void PDBLinker::collectStats() {
   if (!ctx.config.showSummary)
     return;
 
+  ctx.pdbStats->nbTPIrecords = builder.getTpiBuilder().getRecordCount();
+  ctx.pdbStats->nbIPIrecords = builder.getIpiBuilder().getRecordCount();
+  ctx.pdbStats->strTabSize = pdbStrTab.size();
+
   SmallString<256> buffer;
   raw_svector_ostream stream(buffer);
-
-  stream << center_justify("Summary", 80) << '\n'
-         << std::string(80, '-') << '\n';
-
-  auto print = [&](uint64_t v, StringRef s) {
-    stream << format_decimal(v, 15) << " " << s << '\n';
-  };
-
-  print(ctx.objFileInstances.size(),
-        "Input OBJ files (expanded from all cmd-line inputs)");
-  print(ctx.typeServerSourceMappings.size(), "PDB type server dependencies");
-  print(ctx.precompSourceMappings.size(), "Precomp OBJ dependencies");
-  print(nbTypeRecords, "Input type records");
-  print(nbTypeRecordsBytes, "Input type records bytes");
-  print(builder.getTpiBuilder().getRecordCount(), "Merged TPI records");
-  print(builder.getIpiBuilder().getRecordCount(), "Merged IPI records");
-  print(pdbStrTab.size(), "Output PDB strings");
-  print(globalSymbols, "Global symbol records");
-  print(moduleSymbols, "Module symbol records");
-  print(publicSymbols, "Public symbol records");
 
   auto printLargeInputTypeRecs = [&](StringRef name,
                                      ArrayRef<uint32_t> recCounts,
@@ -1313,9 +1304,9 @@ void PDBLinker::printStats() {
     // FIXME: Reimplement for ghash.
     printLargeInputTypeRecs("TPI", tMerger.tpiCounts, tMerger.getTypeTable());
     printLargeInputTypeRecs("IPI", tMerger.ipiCounts, tMerger.getIDTable());
-  }
 
-  Msg(ctx) << buffer;
+    ctx.pdbStats->largeInputTypeRecs = buffer.str();
+  }
 }
 
 void PDBLinker::addNatvisFiles() {
@@ -1619,10 +1610,14 @@ void lld::coff::createPDB(COFFLinkerContext &ctx,
   {
     PDBLinker pdb(ctx);
 
+    if (ctx.config.showSummary)
+      ctx.pdbStats.emplace();
+
     pdb.initialize(buildId);
     pdb.addObjectsToPDB();
     pdb.addImportFilesToPDB();
     pdb.addSections(sectionTable);
+    pdb.addFixupSubstream();
     pdb.addNatvisFiles();
     pdb.addNamedStreams();
     pdb.addPublicsToPDB();
@@ -1635,8 +1630,8 @@ void lld::coff::createPDB(COFFLinkerContext &ctx,
       memcpy(&buildId->PDB70.Signature, &guid, 16);
     }
 
+    pdb.collectStats();
     t1.stop();
-    pdb.printStats();
 
     // Manually start this profile point to measure ~PDBLinker().
     if (getTimeTraceProfilerInstance() != nullptr)
@@ -1716,6 +1711,168 @@ void PDBLinker::addSections(ArrayRef<uint8_t> sectionTable) {
   // Add COFF section header stream.
   exitOnErr(
       dbiBuilder.addDbgStream(pdb::DbgHeaderType::SectionHdr, sectionTable));
+}
+
+static bool relocEmitsFixup(Triple::ArchType arch, uint16_t type) {
+  // ABSOLUTE is a no-op, and section-relative and paired helper relocations
+  // do not describe independent image address fixups.
+  if (type == 0)
+    return false;
+  switch (arch) {
+  case Triple::x86_64:
+    switch (type) {
+    case COFF::IMAGE_REL_AMD64_SECTION:
+    case COFF::IMAGE_REL_AMD64_SECREL:
+    case COFF::IMAGE_REL_AMD64_SECREL7:
+    case COFF::IMAGE_REL_AMD64_TOKEN:
+    case COFF::IMAGE_REL_AMD64_SREL32:
+    case COFF::IMAGE_REL_AMD64_PAIR:
+    case COFF::IMAGE_REL_AMD64_SSPAN32:
+      return false;
+    }
+    break;
+  case Triple::x86:
+    switch (type) {
+    case COFF::IMAGE_REL_I386_SECTION:
+    case COFF::IMAGE_REL_I386_SECREL:
+    case COFF::IMAGE_REL_I386_SECREL7:
+    case COFF::IMAGE_REL_I386_TOKEN:
+      return false;
+    }
+    break;
+  case Triple::aarch64:
+    switch (type) {
+    case COFF::IMAGE_REL_ARM64_SECTION:
+    case COFF::IMAGE_REL_ARM64_SECREL:
+    case COFF::IMAGE_REL_ARM64_SECREL_LOW12A:
+    case COFF::IMAGE_REL_ARM64_SECREL_HIGH12A:
+    case COFF::IMAGE_REL_ARM64_SECREL_LOW12L:
+    case COFF::IMAGE_REL_ARM64_TOKEN:
+      return false;
+    }
+    break;
+  case Triple::thumb:
+    switch (type) {
+    case COFF::IMAGE_REL_ARM_SECTION:
+    case COFF::IMAGE_REL_ARM_SECREL:
+    case COFF::IMAGE_REL_ARM_TOKEN:
+    case COFF::IMAGE_REL_ARM_PAIR:
+      return false;
+    }
+    break;
+  default:
+    llvm_unreachable("unsupported image architecture");
+  }
+  return true;
+}
+
+void PDBLinker::addFixupSubstream() {
+  if (!ctx.config.emitFixupStream())
+    return;
+
+  llvm::TimeTraceScope timeScope("PDB fixup substream");
+  using pdb::FixupRecord;
+
+  DenseSet<uint32_t> functionEntryRVAs;
+  for (ObjFile *file : ctx.objFileInstances) {
+    for (Symbol *s : file->getSymbols()) {
+      auto *d = dyn_cast_or_null<DefinedRegular>(s);
+      if (d && d->getChunk() && d->getChunk()->live &&
+          d->getCOFFSymbol().isFunctionDefinition())
+        functionEntryRVAs.insert(static_cast<uint32_t>(d->getRVA()));
+    }
+  }
+  auto addImportThunk = [&](Defined *sym) {
+    auto *thunk = dyn_cast_or_null<DefinedImportThunk>(sym);
+    if (thunk && ctx.getOutputSection(thunk->getChunk()))
+      functionEntryRVAs.insert(static_cast<uint32_t>(thunk->getRVA()));
+  };
+  for (ImportFile *file : ctx.importFileInstances) {
+    if (!file->live ||
+        (ctx.config.machine == ARM64EC && &file->symtab != &ctx.symtab))
+      continue;
+    addImportThunk(file->thunkSym);
+    addImportThunk(file->auxThunkSym);
+    if (file->impchkThunk)
+      addImportThunk(file->impchkThunk->sym);
+  }
+
+  // The writer sorts .pdata in place after chunk layout. Remap each FIXUP
+  // site to its entry's final RVA, preserving the offset within the entry.
+  auto remapPdataSite = [&](uint32_t rva) {
+    for (const auto &map : ctx.pdataSortMaps) {
+      if (rva < map.baseRVA)
+        continue;
+      uint32_t off = rva - map.baseRVA;
+      uint32_t entry = off / map.entrySize;
+      if (entry < map.oldToNew.size())
+        return map.baseRVA + map.oldToNew[entry] * map.entrySize +
+               off % map.entrySize;
+    }
+    return rva;
+  };
+  std::vector<FixupRecord> records;
+  for (OutputSection *os : ctx.outputSections) {
+    for (Chunk *c : os->chunks) {
+      if (auto *synthetic = dyn_cast<NonSectionChunk>(c)) {
+        size_t first = records.size();
+        synthetic->getFixups(ctx, records);
+        for (FixupRecord &r : MutableArrayRef(records).drop_front(first))
+          r.Rva = remapPdataSite(r.Rva);
+        continue;
+      }
+      auto *sc = cast<SectionChunk>(c);
+      if (!sc->hasData)
+        continue;
+      // Hybrid images can contain several input architectures.
+      Triple::ArchType arch = sc->getArch();
+      // Guest identifies the AMD64 relocation encoding in a hybrid image,
+      // regardless of the target's architecture.
+      bool isGuest = isArm64EC(ctx.config.machine) && arch == Triple::x86_64;
+      for (const coff_relocation &r : sc->getRelocs()) {
+        if (!relocEmitsFixup(arch, r.Type))
+          continue;
+        auto *d =
+            dyn_cast_or_null<Defined>(sc->file->getSymbol(r.SymbolTableIndex));
+        if (!d || isa<DefinedAbsolute>(d) || !d->getChunk())
+          continue;
+        Chunk *targetChunk = d->getChunk();
+        OutputSection *targetOS = ctx.getOutputSection(targetChunk);
+        if (!targetOS)
+          continue;
+
+        uint32_t targetRVA = static_cast<uint32_t>(d->getRVA());
+        uint16_t flags = 0;
+        if (targetOS->header.Characteristics & COFF::IMAGE_SCN_CNT_CODE)
+          flags = functionEntryRVAs.contains(targetRVA) ? FixupRecord::Function
+                                                        : FixupRecord::Code;
+        else if (targetOS->name == ".tls")
+          flags = FixupRecord::TLS;
+        if (isGuest)
+          flags |= FixupRecord::Guest;
+
+        records.push_back({r.Type, flags,
+                           remapPdataSite(sc->getRVA() + r.VirtualAddress),
+                           targetRVA});
+      }
+    }
+  }
+
+  // Remapping .pdata sites can change the order in which they were collected.
+  llvm::stable_sort(records, [](const FixupRecord &a, const FixupRecord &b) {
+    return a.Rva < b.Rva;
+  });
+
+  ArrayRef<uint8_t> data;
+  if (!records.empty()) {
+    // DbiStreamBuilder retains the buffer until commit().
+    auto storage = ArrayRef(records).copy(bAlloc());
+    data = ArrayRef(reinterpret_cast<const uint8_t *>(storage.data()),
+                    storage.size() * sizeof(FixupRecord));
+  }
+  ExitOnError exitOnErr;
+  exitOnErr(
+      builder.getDbiBuilder().addDbgStream(pdb::DbgHeaderType::Fixup, data));
 }
 
 void PDBLinker::commit(codeview::GUID *guid) {

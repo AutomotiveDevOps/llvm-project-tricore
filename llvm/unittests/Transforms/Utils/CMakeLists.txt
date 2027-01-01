@@ -19,7 +19,10 @@ add_llvm_unittest(UtilsTests
   CodeLayoutTest.cpp
   CodeMoverUtilsTest.cpp
   DebugifyTest.cpp
+  DebugSSAUpdaterTest.cpp
+  DynamicDebuggingTest.cpp
   FunctionComparatorTest.cpp
+  InstructionWorklistTest.cpp
   IntegerDivisionTest.cpp
   LocalTest.cpp
   LoopRotationUtilsTest.cpp
@@ -29,6 +32,7 @@ add_llvm_unittest(UtilsTests
   ScalarEvolutionExpanderTest.cpp
   SizeOptsTest.cpp
   SSAUpdaterBulkTest.cpp
+  SSAUpdaterTest.cpp
   UnrollLoopTest.cpp
   ValueMapperTest.cpp
   ProfDataUtilTest.cpp

@@ -7,12 +7,14 @@
 //===----------------------------------------------------------------------===//
 
 #include "src/fenv/fegetround.h"
-#include "src/__support/FPUtil/FEnvImpl.h"
+#include "src/__support/FPUtil/FEnvInternalImpl.h"
 #include "src/__support/common.h"
 #include "src/__support/macros/config.h"
 
 namespace LIBC_NAMESPACE_DECL {
 
-LLVM_LIBC_FUNCTION(int, fegetround, ()) { return fputil::get_round(); }
+LLVM_LIBC_FUNCTION(int, fegetround, ()) {
+  return fputil::internal::get_round();
+}
 
 } // namespace LIBC_NAMESPACE_DECL

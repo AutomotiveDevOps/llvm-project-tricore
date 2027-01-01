@@ -13,6 +13,7 @@
 
 #include "MCTargetDesc/WebAssemblyFixupKinds.h"
 #include "MCTargetDesc/WebAssemblyMCTargetDesc.h"
+#include "llvm/ADT/StringSwitch.h"
 #include "llvm/MC/MCAsmBackend.h"
 #include "llvm/MC/MCAssembler.h"
 #include "llvm/MC/MCExpr.h"
@@ -34,7 +35,15 @@ class WebAssemblyAsmBackend final : public MCAsmBackend {
 public:
   explicit WebAssemblyAsmBackend(bool Is64Bit, bool IsEmscripten)
       : MCAsmBackend(llvm::endianness::little), Is64Bit(Is64Bit),
-        IsEmscripten(IsEmscripten) {}
+        IsEmscripten(IsEmscripten) {
+    constexpr EnumStringDef<uint16_t> RelocKindDefs[] = {
+#define WASM_RELOC(X, Y) {{#X}, Y},
+#include "llvm/BinaryFormat/WasmRelocs.def"
+#undef WASM_RELOC
+    };
+    static constexpr auto RelocKinds = BUILD_ENUM_STRINGS(RelocKindDefs);
+    TargetRelocKinds = RelocKinds;
+  }
 
   MCFixupKindInfo getFixupKindInfo(MCFixupKind Kind) const override;
 
@@ -60,6 +69,11 @@ WebAssemblyAsmBackend::getFixupKindInfo(MCFixupKind Kind) const {
       {"fixup_uleb128_i32", 0, 5 * 8, 0},
       {"fixup_uleb128_i64", 0, 10 * 8, 0},
   };
+
+  // Fixup kinds from raw relocation types and .reloc directives force
+  // relocations and do not use these fields.
+  if (mc::isRelocation(Kind))
+    return {};
 
   if (Kind < FirstTargetFixupKind)
     return MCAsmBackend::getFixupKindInfo(Kind);

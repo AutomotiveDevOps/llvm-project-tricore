@@ -22,8 +22,6 @@
 namespace llvm {
 namespace bolt {
 
-constexpr uint32_t BinaryBasicBlock::INVALID_OFFSET;
-
 bool operator<(const BinaryBasicBlock &LHS, const BinaryBasicBlock &RHS) {
   return LHS.Index < RHS.Index;
 }
@@ -69,6 +67,20 @@ BinaryBasicBlock::reverse_iterator BinaryBasicBlock::getLastNonPseudo() {
   return rend();
 }
 
+void BinaryBasicBlock::eraseLeadingCFIInstrs() {
+  BinaryContext &BC = Function->getBinaryContext();
+  auto II = begin();
+  while (II != end() && BC.MIB->isCFI(*II)) {
+    // Note that BinaryFunction::normalizeCFIState() can insert extra CFI
+    // instructions before a .cfi_restore_state that undo CFIs since the
+    // previous .cfi_remember_state. CFIState shouldn't refer to these
+    // instructions' indices, but since they are always followed by a
+    // .cfi_restore_state it is safe to unconditionally assign here.
+    CFIState = II->getOperand(0).getImm() + 1;
+    II = erasePseudoInstruction(II);
+  }
+}
+
 bool BinaryBasicBlock::validateSuccessorInvariants() {
   const MCInst *Inst = getLastNonPseudoInstr();
   const JumpTable *JT = Inst ? Function->getJumpTable(*Inst) : nullptr;
@@ -103,9 +115,18 @@ bool BinaryBasicBlock::validateSuccessorInvariants() {
         Valid &= (Sym == Function->getFunctionEndLabel() ||
                   Sym == Function->getFunctionEndLabel(getFragmentNum()));
         if (!Valid) {
-          BC.errs() << "BOLT-WARNING: Jump table contains illegal entry: "
-                    << Sym->getName() << "\n";
+          const BinaryFunction *TargetBF = BC.getFunctionForSymbol(Sym);
+          if (TargetBF) {
+            // It's possible for another function to be in the jump table entry
+            // as a result of built-in unreachable.
+            Valid = true;
+          } else {
+            BC.errs() << "BOLT-WARNING: Jump table contains illegal entry: "
+                      << Sym->getName() << "\n";
+          }
         }
+        if (!Valid)
+          break;
       }
     }
   } else {
@@ -201,7 +222,11 @@ int32_t BinaryBasicBlock::getCFIStateAtInstr(const MCInst *Instr) const {
       InstrSeen = (&Inst == Instr);
       continue;
     }
-    if (Function->getBinaryContext().MIB->isCFI(Inst)) {
+    // Ignoring OpNegateRAState CFIs here, as they dont have a "State"
+    // number associated with them.
+    if (Function->getBinaryContext().MIB->isCFI(Inst) &&
+        (Function->getCFIFor(Inst)->getOperation() !=
+         MCCFIInstruction::OpNegateRAState)) {
       LastCFI = &Inst;
       break;
     }
@@ -446,11 +471,8 @@ bool BinaryBasicBlock::swapConditionalSuccessors() {
 
 void BinaryBasicBlock::addBranchInstruction(const BinaryBasicBlock *Successor) {
   assert(isSuccessor(Successor));
-  BinaryContext &BC = Function->getBinaryContext();
-  MCInst NewInst;
-  std::unique_lock<llvm::sys::RWMutex> Lock(BC.CtxMutex);
-  BC.MIB->createUncondBranch(NewInst, Successor->getLabel(), BC.Ctx.get());
-  Instructions.emplace_back(std::move(NewInst));
+  Instructions.emplace_back(
+      Function->createUncondBranch(Successor->getLabel()));
 }
 
 void BinaryBasicBlock::addTailCallInstruction(const MCSymbol *Target) {

@@ -415,9 +415,13 @@ ops rather than having the methods directly act on the payload IR.
 
 [include "Dialects/TransformOps.md"]
 
-## Tuning Extension Operaiton
+## Tune Extension Operations
 
 [include "Dialects/TuneExtensionOps.md"]
+
+## SMT Extension Operations
+
+[include "Dialects/SMTExtensionOps.md"]
 
 ## Affine Transform Operations
 
@@ -463,6 +467,10 @@ ops rather than having the methods directly act on the payload IR.
 
 [include "Dialects/SCFLoopTransformOps.md"]
 
+## Math Transform Operations
+
+[include "Dialects/MathTransformOps.md"]
+
 ## MemRef Transform Operations
 
 [include "Dialects/MemRefTransformOps.md"]
@@ -486,6 +494,10 @@ ops rather than having the methods directly act on the payload IR.
 ## Vector Transform Operations
 
 [include "Dialects/VectorTransformOps.md"]
+
+## XeGPU Transform Operations
+
+[include "Dialects/XeGPUTransformOps.md"]
 
 [include "Dialects/TransformTypeInterfaces.md"]
 

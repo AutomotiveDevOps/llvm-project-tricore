@@ -46,34 +46,33 @@ protected:
   std::unique_ptr<MCTargetAsmParser> TargetAsmParser;
 
   SourceMgr SrcMgr;
-  std::string TripleName;
-  llvm::Triple Triple;
+  StringRef TripleName;
+  const llvm::Triple Triple;
   const Target *TheTarget;
 
   const MCTargetOptions MCOptions;
 
   SystemZAsmLexerTest() = delete;
 
-  SystemZAsmLexerTest(std::string SystemZTriple) {
+  SystemZAsmLexerTest(StringRef SystemZTriple)
+      : TripleName(SystemZTriple), Triple(SystemZTriple) {
     // We will use the SystemZ triple, because of missing
     // Object File and Streamer support for the z/OS target.
-    TripleName = SystemZTriple;
-    Triple = llvm::Triple(TripleName);
 
     std::string Error;
-    TheTarget = TargetRegistry::lookupTarget(TripleName, Error);
+    TheTarget = TargetRegistry::lookupTarget(Triple, Error);
     EXPECT_NE(TheTarget, nullptr);
 
-    MRI.reset(TheTarget->createMCRegInfo(TripleName));
+    MRI.reset(TheTarget->createMCRegInfo(Triple));
     EXPECT_NE(MRI, nullptr);
 
     MII.reset(TheTarget->createMCInstrInfo());
     EXPECT_NE(MII, nullptr);
 
-    STI.reset(TheTarget->createMCSubtargetInfo(TripleName, "z10", ""));
+    STI.reset(TheTarget->createMCSubtargetInfo(Triple, "z10", ""));
     EXPECT_NE(STI, nullptr);
 
-    MAI.reset(TheTarget->createMCAsmInfo(*MRI, TripleName, MCOptions));
+    MAI.reset(TheTarget->createMCAsmInfo(*MRI, Triple, MCOptions));
     EXPECT_NE(MAI, nullptr);
   }
 
@@ -82,8 +81,7 @@ protected:
     SrcMgr.AddNewSourceBuffer(std::move(Buffer), SMLoc());
     EXPECT_EQ(Buffer, nullptr);
 
-    Ctx.reset(new MCContext(Triple, MAI.get(), MRI.get(), STI.get(), &SrcMgr,
-                            &MCOptions));
+    Ctx.reset(new MCContext(Triple, *MAI, *MRI, *STI, &SrcMgr));
     MOFI.reset(TheTarget->createMCObjectFileInfo(*Ctx, /*PIC=*/false,
                                                  /*LargeCodeModel=*/false));
     Ctx->setObjectFileInfo(MOFI.get());
@@ -92,8 +90,7 @@ protected:
 
     Parser.reset(createMCAsmParser(SrcMgr, *Ctx, *Str, *MAI));
 
-    TargetAsmParser.reset(
-        TheTarget->createMCAsmParser(*STI, *Parser, *MII, MCOptions));
+    TargetAsmParser.reset(TheTarget->createMCAsmParser(*STI, *Parser, *MII));
     Parser->setTargetParser(*TargetAsmParser);
   }
 
@@ -310,7 +307,7 @@ TEST_F(SystemZAsmLexerZOS, CheckInvalidHLASMIntegers) {
   ExpectedTokens.push_back(AsmToken::EndOfStatement); // "\n"
   ExpectedTokens.push_back(AsmToken::Identifier);     // "fffh"
   ExpectedTokens.push_back(AsmToken::EndOfStatement); // "\n"
-  ExpectedTokens.push_back(AsmToken::Real);           // ".133"
+  ExpectedTokens.push_back(AsmToken::Identifier);     // ".133"
   ExpectedTokens.push_back(AsmToken::EndOfStatement); // "\n"
   ExpectedTokens.push_back(AsmToken::Eof);
   lexAndCheckTokens(AsmStr, ExpectedTokens);
@@ -344,6 +341,24 @@ TEST_F(SystemZAsmLexerLinux, CheckDefaultFloats) {
     ExpectedTokens.insert(ExpectedTokens.begin(),
                           {AsmToken::Real, AsmToken::EndOfStatement});
 
+  ExpectedTokens.push_back(AsmToken::Eof);
+  lexAndCheckTokens(AsmStr, ExpectedTokens);
+}
+
+// Contrast with CheckInvalidHLASMIntegers: outside HLASM, ".133" is a floating
+// point literal rather than an identifier.
+TEST_F(SystemZAsmLexerLinux, CheckLeadingDotFloat) {
+  StringRef AsmStr = ".133\n";
+
+  // Setup.
+  setupCallToAsmParser(AsmStr);
+
+  // Lex initially to get the string.
+  Parser->getLexer().Lex();
+
+  SmallVector<AsmToken::TokenKind> ExpectedTokens;
+  ExpectedTokens.push_back(AsmToken::Real);           // ".133"
+  ExpectedTokens.push_back(AsmToken::EndOfStatement); // "\n"
   ExpectedTokens.push_back(AsmToken::Eof);
   lexAndCheckTokens(AsmStr, ExpectedTokens);
 }
@@ -562,7 +577,7 @@ TEST_F(SystemZAsmLexerLinux, CheckPrintAcceptableSymbol) {
   EXPECT_EQ(false, MAI->isValidUnquotedName(AsmStr));
 }
 
-TEST_F(SystemZAsmLexerZOS, CheckLabelCaseUpperCase) {
+TEST_F(SystemZAsmLexerZOS, CheckLabelCasePreserved) {
   StringRef AsmStr = "label";
 
   // Setup.
@@ -578,10 +593,10 @@ TEST_F(SystemZAsmLexerZOS, CheckLabelCaseUpperCase) {
   const MCSymbolRefExpr *SymbolExpr = dyn_cast<MCSymbolRefExpr>(Expr);
   EXPECT_NE(SymbolExpr, nullptr);
   EXPECT_NE(&SymbolExpr->getSymbol(), nullptr);
-  EXPECT_EQ((&SymbolExpr->getSymbol())->getName(), StringRef("LABEL"));
+  EXPECT_EQ((&SymbolExpr->getSymbol())->getName(), StringRef("label"));
 }
 
-TEST_F(SystemZAsmLexerLinux, CheckLabelUpperCase2) {
+TEST_F(SystemZAsmLexerLinux, CheckLabelCasePreserved2) {
   StringRef AsmStr = "label";
 
   // Setup.

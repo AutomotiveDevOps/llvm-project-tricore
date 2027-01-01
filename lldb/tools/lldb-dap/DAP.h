@@ -14,17 +14,18 @@
 #include "FunctionBreakpoint.h"
 #include "InstructionBreakpoint.h"
 #include "OutputRedirector.h"
-#include "ProgressEvent.h"
 #include "Protocol/ProtocolBase.h"
 #include "Protocol/ProtocolRequests.h"
 #include "Protocol/ProtocolTypes.h"
 #include "SourceBreakpoint.h"
 #include "Transport.h"
 #include "Variables.h"
+#include "Watchpoint.h"
 #include "lldb/API/SBBroadcaster.h"
 #include "lldb/API/SBCommandInterpreter.h"
 #include "lldb/API/SBDebugger.h"
 #include "lldb/API/SBError.h"
+#include "lldb/API/SBExecutionContext.h"
 #include "lldb/API/SBFile.h"
 #include "lldb/API/SBFormat.h"
 #include "lldb/API/SBFrame.h"
@@ -32,7 +33,6 @@
 #include "lldb/API/SBTarget.h"
 #include "lldb/API/SBThread.h"
 #include "lldb/Host/MainLoop.h"
-#include "lldb/Utility/Status.h"
 #include "lldb/lldb-types.h"
 #include "llvm/ADT/DenseMap.h"
 #include "llvm/ADT/DenseSet.h"
@@ -47,21 +47,22 @@
 #include <condition_variable>
 #include <cstdint>
 #include <deque>
+#include <map>
 #include <memory>
 #include <mutex>
 #include <optional>
 #include <thread>
 #include <vector>
 
-#define NO_TYPENAME "<no-type>"
-
 namespace lldb_dap {
 
 typedef std::map<std::pair<uint32_t, uint32_t>, SourceBreakpoint>
     SourceBreakpointMap;
-typedef llvm::StringMap<FunctionBreakpoint> FunctionBreakpointMap;
+typedef std::map<FunctionBreakpoint::Key, FunctionBreakpoint>
+    FunctionBreakpointMap;
 typedef llvm::DenseMap<lldb::addr_t, InstructionBreakpoint>
     InstructionBreakpointMap;
+typedef llvm::DenseMap<lldb::addr_t, Watchpoint> WatchpointMap;
 
 using AdapterFeature = protocol::AdapterFeature;
 using ClientFeature = protocol::ClientFeature;
@@ -78,15 +79,32 @@ enum DAPBroadcasterBits {
 
 enum class ReplMode { Variable = 0, Command, Auto };
 
-struct DAP {
+/// The debug adapter's settings that every DAP session gets.
+struct SessionOptions {
+  /// The repl mode used for evaluate requests in the context `repl`.
+  ReplMode repl_mode = ReplMode::Auto;
+
+  /// LLDB commands to execute as soon as the debugger instance is created.
+  std::vector<protocol::String> pre_init_commands;
+
+  /// Whether to source .lldbinit files.
+  bool load_lldbinit = true;
+};
+
+using DAPTransport = lldb_private::transport::JSONTransport<ProtocolDescriptor>;
+
+struct DAP final : public DAPTransport::MessageHandler {
   /// Path to the lldb-dap binary itself.
   static llvm::StringRef debug_adapter_path;
 
-  Log *log;
-  Transport &transport;
+  Log &log;
+  DAPTransport &transport;
   lldb::SBFile in;
   OutputRedirector out;
   OutputRedirector err;
+
+  /// The options the current session will use.
+  SessionOptions options;
 
   /// Configuration specified by the launch or attach commands.
   protocol::Configuration configuration;
@@ -97,12 +115,12 @@ struct DAP {
   /// The target instance for this DAP session.
   lldb::SBTarget target;
 
-  Variables variables;
+  VariableReferenceStorage reference_storage;
   lldb::SBBroadcaster broadcaster;
   FunctionBreakpointMap function_breakpoints;
   InstructionBreakpointMap instruction_breakpoints;
   std::vector<ExceptionBreakpoint> exception_breakpoints;
-  llvm::once_flag init_exception_breakpoints_flag;
+  WatchpointMap data_breakpoints;
 
   /// Map step in target id to list of function targets that user can choose.
   llvm::DenseMap<lldb::addr_t, std::string> step_in_targets;
@@ -114,10 +132,10 @@ struct DAP {
   /// The focused thread for this DAP session.
   lldb::tid_t focus_tid = LLDB_INVALID_THREAD_ID;
 
-  bool disconnecting = false;
   llvm::once_flag terminated_event_flag;
   bool stop_at_entry = false;
   bool is_attach = false;
+  bool is_live_session = true;
 
   /// The process event thread normally responds to process exited events by
   /// shutting down the entire adapter. When we're restarting, we keep the id of
@@ -126,32 +144,39 @@ struct DAP {
 
   /// Whether we have received the ConfigurationDone request, indicating that
   /// the client has finished initialization of the debug adapter.
-  bool configuration_done;
+  bool configuration_done = false;
 
-  bool waiting_for_run_in_terminal = false;
-  ProgressEventReporter progress_event_reporter;
+  std::mutex call_mutex;
 
   /// Keep track of the last stop thread index IDs as threads won't go away
   /// unless we send a "thread" event to indicate the thread exited.
   llvm::DenseSet<lldb::tid_t> thread_ids;
 
-  uint32_t reverse_request_seq = 0;
-  std::mutex call_mutex;
+  protocol::Id seq = 0;
   llvm::SmallDenseMap<int64_t, std::unique_ptr<ResponseHandler>>
       inflight_reverse_requests;
-  ReplMode repl_mode;
+
   lldb::SBFormat frame_format;
   lldb::SBFormat thread_format;
+  llvm::unique_function<void()> on_configuration_done;
+
+  /// Called after the session ends, to send the 'disconnect' response as the
+  /// last message to the client.
+  llvm::unique_function<void()> on_session_end;
 
   /// This is used to allow request_evaluate to handle empty expressions
   /// (ie the user pressed 'return' and expects the previous expression to
-  /// repeat). If the previous expression was a command, this string will be
-  /// empty; if the previous expression was a variable expression, this string
-  /// will contain that expression.
-  std::string last_nonempty_var_expression;
+  /// repeat). If the previous expression was a command, it will be empty.
+  /// Else it will contain the last valid variable expression.
+  std::string last_valid_variable_expression;
 
   /// The set of features supported by the connected client.
   llvm::DenseSet<ClientFeature> clientFeatures;
+
+  /// Stores whether the initialize request specified a value for
+  /// lldbExtSourceInitFile. Used by the test suite to prevent sourcing
+  /// `.lldbinit` and changing its behavior.
+  bool sourceInitFile = true;
 
   /// The initial thread list upon attaching.
   std::vector<protocol::Thread> initial_thread_list;
@@ -168,19 +193,20 @@ struct DAP {
 
   /// Creates a new DAP sessions.
   ///
+  /// \param[in] client_name
+  ///     The name of the client, used in logs and thread names.
+  /// \param[in] session_options
+  ///     The debug adapter's settings for this session.
   /// \param[in] log
   ///     Log stream, if configured.
-  /// \param[in] default_repl_mode
-  ///     Default repl mode behavior, as configured by the binary.
-  /// \param[in] pre_init_commands
-  ///     LLDB commands to execute as soon as the debugger instance is
-  ///     allocated.
   /// \param[in] transport
   ///     Transport for this debug session.
-  DAP(Log *log, const ReplMode default_repl_mode,
-      std::vector<std::string> pre_init_commands, Transport &transport);
+  /// \param[in] loop
+  ///     Main loop associated with this instance.
+  DAP(llvm::StringRef client_name, SessionOptions session_options, Log &log,
+      DAPTransport &transport, lldb_private::MainLoop &loop);
 
-  ~DAP();
+  ~DAP() override = default;
 
   /// DAP is not copyable.
   /// @{
@@ -210,32 +236,24 @@ struct DAP {
   /// Serialize the JSON value into a string and send the JSON packet to the
   /// "out" stream.
   void SendJSON(const llvm::json::Value &json);
-  /// Send the given message to the client
-  void Send(const protocol::Message &message);
+  /// Send the given message to the client.
+  protocol::Id Send(const protocol::Message &message);
 
   void SendOutput(OutputType o, const llvm::StringRef output);
 
-  void SendProgressEvent(uint64_t progress_id, const char *message,
-                         uint64_t completed, uint64_t total);
+  src_ref_t CreateSourceReference(lldb::addr_t address);
 
-  void __attribute__((format(printf, 3, 4)))
-  SendFormattedOutput(OutputType o, const char *format, ...);
-
-  int32_t CreateSourceReference(lldb::addr_t address);
-
-  std::optional<lldb::addr_t> GetSourceReferenceAddress(int32_t reference);
+  std::optional<lldb::addr_t> GetSourceReferenceAddress(src_ref_t reference);
 
   ExceptionBreakpoint *GetExceptionBPFromStopReason(lldb::SBThread &thread);
 
   lldb::SBThread GetLLDBThread(lldb::tid_t id);
-  lldb::SBThread GetLLDBThread(const llvm::json::Object &arguments);
 
   lldb::SBFrame GetLLDBFrame(uint64_t frame_id);
-  /// TODO: remove this function when we finish migrating to the
-  /// new protocol types.
-  lldb::SBFrame GetLLDBFrame(const llvm::json::Object &arguments);
 
   void PopulateExceptionBreakpoints();
+
+  bool ProcessIsNotStopped();
 
   /// Attempt to determine if an expression is a variable expression or
   /// lldb command using a heuristic based on the first term of the
@@ -253,7 +271,7 @@ struct DAP {
   ///     either an expression or a statement, depending on the rest of
   ///     the expression.
   /// \return the expression mode
-  ReplMode DetectReplMode(lldb::SBFrame frame, std::string &expression,
+  ReplMode DetectReplMode(lldb::SBFrame &frame, std::string &expression,
                           bool partial_expression);
 
   /// Create a `protocol::Source` object as described in the debug adapter
@@ -290,23 +308,34 @@ struct DAP {
   std::optional<protocol::Source>
   ResolveAssemblySource(lldb::SBAddress address);
 
+  /// Run a list of LLDB commands in the LLDB command interpreter using the
+  /// provided context.
+  ///
   /// \return
-  ///   \b false if a fatal error was found while executing these commands,
-  ///   according to the rules of \a LLDBUtils::RunLLDBCommands.
-  bool RunLLDBCommands(llvm::StringRef prefix,
-                       llvm::ArrayRef<std::string> commands);
+  ///   The error of the command that stopped the list, prefixed with \a name.
+  llvm::Error RunLLDBCommands(llvm::StringRef name,
+                              llvm::ArrayRef<protocol::String> commands,
+                              const lldb::SBExecutionContext &context,
+                              bool stop_on_error);
 
-  llvm::Error RunAttachCommands(llvm::ArrayRef<std::string> attach_commands);
-  llvm::Error RunLaunchCommands(llvm::ArrayRef<std::string> launch_commands);
+  llvm::Error
+  RunAttachCommands(llvm::ArrayRef<protocol::String> attach_commands);
+  llvm::Error
+  RunLaunchCommands(llvm::ArrayRef<protocol::String> launch_commands);
   llvm::Error RunPreInitCommands();
   llvm::Error RunInitCommands();
   llvm::Error RunPreRunCommands();
   void RunPostRunCommands();
-  void RunStopCommands();
+  void RunStopCommands(lldb::SBThread &thread);
   void RunExitCommands();
   void RunTerminateCommands();
 
-  /// Create a new SBTarget object from the given request arguments.
+  /// Create a target for `program`, with the target triple and platform from
+  /// the configuration.
+  ///
+  /// \param[in] program
+  ///     The executable to create the target from. Empty creates an empty
+  ///     target.
   ///
   /// \param[out] error
   ///     An SBError object that will contain an error description if
@@ -314,10 +343,11 @@ struct DAP {
   ///
   /// \return
   ///     An SBTarget object.
-  lldb::SBTarget CreateTarget(lldb::SBError &error);
+  lldb::SBTarget CreateTarget(const protocol::String &program,
+                              lldb::SBError &error);
 
   /// Set given target object as a current target for lldb-dap and start
-  /// listeing for its breakpoint events.
+  /// listening for its breakpoint events.
   void SetTarget(const lldb::SBTarget target);
 
   bool HandleObject(const protocol::Message &M);
@@ -326,6 +356,9 @@ struct DAP {
   llvm::Error Disconnect();
 
   /// Disconnect the DAP session and optionally terminate the debuggee.
+  ///
+  /// The session ends once the current request handler returns, see `Loop()`.
+  /// Does nothing if the session is already disconnected.
   llvm::Error Disconnect(bool terminateDebuggee);
 
   /// Send a "terminated" event to indicate the process is done being debugged.
@@ -343,26 +376,23 @@ struct DAP {
   template <typename Handler>
   void SendReverseRequest(llvm::StringRef command,
                           llvm::json::Value arguments) {
-    int64_t id;
-    {
-      std::lock_guard<std::mutex> locker(call_mutex);
-      id = ++reverse_request_seq;
-      inflight_reverse_requests[id] = std::make_unique<Handler>(command, id);
-    }
-
-    SendJSON(llvm::json::Object{
-        {"type", "request"},
-        {"seq", id},
-        {"command", command},
-        {"arguments", std::move(arguments)},
+    protocol::Id id = Send(protocol::Request{
+        command.str(),
+        std::move(arguments),
     });
+
+    std::lock_guard<std::mutex> locker(call_mutex);
+    inflight_reverse_requests[id] = std::make_unique<Handler>(command, id);
   }
 
   /// The set of capabilities supported by this adapter.
   protocol::Capabilities GetCapabilities();
 
+  /// The set of custom capabilities supported by this adapter.
+  protocol::Capabilities GetCustomCapabilities();
+
   /// Debuggee will continue from stopped state.
-  void WillContinue() { variables.Clear(); }
+  void WillContinue() { reference_storage.Clear(); }
 
   /// Poll the process to wait for it to reach the eStateStopped state.
   ///
@@ -401,8 +431,22 @@ struct DAP {
 
   lldb::SBMutex GetAPIMutex() const { return target.GetAPIMutex(); }
 
+  /// Get the client name for this DAP session.
+  llvm::StringRef GetClientName() const { return m_client_name; }
+
   void StartEventThread();
   void StartProgressEventThread();
+
+  /// DAP debugger initialization functions.
+  /// @{
+
+  /// Perform complete DAP initialization for a new debugger.
+  llvm::Error InitializeDebugger();
+
+  /// Start event handling threads based on client capabilities.
+  void StartEventThreads();
+
+  /// @}
 
   /// Sets the given protocol `breakpoints` in the given `source`, while
   /// removing any existing breakpoints in the given source if they are not in
@@ -420,13 +464,42 @@ struct DAP {
       const std::optional<std::vector<protocol::SourceBreakpoint>>
           &breakpoints);
 
+  void Received(const protocol::Event &) override;
+  void Received(const protocol::Request &) override;
+  void Received(const protocol::Response &) override;
+  void OnError(llvm::Error) override;
+  void OnClosed() override;
+
 private:
   std::vector<protocol::Breakpoint> SetSourceBreakpoints(
       const protocol::Source &source,
       const std::optional<std::vector<protocol::SourceBreakpoint>> &breakpoints,
       SourceBreakpointMap &existing_breakpoints);
 
-  lldb_private::Status TransportHandler();
+  void TransportHandler();
+  void TerminateLoop(bool failed = false);
+
+  /// Interrupts the process of an `attach` request that is still being
+  /// handled, such as a `waitFor` attach.
+  void InterruptActiveAttach();
+
+  /// What `Loop()` does with the queued messages. It only moves forward.
+  enum class QueueState {
+    Running,
+    /// The client closed the connection, or the transport failed.
+    InputClosed,
+    /// `Disconnect()` ended the session and we killed or detached the debuggee.
+    Disconnected,
+  };
+
+  /// Updates the queue to `state`. Only updates if state it is greater than the
+  /// current state. Used in `Loop()`. Caller must hold `m_queue_mutex`.
+  void SetQueueState(QueueState state);
+
+  /// Ends the session and does cleanup.
+  /// Reports the end of the debuggee, stops reading from the
+  /// client, answers the queued requests, then calls `on_session_end`.
+  void EndSession(std::thread &transport_thread);
 
   /// Registration of request handler.
   /// @{
@@ -439,12 +512,13 @@ private:
 
   /// Event threads.
   /// @{
-  void EventThread();
-  void ProgressEventThread();
+  void ProgressEventThread(lldb::SBListener listener);
 
   std::thread event_thread;
   std::thread progress_event_thread;
   /// @}
+
+  const llvm::StringRef m_client_name;
 
   /// List of addresses mapped by sourceReference.
   std::vector<lldb::addr_t> m_source_references;
@@ -454,18 +528,20 @@ private:
   std::deque<protocol::Message> m_queue;
   std::mutex m_queue_mutex;
   std::condition_variable m_queue_cv;
+  QueueState m_queue_state = QueueState::Running;
+  bool m_error_occurred = false;
 
   // Loop for managing reading from the client.
-  lldb_private::MainLoop m_loop;
+  lldb_private::MainLoop &m_loop;
 
   std::mutex m_cancelled_requests_mutex;
   llvm::SmallSet<int64_t, 4> m_cancelled_requests;
 
   std::mutex m_active_request_mutex;
-  const protocol::Request *m_active_request;
+  const protocol::Request *m_active_request = nullptr;
 
   llvm::StringMap<SourceBreakpointMap> m_source_breakpoints;
-  llvm::DenseMap<int64_t, SourceBreakpointMap> m_source_assembly_breakpoints;
+  llvm::DenseMap<src_ref_t, SourceBreakpointMap> m_source_assembly_breakpoints;
 };
 
 } // namespace lldb_dap

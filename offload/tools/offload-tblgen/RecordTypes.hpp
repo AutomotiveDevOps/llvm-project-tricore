@@ -9,33 +9,44 @@
 #pragma once
 
 #include <string>
+#include <utility>
 
+#include "llvm/Support/FormatVariadic.h"
 #include "llvm/TableGen/Record.h"
 
 namespace llvm {
 namespace offload {
 namespace tblgen {
 
-class HandleRec {
+class APIObject {
 public:
-  explicit HandleRec(const Record *rec) : rec(rec) {}
-  StringRef getName() const { return rec->getValueAsString("name"); }
-  StringRef getDesc() const { return rec->getValueAsString("desc"); }
+  StringRef getName() const { return rec->getName(); }
+  StringRef getDesc() const { return desc; }
+  void setDesc(StringRef Desc) { desc = Desc.str(); }
+
+protected:
+  APIObject(const Record *rec)
+      : rec(rec), desc(rec->getValueAsString("desc")) {}
+  const Record *rec;
 
 private:
-  const Record *rec;
+  std::string desc;
 };
 
-class MacroRec {
+class HandleRec : public APIObject {
 public:
-  explicit MacroRec(const Record *rec) : rec(rec) {
-    auto Name = rec->getValueAsString("name");
+  explicit HandleRec(const Record *rec) : APIObject(rec) {};
+};
+
+class MacroRec : public APIObject {
+public:
+  explicit MacroRec(const Record *rec) : APIObject(rec) {
+    auto Name = rec->getName();
     auto OpenBrace = Name.find_first_of("(");
     nameWithoutArgs = Name.substr(0, OpenBrace);
   }
   StringRef getName() const { return nameWithoutArgs; }
-  StringRef getNameWithArgs() const { return rec->getValueAsString("name"); }
-  StringRef getDesc() const { return rec->getValueAsString("desc"); }
+  StringRef getNameWithArgs() const { return rec->getName(); }
 
   std::optional<StringRef> getCondition() const {
     return rec->getValueAsOptionalString("condition");
@@ -46,43 +57,41 @@ public:
   }
 
 private:
-  const Record *rec;
   std::string nameWithoutArgs;
 };
 
-class TypedefRec {
+class TypedefRec : public APIObject {
 public:
-  explicit TypedefRec(const Record *rec) : rec(rec) {}
-  StringRef getName() const { return rec->getValueAsString("name"); }
-  StringRef getDesc() const { return rec->getValueAsString("desc"); }
-  StringRef getValue() const { return rec->getValueAsString("value"); }
+  explicit TypedefRec(const Record *rec) : APIObject(rec) {};
 
-private:
-  const Record *rec;
+public:
+  StringRef getValue() const { return rec->getValueAsString("value"); }
 };
 
 class EnumValueRec {
 public:
-  explicit EnumValueRec(const Record *rec) : rec(rec) {}
+  explicit EnumValueRec(const Record *rec)
+      : rec(rec), desc(rec->getValueAsString("desc")) {}
   std::string getName() const { return rec->getValueAsString("name").upper(); }
-  StringRef getDesc() const { return rec->getValueAsString("desc"); }
+  StringRef getDesc() const { return desc; }
+  void setDesc(StringRef Desc) { desc = Desc.str(); }
   StringRef getTaggedType() const {
     return rec->getValueAsString("tagged_type");
   }
 
 private:
   const Record *rec;
+  std::string desc;
 };
 
-class EnumRec {
+class EnumRec : public APIObject {
 public:
-  explicit EnumRec(const Record *rec) : rec(rec) {
+  explicit EnumRec(const Record *rec) : APIObject(rec) {
     for (const auto *Val : rec->getValueAsListOfDefs("etors")) {
       vals.emplace_back(EnumValueRec{Val});
     }
   }
-  StringRef getName() const { return rec->getValueAsString("name"); }
-  StringRef getDesc() const { return rec->getValueAsString("desc"); }
+  std::vector<EnumValueRec> &getValues() { return vals; }
   const std::vector<EnumValueRec> &getValues() const { return vals; }
 
   std::string getEnumValNamePrefix() const {
@@ -92,46 +101,53 @@ public:
 
   bool isTyped() const { return rec->getValueAsBit("is_typed"); }
 
+  bool isBitField() const { return rec->getValueAsBit("is_bit_field"); }
+
+  bool isNodiscard() const { return rec->getValueAsBit("nodiscard"); }
+
 private:
-  const Record *rec;
   std::vector<EnumValueRec> vals;
 };
 
 class StructMemberRec {
 public:
-  explicit StructMemberRec(const Record *rec) : rec(rec) {}
+  explicit StructMemberRec(const Record *rec)
+      : rec(rec), desc(rec->getValueAsString("desc")) {}
   StringRef getType() const { return rec->getValueAsString("type"); }
   StringRef getName() const { return rec->getValueAsString("name"); }
-  StringRef getDesc() const { return rec->getValueAsString("desc"); }
+  StringRef getDesc() const { return desc; }
+  void setDesc(StringRef Desc) { desc = Desc.str(); }
   bool isPointerType() const { return getType().ends_with('*'); }
   bool isHandleType() const { return getType().ends_with("_handle_t"); }
 
 private:
   const Record *rec;
+  std::string desc;
 };
 
-class StructRec {
+class StructRec : public APIObject {
 public:
-  explicit StructRec(const Record *rec) : rec(rec) {
+  explicit StructRec(const Record *rec) : APIObject(rec) {
     for (auto *Member : rec->getValueAsListOfDefs("all_members")) {
       members.emplace_back(StructMemberRec(Member));
     }
   }
-  StringRef getName() const { return rec->getValueAsString("name"); }
-  StringRef getDesc() const { return rec->getValueAsString("desc"); }
   std::optional<StringRef> getBaseClass() const {
     return rec->getValueAsOptionalString("base_class");
   }
+  std::vector<StructMemberRec> &getMembers() { return members; }
   const std::vector<StructMemberRec> &getMembers() const { return members; }
 
+  bool isNodiscard() const { return rec->getValueAsBit("nodiscard"); }
+
 private:
-  const Record *rec;
   std::vector<StructMemberRec> members;
 };
 
 class ParamRec {
 public:
-  explicit ParamRec(const Record *rec) : rec(rec) {
+  explicit ParamRec(const Record *rec)
+      : rec(rec), desc(rec->getValueAsString("desc")) {
     flags = rec->getValueAsBitsInit("flags");
     auto *Range = rec->getValueAsDef("range");
     auto RangeBegin = Range->getValueAsString("begin");
@@ -156,7 +172,8 @@ public:
   bool isPointerType() const { return getType().ends_with('*'); }
   bool isHandleType() const { return getType().ends_with("_handle_t"); }
   bool isFptrType() const { return getType().ends_with("_cb_t"); }
-  StringRef getDesc() const { return rec->getValueAsString("desc"); }
+  StringRef getDesc() const { return desc; }
+  void setDesc(StringRef Desc) { desc = Desc.str(); }
   bool getFlagBit(unsigned int Bit) const {
     if (auto *BitValue = dyn_cast<BitInit>(flags->getBit(Bit)))
       return BitValue->getValue();
@@ -181,6 +198,7 @@ public:
 
 private:
   const Record *rec;
+  std::string desc;
   const BitsInit *flags;
   std::optional<std::pair<StringRef, StringRef>> range;
   std::optional<std::pair<StringRef, StringRef>> typeinfo;
@@ -200,18 +218,27 @@ public:
   std::vector<StringRef> getConditions() const {
     return rec->getValueAsListOfStrings("conditions");
   }
+  // A condition that is a single backticked C++ expression is a validation
+  // check. Prose with several backticked spans is documentation only.
+  static bool isValidationCondition(StringRef Condition) {
+    return Condition.size() >= 2 && Condition.starts_with("`") &&
+           Condition.ends_with("`") &&
+           !Condition.drop_front().drop_back().contains('`');
+  }
 
 private:
   const Record *rec;
 };
 
-class FunctionRec {
+class FunctionRec : public APIObject {
 public:
-  FunctionRec(const Record *rec) : rec(rec) {
+  FunctionRec(const Record *rec) : APIObject(rec) {
     for (auto &Ret : rec->getValueAsListOfDefs("all_returns"))
       rets.emplace_back(Ret);
     for (auto &Param : rec->getValueAsListOfDefs("params"))
       params.emplace_back(Param);
+    for (StringRef Detail : rec->getValueAsListOfStrings("details"))
+      details.push_back(Detail.str());
   }
 
   std::string getParamStructName() const {
@@ -219,40 +246,39 @@ public:
                          llvm::convertToSnakeFromCamelCase(getName()));
   }
 
-  StringRef getName() const { return rec->getValueAsString("name"); }
   StringRef getClass() const { return rec->getValueAsString("api_class"); }
   const std::vector<ReturnRec> &getReturns() const { return rets; }
+  std::vector<ParamRec> &getParams() { return params; }
   const std::vector<ParamRec> &getParams() const { return params; }
-  StringRef getDesc() const { return rec->getValueAsString("desc"); }
   std::vector<StringRef> getDetails() const {
-    return rec->getValueAsListOfStrings("details");
+    return {details.begin(), details.end()};
+  }
+  void setDetails(std::vector<std::string> Details) {
+    details = std::move(Details);
   }
   std::vector<StringRef> getAnalogues() const {
     return rec->getValueAsListOfStrings("analogues");
   }
+  bool isNodiscard() const { return rec->getValueAsBit("nodiscard"); }
 
 private:
   std::vector<ReturnRec> rets;
   std::vector<ParamRec> params;
-
-  const Record *rec;
+  std::vector<std::string> details;
 };
 
-class FptrTypedefRec {
+class FptrTypedefRec : public APIObject {
 public:
-  explicit FptrTypedefRec(const Record *rec) : rec(rec) {
+  explicit FptrTypedefRec(const Record *rec) : APIObject(rec) {
     for (auto &Param : rec->getValueAsListOfDefs("params"))
       params.emplace_back(Param);
   }
-  StringRef getName() const { return rec->getValueAsString("name"); }
-  StringRef getDesc() const { return rec->getValueAsString("desc"); }
   StringRef getReturn() const { return rec->getValueAsString("return"); }
+  std::vector<ParamRec> &getParams() { return params; }
   const std::vector<ParamRec> &getParams() const { return params; }
 
 private:
   std::vector<ParamRec> params;
-
-  const Record *rec;
 };
 
 } // namespace tblgen

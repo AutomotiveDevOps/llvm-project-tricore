@@ -3,11 +3,15 @@ add_lldb_unittest(LLDBCoreTests
   DebuggerTest.cpp
   CommunicationTest.cpp
   DiagnosticEventTest.cpp
+  DiagnosticsTest.cpp
   DumpDataExtractorTest.cpp
   DumpRegisterInfoTest.cpp
   FormatEntityTest.cpp
   MangledTest.cpp
+  ModuleListTest.cpp
   ModuleSpecTest.cpp
+  ModuleTest.cpp
+  OpcodeTest.cpp
   PluginManagerTest.cpp
   ProgressReportTest.cpp
   RichManglingContextTest.cpp
@@ -15,18 +19,22 @@ add_lldb_unittest(LLDBCoreTests
   SourceManagerTest.cpp
   TelemetryTest.cpp
   UniqueCStringMapTest.cpp
+  Value.cpp
 
   LINK_COMPONENTS
+    Option
     Support
     Telemetry
   LINK_LIBS
     lldbCore
     lldbHost
     lldbPluginCPlusPlusLanguage
+    lldbPluginDLanguage
     lldbPluginObjectFileELF
     lldbPluginObjectFileMachO
     lldbPluginObjectFilePECOFF
     lldbPluginPlatformMacOSX
+    lldbPluginRustLanguage
     lldbPluginSymbolFileSymtab
     lldbSymbol
     lldbUtilityHelpers

@@ -10,29 +10,37 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "clang/Interpreter/RemoteJITUtils.h"
-
 #include "clang/Basic/Diagnostic.h"
+#include "clang/Basic/DiagnosticFrontend.h"
 #include "clang/Basic/Version.h"
 #include "clang/Config/config.h"
+#include "clang/Driver/Compilation.h"
+#include "clang/Driver/Driver.h"
+#include "clang/Driver/RocmInstallationDetector.h"
+#include "clang/Driver/ToolChain.h"
 #include "clang/Frontend/CompilerInstance.h"
-#include "clang/Frontend/FrontendDiagnostic.h"
 #include "clang/Interpreter/CodeCompletion.h"
 #include "clang/Interpreter/Interpreter.h"
 #include "clang/Lex/Preprocessor.h"
 #include "clang/Sema/Sema.h"
 
-#include "llvm/ExecutionEngine/Orc/LLJIT.h"
+#include "llvm/ADT/SmallString.h"
+#include "llvm/ADT/StringRef.h"
 #include "llvm/LineEditor/LineEditor.h"
-#include "llvm/Support/CommandLine.h"
+#include "llvm/Option/OptionsStruct.h"
+#include "llvm/Support/FileSystem.h"
 #include "llvm/Support/ManagedStatic.h" // llvm_shutdown
+#include "llvm/Support/Path.h"
 #include "llvm/Support/Signals.h"
 #include "llvm/Support/TargetSelect.h"
+#include "llvm/Support/VirtualFileSystem.h"
 #include "llvm/Support/raw_ostream.h"
 #include "llvm/TargetParser/Host.h"
+#include "llvm/TargetParser/Triple.h"
 #include <optional>
 
-#include "llvm/ExecutionEngine/Orc/Debugging/DebuggerSupport.h"
+#include <string>
+#include <vector>
 
 // Disable LSan for this test.
 // FIXME: Re-enable once we can assume GCC 13.2 or higher.
@@ -44,50 +52,20 @@ LLVM_ATTRIBUTE_USED int __lsan_is_turned_off() { return 1; }
 
 #define DEBUG_TYPE "clang-repl"
 
-static llvm::cl::opt<bool> CudaEnabled("cuda", llvm::cl::Hidden);
-static llvm::cl::opt<std::string> CudaPath("cuda-path", llvm::cl::Hidden);
-static llvm::cl::opt<std::string> OffloadArch("offload-arch", llvm::cl::Hidden);
-static llvm::cl::OptionCategory OOPCategory("Out-of-process Execution Options");
-static llvm::cl::opt<std::string> SlabAllocateSizeString(
-    "slab-allocate",
-    llvm::cl::desc("Allocate from a slab of the given size "
-                   "(allowable suffixes: Kb, Mb, Gb. default = "
-                   "Kb)"),
-    llvm::cl::init(""), llvm::cl::cat(OOPCategory));
-static llvm::cl::opt<std::string>
-    OOPExecutor("oop-executor",
-                llvm::cl::desc("Launch an out-of-process executor to run code"),
-                llvm::cl::init(""), llvm::cl::ValueOptional,
-                llvm::cl::cat(OOPCategory));
-static llvm::cl::opt<std::string> OOPExecutorConnect(
-    "oop-executor-connect",
-    llvm::cl::desc(
-        "Connect to an out-of-process executor through a TCP socket"),
-    llvm::cl::value_desc("<hostname>:<port>"));
-static llvm::cl::opt<std::string>
-    OrcRuntimePath("orc-runtime", llvm::cl::desc("Path to the ORC runtime"),
-                   llvm::cl::init(""), llvm::cl::ValueOptional,
-                   llvm::cl::cat(OOPCategory));
-static llvm::cl::opt<bool> UseSharedMemory(
-    "use-shared-memory",
-    llvm::cl::desc("Use shared memory to transfer generated code and data"),
-    llvm::cl::init(false), llvm::cl::cat(OOPCategory));
-static llvm::cl::list<std::string>
-    ClangArgs("Xcc",
-              llvm::cl::desc("Argument to pass to the CompilerInvocation"),
-              llvm::cl::CommaSeparated);
-static llvm::cl::opt<bool> OptHostSupportsJit("host-supports-jit",
-                                              llvm::cl::Hidden);
-static llvm::cl::list<std::string> OptInputs(llvm::cl::Positional,
-                                             llvm::cl::desc("[code to run]"));
+#define OPTIONS_STRUCT_DECL
+#define OPTIONS_STRUCT_DEFS
+#include "Opts.inc"
 
-static llvm::Error sanitizeOopArguments(const char *ArgV0) {
+static std::string OOPExecutor;
+
+static llvm::Error sanitizeOopArguments(const ClangReplOptions &Opts,
+                                        const char *ArgV0) {
+  bool HasOOPExecutor = Opts.oop_executor.has_value();
+  bool HasOOPExecutorConnect = !Opts.oop_executor_connect.empty();
   // Only one of -oop-executor and -oop-executor-connect can be used.
-  if (!!OOPExecutor.getNumOccurrences() &&
-      !!OOPExecutorConnect.getNumOccurrences())
+  if (HasOOPExecutor && HasOOPExecutorConnect)
     return llvm::make_error<llvm::StringError>(
-        "Only one of -" + OOPExecutor.ArgStr + " and -" +
-            OOPExecutorConnect.ArgStr + " can be specified",
+        "Only one of -oop-executor and -oop-executor-connect can be specified",
         llvm::inconvertibleErrorCode());
 
   llvm::Triple SystemTriple(llvm::sys::getProcessTriple());
@@ -95,48 +73,32 @@ static llvm::Error sanitizeOopArguments(const char *ArgV0) {
   // non-Unix platforms.
   if ((!SystemTriple.isOSBinFormatELF() &&
        !SystemTriple.isOSBinFormatMachO()) &&
-      (OOPExecutor.getNumOccurrences() ||
-       OOPExecutorConnect.getNumOccurrences()))
+      (HasOOPExecutor || HasOOPExecutorConnect))
     return llvm::make_error<llvm::StringError>(
-        "Out-of-process execution is only supported on Unix platforms",
+        SystemTriple.isOSEmscripten()
+            ? "Out-of-process execution is not supported by the WebAssembly "
+              "executor"
+            : "Out-of-process execution is only supported on Unix platforms",
         llvm::inconvertibleErrorCode());
 
   // If -slab-allocate is passed, check that we're not trying to use it in
   // -oop-executor or -oop-executor-connect mode.
   //
   // FIXME: Remove once we enable remote slab allocation.
-  if (SlabAllocateSizeString != "") {
-    if (OOPExecutor.getNumOccurrences() ||
-        OOPExecutorConnect.getNumOccurrences())
+  if (!Opts.slab_allocate.empty()) {
+    if (HasOOPExecutor || HasOOPExecutorConnect)
       return llvm::make_error<llvm::StringError>(
           "-slab-allocate cannot be used with -oop-executor or "
           "-oop-executor-connect",
           llvm::inconvertibleErrorCode());
   }
 
-  // Out-of-process executors require the ORC runtime.
-  if (OrcRuntimePath.empty() && (OOPExecutor.getNumOccurrences() ||
-                                 OOPExecutorConnect.getNumOccurrences())) {
-    llvm::SmallString<256> BasePath(llvm::sys::fs::getMainExecutable(
-        ArgV0, reinterpret_cast<void *>(&sanitizeOopArguments)));
-    llvm::sys::path::remove_filename(BasePath); // Remove clang-repl filename.
-    llvm::sys::path::remove_filename(BasePath); // Remove ./bin directory.
-    llvm::sys::path::append(BasePath, CLANG_INSTALL_LIBDIR_BASENAME, "clang",
-                            CLANG_VERSION_MAJOR_STRING);
-    if (SystemTriple.isOSBinFormatELF())
-      OrcRuntimePath =
-          BasePath.str().str() + "/lib/x86_64-unknown-linux-gnu/liborc_rt.a";
-    else if (SystemTriple.isOSBinFormatMachO())
-      OrcRuntimePath = BasePath.str().str() + "/lib/darwin/liborc_rt_osx.a";
-    else
-      return llvm::make_error<llvm::StringError>(
-          "Out-of-process execution is not supported on non-unix platforms",
-          llvm::inconvertibleErrorCode());
-  }
+  // Out-of-process executors require the ORC runtime. ORC Runtime Path
+  // resolution is done in Interpreter.cpp.
 
   // If -oop-executor was used but no value was specified then use a sensible
   // default.
-  if (!!OOPExecutor.getNumOccurrences() && OOPExecutor.empty()) {
+  if (HasOOPExecutor && OOPExecutor.empty()) {
     llvm::SmallString<256> OOPExecutorPath(llvm::sys::fs::getMainExecutable(
         ArgV0, reinterpret_cast<void *>(&sanitizeOopArguments)));
     llvm::sys::path::remove_filename(OOPExecutorPath);
@@ -145,6 +107,30 @@ static llvm::Error sanitizeOopArguments(const char *ArgV0) {
   }
 
   return llvm::Error::success();
+}
+
+static llvm::Expected<unsigned> getSlabAllocSize(llvm::StringRef SizeString) {
+  SizeString = SizeString.trim();
+
+  uint64_t Units = 1024;
+
+  if (SizeString.ends_with_insensitive("kb"))
+    SizeString = SizeString.drop_back(2).rtrim();
+  else if (SizeString.ends_with_insensitive("mb")) {
+    Units = 1024 * 1024;
+    SizeString = SizeString.drop_back(2).rtrim();
+  } else if (SizeString.ends_with_insensitive("gb")) {
+    Units = 1024 * 1024 * 1024;
+    SizeString = SizeString.drop_back(2).rtrim();
+  } else if (SizeString.empty())
+    return 0;
+
+  uint64_t SlabSize = 0;
+  if (SizeString.getAsInteger(10, SlabSize))
+    return llvm::make_error<llvm::StringError>(
+        "Invalid numeric format for slab size", llvm::inconvertibleErrorCode());
+
+  return SlabSize * Units;
 }
 
 static void LLVMErrorHandler(void *UserData, const char *Message,
@@ -186,7 +172,7 @@ struct ReplListCompleter {
   clang::Interpreter &MainInterp;
   ReplListCompleter(clang::IncrementalCompilerBuilder &CB,
                     clang::Interpreter &Interp)
-      : CB(CB), MainInterp(Interp){};
+      : CB(CB), MainInterp(Interp) {};
 
   std::vector<llvm::LineEditor::Completion> operator()(llvm::StringRef Buffer,
                                                        size_t Pos) const;
@@ -242,13 +228,8 @@ int main(int argc, const char **argv) {
   llvm::sys::PrintStackTraceOnErrorSignal(argv[0]);
 
   ExitOnErr.setBanner("clang-repl: ");
-  llvm::cl::ParseCommandLineOptions(argc, argv);
-
   llvm::llvm_shutdown_obj Y; // Call llvm_shutdown() on exit.
 
-  std::vector<const char *> ClangArgv(ClangArgs.size());
-  std::transform(ClangArgs.begin(), ClangArgs.end(), ClangArgv.begin(),
-                 [](const std::string &s) -> const char * { return s.data(); });
   // Initialize all targets (required for device offloading)
   llvm::InitializeAllTargetInfos();
   llvm::InitializeAllTargets();
@@ -256,57 +237,102 @@ int main(int argc, const char **argv) {
   llvm::InitializeAllAsmPrinters();
   llvm::InitializeAllAsmParsers();
 
-  if (OptHostSupportsJit) {
-    auto J = llvm::orc::LLJITBuilder().create();
-    if (J)
-      llvm::outs() << "true\n";
-    else {
-      llvm::consumeError(J.takeError());
-      llvm::outs() << "false\n";
-    }
+  llvm::BumpPtrAllocator Alloc;
+  llvm::StringSaver Saver(Alloc);
+  ClangReplOptions Opts;
+  llvm::SmallVector<llvm::StringRef> OptInputs;
+  ExitOnErr(llvm::opt::parseToolArgs(Opts, argc, argv, Alloc, OptInputs));
+  if (Opts.help || Opts.help_hidden) {
+    ClangReplOptions::optTable().printHelp(llvm::outs(),
+                                           "clang-repl [options] [code to run]",
+                                           "Clang REPL", Opts.help_hidden);
     return 0;
   }
+
+  std::vector<const char *> ClangArgv;
+  for (llvm::StringRef Arg : Opts.Xcc)
+    ClangArgv.push_back(Saver.save(Arg).data());
+  for (llvm::StringRef Arg : Opts.mllvm) {
+    ClangArgv.push_back("-mllvm");
+    ClangArgv.push_back(Saver.save(Arg).data());
+  }
+
+  auto IEB = clang::IncrementalExecutorBuilder::createDefault();
+  if (Opts.host_supports_jit) {
+    llvm::outs() << (IEB->supportsJIT() ? "true\n" : "false\n");
+    return 0;
+  } else if (Opts.host_jit_triple) {
+    auto T = ExitOnErr(IEB->getHostJITTriple());
+    llvm::outs() << T.normalize() << '\n';
+    return 0;
+  }
+
+  OOPExecutor = Opts.oop_executor.value_or("").str();
+  ExitOnErr(sanitizeOopArguments(Opts, argv[0]));
 
   clang::IncrementalCompilerBuilder CB;
   CB.SetCompilerArgs(ClangArgv);
 
+  auto SizeOrErr = getSlabAllocSize(Opts.slab_allocate);
+  if (!SizeOrErr) {
+    llvm::logAllUnhandledErrors(SizeOrErr.takeError(), llvm::errs(), "error: ");
+    return EXIT_FAILURE;
+  }
+
+  clang::IncrementalExecutorBuilder::Options ExecutorOpts;
+  ExecutorOpts.IsOutOfProcess =
+      !OOPExecutor.empty() || !Opts.oop_executor_connect.empty();
+  ExecutorOpts.ExecutorPath = OOPExecutor;
+  ExecutorOpts.ExecutorConnect = Opts.oop_executor_connect.str();
+  ExecutorOpts.RuntimePath = Opts.orc_runtime.str();
+  ExecutorOpts.SlabAllocateSize = *SizeOrErr;
+  ExecutorOpts.UseSharedMemory = Opts.use_shared_memory;
+  ExitOnErr(IEB->configure(CB, ExecutorOpts));
+
+  // FIXME: Support both CUDA and HIP setups at the same time, for example with
+  // one interpreter per device language in a multi-interpreter setup.
+  bool UseHip = Opts.device == clang::OffloadType::HIP;
+  bool DeviceEnabled = Opts.device.has_value();
+
+  clang::OffloadType OffloadKind =
+      UseHip ? clang::OffloadType::HIP : clang::OffloadType::CUDA;
+  std::string DevicePath = (UseHip ? Opts.rocm_path : Opts.cuda_path).str();
+  llvm::StringRef DeviceOffloadArch = !Opts.offload_arch.empty()
+                                          ? Opts.offload_arch
+                                          : (UseHip ? "native" : "sm_35");
+
   std::unique_ptr<clang::CompilerInstance> DeviceCI;
-  if (CudaEnabled) {
-    if (!CudaPath.empty())
-      CB.SetCudaSDK(CudaPath);
 
-    if (OffloadArch.empty()) {
-      OffloadArch = "sm_35";
-    }
-    CB.SetOffloadArch(OffloadArch);
+  // Use the HIP runtime from the ROCm installation that the driver selected
+  // for the HIP compilation.
+  std::string HIPRuntimePath;
+  if (UseHip)
+    CB.SetDriverCompilationCallback(
+        [&HIPRuntimePath](const clang::driver::Compilation &C) -> llvm::Error {
+          if (!C.hasOffloadToolChain<clang::driver::Action::OFK_HIP>())
+            return llvm::Error::success();
+          clang::driver::RocmInstallationDetector Rocm(
+              C.getDriver(), C.getDefaultToolChain().getTriple(), C.getArgs());
+          if (!Rocm.hasHIPRuntime())
+            return llvm::Error::success();
+          llvm::SmallString<256> Path(Rocm.getLibPath());
+          llvm::sys::path::append(Path, "libamdhip64.so");
+          if (C.getDriver().getVFS().exists(Path))
+            HIPRuntimePath = std::string(Path);
+          return llvm::Error::success();
+        });
 
-    DeviceCI = ExitOnErr(CB.CreateCudaDevice());
-  }
-
-  ExitOnErr(sanitizeOopArguments(argv[0]));
-
-  std::unique_ptr<llvm::orc::ExecutorProcessControl> EPC;
-  if (OOPExecutor.getNumOccurrences()) {
-    // Launch an out-of-process executor locally in a child process.
-    EPC = ExitOnErr(
-        launchExecutor(OOPExecutor, UseSharedMemory, SlabAllocateSizeString));
-  } else if (OOPExecutorConnect.getNumOccurrences()) {
-    EPC = ExitOnErr(connectTCPSocket(OOPExecutorConnect, UseSharedMemory,
-                                     SlabAllocateSizeString));
-  }
-
-  std::unique_ptr<llvm::orc::LLJITBuilder> JB;
-  if (EPC) {
-    CB.SetTargetTriple(EPC->getTargetTriple().getTriple());
-    JB = ExitOnErr(
-        clang::Interpreter::createLLJITBuilder(std::move(EPC), OrcRuntimePath));
+  if (DeviceEnabled) {
+    CB.SetDeviceSDK(DevicePath);
+    CB.SetOffloadArch(DeviceOffloadArch);
+    DeviceCI = ExitOnErr(CB.CreateDevice(OffloadKind));
   }
 
   // FIXME: Investigate if we could use runToolOnCodeWithArgs from tooling. It
   // can replace the boilerplate code for creation of the compiler instance.
   std::unique_ptr<clang::CompilerInstance> CI;
-  if (CudaEnabled) {
-    CI = ExitOnErr(CB.CreateCudaHost());
+  if (DeviceEnabled) {
+    CI = ExitOnErr(CB.CreateHost(OffloadKind));
   } else {
     CI = ExitOnErr(CB.CreateCpp());
   }
@@ -318,30 +344,30 @@ int main(int argc, const char **argv) {
 
   // Load any requested plugins.
   CI->LoadRequestedPlugins();
-  if (CudaEnabled)
+  if (DeviceEnabled)
     DeviceCI->LoadRequestedPlugins();
 
   std::unique_ptr<clang::Interpreter> Interp;
 
-  if (CudaEnabled) {
-    Interp = ExitOnErr(
-        clang::Interpreter::createWithCUDA(std::move(CI), std::move(DeviceCI)));
+  if (DeviceEnabled) {
+    Interp = ExitOnErr(clang::Interpreter::createWithDevice(
+        std::move(CI), std::move(DeviceCI), OffloadKind));
 
-    if (CudaPath.empty()) {
-      ExitOnErr(Interp->LoadDynamicLibrary("libcudart.so"));
-    } else {
-      auto CudaRuntimeLibPath = CudaPath + "/lib/libcudart.so";
-      ExitOnErr(Interp->LoadDynamicLibrary(CudaRuntimeLibPath.c_str()));
-    }
-  } else if (JB) {
+    const char *RuntimeLib = UseHip ? "libamdhip64.so" : "libcudart.so";
+    std::string RuntimeLibPath = RuntimeLib;
+    if (UseHip && !HIPRuntimePath.empty())
+      RuntimeLibPath = HIPRuntimePath;
+    else if (!DevicePath.empty())
+      RuntimeLibPath = DevicePath + "/lib/" + RuntimeLib;
+    ExitOnErr(Interp->LoadDynamicLibrary(RuntimeLibPath.c_str()));
+  } else {
     Interp =
-        ExitOnErr(clang::Interpreter::create(std::move(CI), std::move(JB)));
-  } else
-    Interp = ExitOnErr(clang::Interpreter::create(std::move(CI)));
+        ExitOnErr(clang::Interpreter::create(std::move(CI), std::move(IEB)));
+  }
 
   bool HasError = false;
 
-  for (const std::string &input : OptInputs) {
+  for (llvm::StringRef input : OptInputs) {
     if (auto Err = Interp->ParseAndExecute(input)) {
       llvm::logAllUnhandledErrors(std::move(Err), llvm::errs(), "error: ");
       HasError = true;
@@ -349,7 +375,7 @@ int main(int argc, const char **argv) {
   }
 
   if (OptInputs.empty()) {
-    llvm::LineEditor LE("clang-repl");
+    llvm::LineEditor LE("clang-repl", Opts.history_file);
     std::string Input;
     LE.setListCompleter(ReplListCompleter(CB, *Interp));
     while (std::optional<std::string> Line = LE.readLine()) {

@@ -10,18 +10,17 @@
 #include "mlir/Conversion/ConvertToLLVM/ToLLVMInterface.h"
 #include "mlir/Conversion/ConvertToLLVM/ToLLVMPass.h"
 #include "mlir/Conversion/LLVMCommon/TypeConverter.h"
-#include "mlir/Dialect/LLVMIR/LLVMDialect.h"
+#include "mlir/Dialect/LLVMIR/LLVMDialectDecl.h"
 #include "mlir/IR/PatternMatch.h"
 #include "mlir/Rewrite/FrozenRewritePatternSet.h"
 #include "mlir/Transforms/DialectConversion.h"
+#include "llvm/Support/DebugLog.h"
 #include <memory>
 
 #define DEBUG_TYPE "convert-to-llvm"
 
-namespace mlir {
 #define GEN_PASS_DEF_CONVERTTOLLVMPASS
 #include "mlir/Conversion/Passes.h.inc"
-} // namespace mlir
 
 using namespace mlir;
 
@@ -79,13 +78,11 @@ public:
 
   void apply(MLIRContext *context,
              MutableArrayRef<Dialect *> dialects) const final {
-    LLVM_DEBUG(llvm::dbgs() << "Convert to LLVM extension load\n");
-    for (Dialect *dialect : dialects) {
-      auto *iface = dyn_cast<ConvertToLLVMPatternInterface>(dialect);
-      if (!iface)
-        continue;
-      LLVM_DEBUG(llvm::dbgs() << "Convert to LLVM found dialect interface for "
-                              << dialect->getNamespace() << "\n");
+    LDBG() << "Convert to LLVM extension load";
+    for (auto *iface :
+         llvm::make_isa_range<ConvertToLLVMPatternInterface>(dialects)) {
+      LDBG() << "Convert to LLVM found dialect interface for "
+             << iface->getDialect()->getNamespace();
       iface->loadDependentDialects(context);
     }
   }
@@ -173,7 +170,9 @@ struct DynamicConvertToLLVM : public ConvertToLLVMPassInterface {
     target.addLegalDialect<LLVM::LLVMDialect>();
     // Get the data layout analysis.
     const auto &dlAnalysis = manager.getAnalysis<DataLayoutAnalysis>();
-    LLVMTypeConverter typeConverter(context, &dlAnalysis);
+    const DataLayout &dl = dlAnalysis.getAtOrAbove(op);
+    LowerToLLVMOptions options(context, dl);
+    LLVMTypeConverter typeConverter(context, options, &dlAnalysis);
 
     // Configure the conversion with dialect level interfaces.
     for (ConvertToLLVMPatternInterface *iface : *interfaces)
@@ -270,14 +269,12 @@ LogicalResult ConvertToLLVMPassInterface::visitInterfaces(
   } else {
     // Normal mode: Populate all patterns from all dialects that implement the
     // interface.
-    for (Dialect *dialect : context->getLoadedDialects()) {
-      // First time we encounter this dialect: if it implements the interface,
-      // let's populate patterns !
-      auto *iface = dyn_cast<ConvertToLLVMPatternInterface>(dialect);
-      if (!iface)
-        continue;
+    // First time we encounter this dialect: if it implements the interface,
+    // let's populate patterns !
+    std::vector<Dialect *> dialects = context->getLoadedDialects();
+    for (auto *iface :
+         llvm::make_isa_range<ConvertToLLVMPatternInterface>(dialects))
       visitor(iface);
-    }
   }
   return success();
 }

@@ -402,12 +402,10 @@ define i32 @ctlz_i32_zero_test(i32 %n) {
 define i64 @ctlz_i64_zero_test(i64 %n) nounwind {
 ; X86-NOCMOV-LABEL: ctlz_i64_zero_test:
 ; X86-NOCMOV:       # %bb.0:
-; X86-NOCMOV-NEXT:    pushl %esi
 ; X86-NOCMOV-NEXT:    movl {{[0-9]+}}(%esp), %eax
 ; X86-NOCMOV-NEXT:    movl {{[0-9]+}}(%esp), %ecx
-; X86-NOCMOV-NEXT:    xorl %edx, %edx
-; X86-NOCMOV-NEXT:    movl %ecx, %esi
-; X86-NOCMOV-NEXT:    orl %eax, %esi
+; X86-NOCMOV-NEXT:    movl %ecx, %edx
+; X86-NOCMOV-NEXT:    orl %eax, %edx
 ; X86-NOCMOV-NEXT:    je .LBB7_1
 ; X86-NOCMOV-NEXT:  # %bb.2: # %cond.false
 ; X86-NOCMOV-NEXT:    testl %eax, %eax
@@ -416,16 +414,16 @@ define i64 @ctlz_i64_zero_test(i64 %n) nounwind {
 ; X86-NOCMOV-NEXT:    bsrl %ecx, %eax
 ; X86-NOCMOV-NEXT:    xorl $31, %eax
 ; X86-NOCMOV-NEXT:    orl $32, %eax
-; X86-NOCMOV-NEXT:    popl %esi
+; X86-NOCMOV-NEXT:    xorl %edx, %edx
 ; X86-NOCMOV-NEXT:    retl
 ; X86-NOCMOV-NEXT:  .LBB7_1:
 ; X86-NOCMOV-NEXT:    movl $64, %eax
-; X86-NOCMOV-NEXT:    popl %esi
+; X86-NOCMOV-NEXT:    xorl %edx, %edx
 ; X86-NOCMOV-NEXT:    retl
 ; X86-NOCMOV-NEXT:  .LBB7_3:
 ; X86-NOCMOV-NEXT:    bsrl %eax, %eax
 ; X86-NOCMOV-NEXT:    xorl $31, %eax
-; X86-NOCMOV-NEXT:    popl %esi
+; X86-NOCMOV-NEXT:    xorl %edx, %edx
 ; X86-NOCMOV-NEXT:    retl
 ;
 ; X86-CMOV-LABEL: ctlz_i64_zero_test:
@@ -670,8 +668,7 @@ define i8 @ctlz_i8_knownbits(i8 %x)  {
 ; X86-CLZ-LABEL: ctlz_i8_knownbits:
 ; X86-CLZ:       # %bb.0:
 ; X86-CLZ-NEXT:    movzbl {{[0-9]+}}(%esp), %eax
-; X86-CLZ-NEXT:    orb $64, %al
-; X86-CLZ-NEXT:    movzbl %al, %eax
+; X86-CLZ-NEXT:    orl $64, %eax
 ; X86-CLZ-NEXT:    shll $24, %eax
 ; X86-CLZ-NEXT:    lzcntl %eax, %eax
 ; X86-CLZ-NEXT:    # kill: def $al killed $al killed $eax
@@ -679,27 +676,24 @@ define i8 @ctlz_i8_knownbits(i8 %x)  {
 ;
 ; X64-CLZ-LABEL: ctlz_i8_knownbits:
 ; X64-CLZ:       # %bb.0:
-; X64-CLZ-NEXT:    orb $64, %dil
-; X64-CLZ-NEXT:    movzbl %dil, %eax
-; X64-CLZ-NEXT:    shll $24, %eax
-; X64-CLZ-NEXT:    lzcntl %eax, %eax
+; X64-CLZ-NEXT:    orl $64, %edi
+; X64-CLZ-NEXT:    shll $24, %edi
+; X64-CLZ-NEXT:    lzcntl %edi, %eax
 ; X64-CLZ-NEXT:    # kill: def $al killed $al killed $eax
 ; X64-CLZ-NEXT:    retq
 ;
 ; X64-FASTLZCNT-LABEL: ctlz_i8_knownbits:
 ; X64-FASTLZCNT:       # %bb.0:
-; X64-FASTLZCNT-NEXT:    orb $64, %dil
-; X64-FASTLZCNT-NEXT:    movzbl %dil, %eax
-; X64-FASTLZCNT-NEXT:    shll $24, %eax
-; X64-FASTLZCNT-NEXT:    lzcntl %eax, %eax
+; X64-FASTLZCNT-NEXT:    orl $64, %edi
+; X64-FASTLZCNT-NEXT:    shll $24, %edi
+; X64-FASTLZCNT-NEXT:    lzcntl %edi, %eax
 ; X64-FASTLZCNT-NEXT:    # kill: def $al killed $al killed $eax
 ; X64-FASTLZCNT-NEXT:    retq
 ;
 ; X86-FASTLZCNT-LABEL: ctlz_i8_knownbits:
 ; X86-FASTLZCNT:       # %bb.0:
 ; X86-FASTLZCNT-NEXT:    movzbl {{[0-9]+}}(%esp), %eax
-; X86-FASTLZCNT-NEXT:    orb $64, %al
-; X86-FASTLZCNT-NEXT:    movzbl %al, %eax
+; X86-FASTLZCNT-NEXT:    orl $64, %eax
 ; X86-FASTLZCNT-NEXT:    shll $24, %eax
 ; X86-FASTLZCNT-NEXT:    lzcntl %eax, %eax
 ; X86-FASTLZCNT-NEXT:    # kill: def $al killed $al killed $eax

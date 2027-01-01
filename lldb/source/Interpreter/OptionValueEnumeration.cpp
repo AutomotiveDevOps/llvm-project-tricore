@@ -8,7 +8,9 @@
 
 #include "lldb/Interpreter/OptionValueEnumeration.h"
 
+#include "lldb/Interpreter/OptionValue.h"
 #include "lldb/Utility/StringList.h"
+#include "llvm/ADT/STLExtras.h"
 
 using namespace lldb;
 using namespace lldb_private;
@@ -19,6 +21,16 @@ OptionValueEnumeration::OptionValueEnumeration(
   SetEnumerations(enumerators);
 }
 
+void OptionValueEnumeration::DumpEnum(Stream &strm, enum_type value) {
+  for (llvm::StringRef name : GetSortedNames())
+    if (m_enumerations.find(name)->second.value == value) {
+      strm.PutCString(name);
+      return;
+    }
+
+  strm.Printf("%" PRIu64, (uint64_t)value);
+}
+
 void OptionValueEnumeration::DumpValue(const ExecutionContext *exe_ctx,
                                        Stream &strm, uint32_t dump_mask) {
   if (dump_mask & eDumpOptionType)
@@ -26,22 +38,20 @@ void OptionValueEnumeration::DumpValue(const ExecutionContext *exe_ctx,
   if (dump_mask & eDumpOptionValue) {
     if (dump_mask & eDumpOptionType)
       strm.PutCString(" = ");
-    const size_t count = m_enumerations.GetSize();
-    for (size_t i = 0; i < count; ++i) {
-      if (m_enumerations.GetValueAtIndexUnchecked(i).value == m_current_value) {
-        strm.PutCString(m_enumerations.GetCStringAtIndex(i).GetStringRef());
-        return;
-      }
+    DumpEnum(strm, m_current_value);
+    if (dump_mask & eDumpOptionDefaultValue &&
+        m_current_value != m_default_value) {
+      DefaultValueFormat label(strm);
+      DumpEnum(strm, m_default_value);
     }
-    strm.Printf("%" PRIu64, (uint64_t)m_current_value);
   }
 }
 
 llvm::json::Value
 OptionValueEnumeration::ToJSON(const ExecutionContext *exe_ctx) const {
-  for (const auto &enums : m_enumerations) {
-    if (enums.value.value == m_current_value)
-      return enums.cstring.GetStringRef();
+  for (llvm::StringRef name : GetSortedNames()) {
+    if (m_enumerations.find(name)->second.value == m_current_value)
+      return name;
   }
 
   return std::to_string(static_cast<uint64_t>(m_current_value));
@@ -58,23 +68,18 @@ Status OptionValueEnumeration::SetValueFromString(llvm::StringRef value,
 
   case eVarSetOperationReplace:
   case eVarSetOperationAssign: {
-    ConstString const_enumerator_name(value.trim());
-    const EnumerationMapEntry *enumerator_entry =
-        m_enumerations.FindFirstValueForName(const_enumerator_name);
-    if (enumerator_entry) {
-      m_current_value = enumerator_entry->value.value;
+    auto enumerator_it = m_enumerations.find(value.trim());
+    if (enumerator_it != m_enumerations.end()) {
+      m_current_value = enumerator_it->second.value;
       NotifyValueChanged();
     } else {
       StreamString error_strm;
-      error_strm.Printf("invalid enumeration value '%s'", value.str().c_str());
-      const size_t count = m_enumerations.GetSize();
-      if (count) {
-        error_strm.Printf(", valid values are: %s",
-                          m_enumerations.GetCStringAtIndex(0).GetCString());
-        for (size_t i = 1; i < count; ++i) {
-          error_strm.Printf(", %s",
-                            m_enumerations.GetCStringAtIndex(i).GetCString());
-        }
+      error_strm.Format("invalid enumeration value '{0}'", value);
+      llvm::SmallVector<llvm::StringRef> names = GetSortedNames();
+      if (!names.empty()) {
+        error_strm.Format(", valid values are: {0}", names[0]);
+        for (llvm::StringRef name : llvm::ArrayRef(names).drop_front())
+          error_strm.Format(", {0}", name);
       }
       error = Status(error_strm.GetString().str());
     }
@@ -94,27 +99,28 @@ Status OptionValueEnumeration::SetValueFromString(llvm::StringRef value,
 
 void OptionValueEnumeration::SetEnumerations(
     const OptionEnumValues &enumerators) {
-  m_enumerations.Clear();
+  m_enumerations.clear();
 
-  for (const auto &enumerator : enumerators) {
-    ConstString const_enumerator_name(enumerator.string_value);
-    EnumeratorInfo enumerator_info = {enumerator.value, enumerator.usage};
-    m_enumerations.Append(const_enumerator_name, enumerator_info);
-  }
+  for (const auto &enumerator : enumerators)
+    m_enumerations.try_emplace(
+        enumerator.string_value,
+        EnumeratorInfo{enumerator.value, enumerator.usage});
+}
 
-  m_enumerations.Sort();
+llvm::SmallVector<llvm::StringRef>
+OptionValueEnumeration::GetSortedNames() const {
+  llvm::SmallVector<llvm::StringRef> names(m_enumerations.keys());
+  llvm::sort(names);
+  return names;
 }
 
 void OptionValueEnumeration::AutoComplete(CommandInterpreter &interpreter,
                                           CompletionRequest &request) {
-  const uint32_t num_enumerators = m_enumerations.GetSize();
-  if (!request.GetCursorArgumentPrefix().empty()) {
-    for (size_t i = 0; i < num_enumerators; ++i) {
-      llvm::StringRef name = m_enumerations.GetCStringAtIndex(i).GetStringRef();
+  const bool has_prefix = !request.GetCursorArgumentPrefix().empty();
+  for (llvm::StringRef name : GetSortedNames()) {
+    if (has_prefix)
       request.TryCompleteCurrentArg(name);
-    }
-    return;
+    else
+      request.AddCompletion(name);
   }
-  for (size_t i = 0; i < num_enumerators; ++i)
-    request.AddCompletion(m_enumerations.GetCStringAtIndex(i).GetStringRef());
 }

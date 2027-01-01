@@ -53,7 +53,36 @@
 // RUN: lldb-test symbols --find=function --name=Struct::overloaded_method --function-flags=base %t.exe \
 // RUN:     | FileCheck %s --check-prefix=FIND-OVERLOAD-BASE
 
+// RUN: lldb-test symbols --find=function --name=inlined_fn --function-flags=full %t.exe \
+// RUN:     | FileCheck %s --check-prefix=FIND-INLINED
+// RUN: lldb-test symbols --find=function --name=inlined_fn --function-flags=base %t.exe \
+// RUN:     | FileCheck %s --check-prefix=FIND-INLINED
+// RUN: lldb-test symbols --find=function --name=inlined_fn --function-flags=method %t.exe \
+// RUN:     | FileCheck %s --check-prefix=FIND-NO-FUNCTION
+
+// RUN: lldb-test symbols --find=function --name=nested_inlined_fn --function-flags=full %t.exe \
+// RUN:     | FileCheck %s --check-prefix=FIND-NESTED-INLINED
+// RUN: lldb-test symbols --find=function --name=nested_inlined_fn --function-flags=base %t.exe \
+// RUN:     | FileCheck %s --check-prefix=FIND-NESTED-INLINED
+
+// RUN: lldb-test symbols --find=function --name=Struct::inlined_method --function-flags=full %t.exe \
+// RUN:     | FileCheck %s --check-prefix=FIND-INLINED-METHOD
+// RUN: lldb-test symbols --find=function --name=inlined_method --function-flags=method %t.exe \
+// RUN:     | FileCheck %s --check-prefix=FIND-INLINED-METHOD
+
+__attribute__((always_inline)) static int nested_inlined_fn(int x) {
+  return x + 1;
+}
+
+__attribute__((always_inline)) static int inlined_fn(int x) {
+  return nested_inlined_fn(x) * 2;
+}
+
 struct Struct {
+  __attribute__((always_inline)) int inlined_method(int x) {
+    return x + 7;
+  }
+
   int simple_method() {
     return 1;
   }
@@ -114,13 +143,27 @@ int main(int argc, char **argv) {
   return static_fn() + varargs_fn(argc, argc) + s.simple_method() +
   Struct::static_method() + s.virtual_method() + s.overloaded_method() + 
   Class::overloaded_method(false) + c.overloaded_method(1) + c.overloaded_method() 
-  + overloaded_method() + overloaded_method(1);
+  + overloaded_method() + overloaded_method(1) + inlined_fn(argc) +
+  s.inlined_method(argc);
 }
 
 // FIND-MAIN:      Function: id = {{.*}}, name = "main"
 // FIND-MAIN-NEXT: FuncType: id = {{.*}}, compiler_type = "int (int, char **)"
 
 // FIND-NO-FUNCTION: Found 0 functions
+
+// FIND-INLINED:      Function: id = {{.*}}, name = "main"
+// FIND-INLINED:      id = {{.*}}, range = {{.*}}, name = "inlined_fn"
+// FIND-INLINED-NOT:  Function:
+
+// FIND-NESTED-INLINED:      Function: id = {{.*}}, name = "main"
+// FIND-NESTED-INLINED:      id = {{.*}}, range = {{.*}}, name = "inlined_fn"
+// FIND-NESTED-INLINED-NEXT: id = {{.*}}, range = {{.*}}, name = "nested_inlined_fn"
+// FIND-NESTED-INLINED-NOT:  Function:
+
+// FIND-INLINED-METHOD:      Function: id = {{.*}}, name = "main"
+// FIND-INLINED-METHOD:      id = {{.*}}, range = {{.*}}, name = "Struct::inlined_method"
+// FIND-INLINED-METHOD-NOT:  Function:
 
 // FIND-STATIC:      Function: id = {{.*}}, name = "{{.*}}static_fn{{.*}}"
 // FIND-STATIC-NEXT: FuncType: id = {{.*}}, compiler_type = "int (void)"
@@ -148,11 +191,12 @@ int main(int argc, char **argv) {
 // FIND-OVERLOAD-BASE-DAG: FuncType: id = {{.*}}, compiler_type = "int (void)"
 // FIND-OVERLOAD-BASE-DAG: FuncType: id = {{.*}}, compiler_type = "int (char)"
 // FIND-OVERLOAD-BASE-DAG: FuncType: id = {{.*}}, compiler_type = "int (char, int, ...)"
-// FIND-OVERLOAD-BASE-DAG: Function: id = {{.*}}, name = "Class::overloaded_method"
+// FIND-OVERLOAD-BASE-DAG: Function: id = {{.*}}, name = "int Class::overloaded_method(bool)"
 // FIND-OVERLOAD-BASE-DAG: FuncType: id = {{.*}}, compiler_type = "_Bool (void)"
 // FIND-OVERLOAD-BASE-DAG: FuncType: id = {{.*}}, compiler_type = "_Bool (int)"
 // FIND-OVERLOAD-BASE-DAG: FuncType: id = {{.*}}, compiler_type = "int (_Bool)"
-// FIND-OVERLOAD-BASE-DAG: Function: id = {{.*}}, name = "overloaded_method"
+// FIND-OVERLOAD-BASE-DAG: Function: id = {{.*}}, name = "char overloaded_method(void)"
+// FIND-OVERLOAD-BASE-DAG: Function: id = {{.*}}, name = "char overloaded_method(int)"
 // FIND-OVERLOAD-BASE-DAG: FuncType: id = {{.*}}, compiler_type = "char (void)"
 // FIND-OVERLOAD-BASE-DAG: FuncType: id = {{.*}}, compiler_type = "char (int)"
 
@@ -160,6 +204,6 @@ int main(int argc, char **argv) {
 // FIND-OVERLOAD-METHOD-DAG: Function: id = {{.*}}, name = "{{.*}}Struct::overloaded_method{{.*}}"
 // FIND-OVERLOAD-METHOD-DAG: FuncType: id = {{.*}}, compiler_type = "int (void)"
 // FIND-OVERLOAD-METHOD-DAG: FuncType: id = {{.*}}, compiler_type = "int (char)"
-// FIND-OVERLOAD-METHOD-DAG: Function: id = {{.*}}, name = "Class::overloaded_method"
+// FIND-OVERLOAD-METHOD-DAG: Function: id = {{.*}}, name = "bool Class::overloaded_method(void)"
 // FIND-OVERLOAD-METHOD-DAG: FuncType: id = {{.*}}, compiler_type = "_Bool (void)"
 // FIND-OVERLOAD-METHOD-DAG: FuncType: id = {{.*}}, compiler_type = "_Bool (int)"

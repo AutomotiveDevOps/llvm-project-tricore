@@ -12,6 +12,7 @@
 #include "mlir/Dialect/Arith/IR/Arith.h"
 #include "mlir/Dialect/MemRef/IR/MemRef.h"
 #include "mlir/Dialect/Tensor/IR/Tensor.h"
+#include "mlir/Dialect/UB/IR/UBOps.h"
 #include "mlir/Dialect/Utils/IndexingUtils.h"
 #include "mlir/Dialect/Vector/IR/VectorOps.h"
 #include "mlir/IR/BuiltinAttributes.h"
@@ -130,17 +131,6 @@ inline auto getDims(VectorType vType) {
   return llvm::zip_equal(vType.getShape(), vType.getScalableDims());
 }
 
-/// A wrapper for getMixedSizes for vector.transfer_read and
-/// vector.transfer_write Ops (for source and destination, respectively).
-///
-/// Tensor and MemRef types implement their own, very similar version of
-/// getMixedSizes. This method will call the appropriate version (depending on
-/// `hasTensorSemantics`). It will also automatically extract the operand for
-/// which to call it on (source for "read" and destination for "write" ops).
-SmallVector<OpFoldResult> getMixedSizesXfer(bool hasTensorSemantics,
-                                            Operation *xfer,
-                                            RewriterBase &rewriter);
-
 /// A pattern for ops that implement `MaskableOpInterface` and that _might_ be
 /// masked (i.e. inside `vector.mask` Op region). In particular:
 ///   1. Matches `SourceOp` operation, Op.
@@ -206,6 +196,29 @@ public:
                             PatternRewriter &rewriter) const = 0;
 };
 
+/// Convenience wrapper for patterns that are only intended for default
+/// contractions, i.e. contractions for which the combining op is an ADD.
+///
+/// When using this wrapper, implement `matchAndRewriteAddContractOp` instead
+/// of plain `matchAndRewrite`.
+struct AddContractionOpRewritePattern : OpRewritePattern<ContractionOp> {
+  using OpRewritePattern<ContractionOp>::OpRewritePattern;
+  using Base = AddContractionOpRewritePattern;
+
+private:
+  LogicalResult matchAndRewrite(vector::ContractionOp sourceOp,
+                                PatternRewriter &rewriter) const final {
+    if (sourceOp.getKind() != vector::CombiningKind::ADD)
+      return rewriter.notifyMatchFailure(sourceOp, "expected ADD contraction");
+    return matchAndRewriteAddContractOp(sourceOp, rewriter);
+  }
+
+public:
+  virtual LogicalResult
+  matchAndRewriteAddContractOp(vector::ContractionOp contractOp,
+                               PatternRewriter &rewriter) const = 0;
+};
+
 /// Returns true if the input Vector type can be linearized.
 ///
 /// Linearization is meant in the sense of flattening vectors, e.g.:
@@ -218,17 +231,42 @@ bool isLinearizableVector(VectorType type);
 
 /// Creates a TransferReadOp from `source`.
 ///
-/// The shape of the vector to read is specified via `inputVectorSizes`. If the
-/// shape of the output vector differs from the shape of the value being read,
-/// masking is used to avoid out-of-bounds accesses. Set
-/// `useInBoundsInsteadOfMasking` to `true` to use the "in_bounds" attribute
-/// instead of explicit masks.
+/// The read is masked unless it is statically in bounds. The mask has a size
+/// of `dim - index` for each `source` dim that `permutationMap` selects (all
+/// dims without a map). Set `useInBoundsInsteadOfMasking` to `true` to use the
+/// "in_bounds" attribute instead of a mask.
 ///
-/// Note: all read offsets are set to 0.
+/// In that case, when `permutationMap` is provided the in_bounds attribute is
+/// inferred from it: dimension i is in-bounds when the map result is an
+/// AffineDimExpr pointing to a static memref dimension divisible by the vector
+/// size, or an AffineConstantExpr (broadcast). Custom `indices` must also be
+/// supplied in that case; if `indices` is empty, all offsets default to 0.
 Value createReadOrMaskedRead(OpBuilder &builder, Location loc, Value source,
-                             ArrayRef<int64_t> inputVectorSizes, Value padValue,
+                             const VectorType &vecToReadTy,
+                             std::optional<Value> padValue = std::nullopt,
+                             bool useInBoundsInsteadOfMasking = false,
+                             ArrayRef<Value> indices = {},
+                             AffineMap permutationMap = AffineMap());
+
+Value createReadOrMaskedRead(OpBuilder &builder, Location loc, Value source,
+                             ArrayRef<int64_t> inputVectorSizes,
+                             std::optional<Value> padValue = std::nullopt,
                              bool useInBoundsInsteadOfMasking = false,
                              ArrayRef<bool> inputScalableVecDims = {});
+
+/// Create a TransferWriteOp of `vecToStore` into `dest`.
+///
+/// The write is masked unless it is statically in bounds. Set
+/// `useInBoundsInsteadOfMasking` to `true` to use the "in_bounds" attribute
+/// instead of a mask.
+/// `writeIndices` specifies the offsets to use. If empty, all indices are set
+/// to 0. When `permutationMap` is provided, the in_bounds attribute is
+/// inferred from the map instead of the destination shape.
+Operation *createWriteOrMaskedWrite(OpBuilder &builder, Location loc,
+                                    Value vecToStore, Value dest,
+                                    SmallVector<Value> writeIndices = {},
+                                    bool useInBoundsInsteadOfMasking = false,
+                                    AffineMap permutationMap = AffineMap());
 
 /// Returns success if `inputVectorSizes` is a valid masking configuraion for
 /// given `shape`, i.e., it meets:
@@ -238,6 +276,28 @@ Value createReadOrMaskedRead(OpBuilder &builder, Location loc, Value source,
 ///      static sizes in `shape`.
 LogicalResult isValidMaskedInputVector(ArrayRef<int64_t> shape,
                                        ArrayRef<int64_t> inputVectorSizes);
+
+/// Generic utility for unrolling n-D vector operations to (n-1)-D operations.
+/// This handles the common pattern of:
+/// 1. Check if already 1-D. If so, return failure.
+/// 2. Check for scalable dimensions. If so, return failure.
+/// 3. Create poison initialized result.
+/// 4. Loop through the outermost dimension, execute the UnrollVectorOpFn to
+/// create sub vectors.
+/// 5. Insert the sub vectors back into the final vector.
+/// 6. Replace the original op with the new result.
+using UnrollVectorOpFn =
+    function_ref<Value(PatternRewriter &, Location, VectorType, int64_t)>;
+
+LogicalResult unrollVectorOp(Operation *op, PatternRewriter &rewriter,
+                             UnrollVectorOpFn unrollFn);
+
+/// Generic utility for unrolling values of type vector<NxAxBx...>
+/// to N values of type vector<AxBx...> using vector.extract. If the input
+/// is rank-1 or has leading scalable dimension, failure is returned.
+FailureOr<SmallVector<Value>> unrollVectorValue(TypedValue<VectorType>,
+                                                RewriterBase &);
+
 } // namespace vector
 
 /// Constructs a permutation map of invariant memref indices to vector

@@ -67,6 +67,10 @@ static bool canParameterizeCallOperand(const CallBase *CI, unsigned OpIdx) {
     // because we cannot add another ptrauth bundle to the call instruction.
     if (CI->getOperandBundle(LLVMContext::OB_ptrauth).has_value())
       return false;
+    // Parameterizing the callee would turn this into an indirect call, which
+    // must be authenticated in a "ptrauth-calls" function.
+    if (CI->getFunction()->hasFnAttribute("ptrauth-calls"))
+      return false;
   } else {
     // The target of the arc-attached call must be a constant and cannot be
     // parameterized.
@@ -146,6 +150,14 @@ static bool ignoreOp(const Instruction *I, unsigned OpIdx) {
   return true;
 }
 
+static FunctionHashInfo hashFunction(const Function &F) {
+  // Globals with local linkage are qualified with their module's source file
+  // name so that same-named locals in different modules are not mistaken for
+  // identical operands when the merged map is finalized across modules.
+  return StructuralHashWithDifferences(F, ignoreOp,
+                                       /*SourceQualifyLocalGlobals=*/true);
+}
+
 void GlobalMergeFunc::analyze(Module &M) {
   ++NumAnalyzedModues;
   for (Function &Func : M) {
@@ -153,7 +165,7 @@ void GlobalMergeFunc::analyze(Module &M) {
     if (isEligibleFunction(&Func)) {
       ++NumEligibleFunctions;
 
-      auto FI = llvm::StructuralHashWithDifferences(Func, ignoreOp);
+      auto FI = hashFunction(Func);
 
       // Convert the operand map to a vector for a serialization-friendly
       // format.
@@ -208,9 +220,15 @@ static Function *createMergedFunction(FuncMergeInfo &FI,
   if (auto *SP = MergedFunc->getSubprogram())
     NewFunction->setSubprogram(SP);
   NewFunction->copyAttributesFrom(MergedFunc);
+  // Preserve entry count for the merged function. Branch weights for blocks
+  // are automatically preserved via splice() which moves the basic blocks.
+  if (auto EC = MergedFunc->getEntryCount())
+    NewFunction->setEntryCount(*EC);
   NewFunction->setDLLStorageClass(GlobalValue::DefaultStorageClass);
 
   NewFunction->setLinkage(GlobalValue::InternalLinkage);
+  // Only the thunks reference it, and only as a direct callee.
+  NewFunction->setUnnamedAddr(GlobalValue::UnnamedAddr::Global);
   NewFunction->addFnAttr(Attribute::NoInline);
 
   // Add the new function before the root function.
@@ -234,7 +252,7 @@ static Function *createMergedFunction(FuncMergeInfo &FI,
       auto *Inst = FI.IndexInstruction->lookup(InstIndex);
       auto *OrigC = Inst->getOperand(OpndIndex);
       if (OrigC->getType() != NewArg->getType()) {
-        IRBuilder<> Builder(Inst->getParent(), Inst->getIterator());
+        IRBuilder<> Builder(Inst->getIterator());
         Inst->setOperand(OpndIndex,
                          Builder.CreateAggregateCast(NewArg, OrigC->getType()));
       } else {
@@ -254,6 +272,10 @@ static void createThunk(FuncMergeInfo &FI, ArrayRef<Constant *> Params,
 
   assert(Thunk->arg_size() + Params.size() ==
          ToFunc->getFunctionType()->getNumParams());
+
+  // Save entry count before dropping references (which clears metadata).
+  auto EC = Thunk->getEntryCount();
+
   Thunk->dropAllReferences();
 
   BasicBlock *BB = BasicBlock::Create(Thunk->getContext(), "", Thunk);
@@ -289,6 +311,10 @@ static void createThunk(FuncMergeInfo &FI, ArrayRef<Constant *> Params,
     Builder.CreateRetVoid();
   else
     Builder.CreateRet(Builder.CreateAggregateCast(CI, Thunk->getReturnType()));
+
+  // Restore the thunk's original entry count.
+  if (EC)
+    Thunk->setEntryCount(*EC);
 }
 
 // Check if the old merged/optimized IndexOperandHashMap is compatible with
@@ -350,9 +376,8 @@ checkConstLocationCompatible(const StableFunctionMap::StableFunctionEntry &SF,
   return true;
 }
 
-static ParamLocsVecTy computeParamInfo(
-    const SmallVector<std::unique_ptr<StableFunctionMap::StableFunctionEntry>>
-        &SFS) {
+static ParamLocsVecTy
+computeParamInfo(const StableFunctionMap::StableFunctionEntries &SFS) {
   std::map<std::vector<stable_hash>, ParamLocs> HashSeqToLocs;
   auto &RSF = *SFS[0];
   unsigned StableFunctionCount = SFS.size();
@@ -396,19 +421,18 @@ bool GlobalMergeFunc::merge(Module &M, const StableFunctionMap *FunctionMap) {
   // Collect stable functions related to the current module.
   DenseMap<stable_hash, SmallVector<std::pair<Function *, FunctionHashInfo>>>
       HashToFuncs;
-  auto &Maps = FunctionMap->getFunctionMap();
   for (auto &F : M) {
     if (!isEligibleFunction(&F))
       continue;
-    auto FI = llvm::StructuralHashWithDifferences(F, ignoreOp);
-    if (Maps.contains(FI.FunctionHash))
+    auto FI = hashFunction(F);
+    if (FunctionMap->contains(FI.FunctionHash))
       HashToFuncs[FI.FunctionHash].emplace_back(&F, std::move(FI));
   }
 
   for (auto &[Hash, Funcs] : HashToFuncs) {
     std::optional<ParamLocsVecTy> ParamLocsVec;
     SmallVector<FuncMergeInfo> FuncMergeInfos;
-    auto &SFS = Maps.at(Hash);
+    auto &SFS = FunctionMap->at(Hash);
     assert(!SFS.empty());
     auto &RFS = SFS[0];
 
@@ -517,9 +541,11 @@ void GlobalMergeFunc::initializeMergerMode(const Module &M) {
   if (Index && !Index->hasExportedFunctions(M))
     return;
 
-  if (cgdata::emitCGData())
+  const cl::LibraryOptionsContext &LibraryOptions =
+      M.getContext().getLibraryOptions();
+  if (cgdata::emitCGData(LibraryOptions))
     MergerMode = HashFunctionMode::BuildingHashFuncion;
-  else if (cgdata::hasStableFunctionMap())
+  else if (cgdata::hasStableFunctionMap(LibraryOptions))
     MergerMode = HashFunctionMode::UsingHashFunction;
 }
 
@@ -548,18 +574,20 @@ void GlobalMergeFunc::emitFunctionMap(Module &M) {
 
 bool GlobalMergeFunc::run(Module &M) {
   initializeMergerMode(M);
+  const cl::LibraryOptionsContext &LibraryOptions =
+      M.getContext().getLibraryOptions();
 
   const StableFunctionMap *FuncMap;
   if (MergerMode == HashFunctionMode::UsingHashFunction) {
     // Use the prior CG data to optimistically create global merge candidates.
-    FuncMap = cgdata::getStableFunctionMap();
+    FuncMap = cgdata::getStableFunctionMap(LibraryOptions);
   } else {
     analyze(M);
     // Emit the local function map to the custom section, __llvm_merge before
     // finalizing it.
     if (MergerMode == HashFunctionMode::BuildingHashFuncion)
       emitFunctionMap(M);
-    LocalFunctionMap->finalize();
+    LocalFunctionMap->finalize(LibraryOptions);
     FuncMap = LocalFunctionMap.get();
   }
 
@@ -573,7 +601,7 @@ class GlobalMergeFuncPassWrapper : public ModulePass {
 public:
   static char ID;
 
-  GlobalMergeFuncPassWrapper();
+  GlobalMergeFuncPassWrapper() : ModulePass(ID) {}
 
   void getAnalysisUsage(AnalysisUsage &AU) const override {
     AU.addUsedIfAvailable<ImmutableModuleSummaryIndexWrapperPass>();
@@ -589,20 +617,11 @@ public:
 } // namespace
 
 char GlobalMergeFuncPassWrapper::ID = 0;
-INITIALIZE_PASS_BEGIN(GlobalMergeFuncPassWrapper, "global-merge-func",
-                      "Global merge function pass", false, false)
-INITIALIZE_PASS_END(GlobalMergeFuncPassWrapper, "global-merge-func",
-                    "Global merge function pass", false, false)
+INITIALIZE_PASS(GlobalMergeFuncPassWrapper, "global-merge-func",
+                "Global merge function pass", false, false)
 
-namespace llvm {
-ModulePass *createGlobalMergeFuncPass() {
+ModulePass *llvm::createGlobalMergeFuncPass() {
   return new GlobalMergeFuncPassWrapper();
-}
-} // namespace llvm
-
-GlobalMergeFuncPassWrapper::GlobalMergeFuncPassWrapper() : ModulePass(ID) {
-  initializeGlobalMergeFuncPassWrapperPass(
-      *llvm::PassRegistry::getPassRegistry());
 }
 
 bool GlobalMergeFuncPassWrapper::runOnModule(Module &M) {
@@ -615,7 +634,7 @@ bool GlobalMergeFuncPassWrapper::runOnModule(Module &M) {
 }
 
 PreservedAnalyses GlobalMergeFuncPass::run(Module &M,
-                                           AnalysisManager<Module> &AM) {
+                                           ModuleAnalysisManager &MAM) {
   bool Changed = GlobalMergeFunc(ImportSummary).run(M);
   return Changed ? PreservedAnalyses::none() : PreservedAnalyses::all();
 }

@@ -20,40 +20,14 @@
 
 using namespace clang;
 
-static void
-CreateUnsatisfiedConstraintRecord(const ASTContext &C,
-                                  const UnsatisfiedConstraintRecord &Detail,
-                                  UnsatisfiedConstraintRecord *TrailingObject) {
-  if (auto *E = dyn_cast<Expr *>(Detail))
-    new (TrailingObject) UnsatisfiedConstraintRecord(E);
-  else {
-    auto &SubstitutionDiagnostic =
-        *cast<std::pair<SourceLocation, StringRef> *>(Detail);
-    StringRef Message = C.backupStr(SubstitutionDiagnostic.second);
-    auto *NewSubstDiag = new (C) std::pair<SourceLocation, StringRef>(
-        SubstitutionDiagnostic.first, Message);
-    new (TrailingObject) UnsatisfiedConstraintRecord(NewSubstDiag);
-  }
-}
-
 ASTConstraintSatisfaction::ASTConstraintSatisfaction(
-    const ASTContext &C, const ConstraintSatisfaction &Satisfaction)
-    : NumRecords{Satisfaction.Details.size()},
-      IsSatisfied{Satisfaction.IsSatisfied}, ContainsErrors{
-                                                 Satisfaction.ContainsErrors} {
+    const ConstraintSatisfaction &Satisfaction)
+    : NumRecords(Satisfaction.Details.size()),
+      IsSatisfied(Satisfaction.IsSatisfied),
+      ContainsErrors(Satisfaction.ContainsErrors) {
   for (unsigned I = 0; I < NumRecords; ++I)
-    CreateUnsatisfiedConstraintRecord(C, Satisfaction.Details[I],
-                                      getTrailingObjects() + I);
-}
-
-ASTConstraintSatisfaction::ASTConstraintSatisfaction(
-    const ASTContext &C, const ASTConstraintSatisfaction &Satisfaction)
-    : NumRecords{Satisfaction.NumRecords},
-      IsSatisfied{Satisfaction.IsSatisfied},
-      ContainsErrors{Satisfaction.ContainsErrors} {
-  for (unsigned I = 0; I < NumRecords; ++I)
-    CreateUnsatisfiedConstraintRecord(C, *(Satisfaction.begin() + I),
-                                      getTrailingObjects() + I);
+    new (getTrailingObjects() + I)
+        UnsatisfiedConstraintRecord(Satisfaction.Details[I]);
 }
 
 ASTConstraintSatisfaction *
@@ -63,20 +37,13 @@ ASTConstraintSatisfaction::Create(const ASTContext &C,
       totalSizeToAlloc<UnsatisfiedConstraintRecord>(
           Satisfaction.Details.size());
   void *Mem = C.Allocate(size, alignof(ASTConstraintSatisfaction));
-  return new (Mem) ASTConstraintSatisfaction(C, Satisfaction);
+  return new (Mem) ASTConstraintSatisfaction(Satisfaction);
 }
 
-ASTConstraintSatisfaction *ASTConstraintSatisfaction::Rebuild(
-    const ASTContext &C, const ASTConstraintSatisfaction &Satisfaction) {
-  std::size_t size =
-      totalSizeToAlloc<UnsatisfiedConstraintRecord>(Satisfaction.NumRecords);
-  void *Mem = C.Allocate(size, alignof(ASTConstraintSatisfaction));
-  return new (Mem) ASTConstraintSatisfaction(C, Satisfaction);
-}
-
-void ConstraintSatisfaction::Profile(
-    llvm::FoldingSetNodeID &ID, const ASTContext &C,
-    const NamedDecl *ConstraintOwner, ArrayRef<TemplateArgument> TemplateArgs) {
+void ConstraintSatisfaction::Profile(llvm::FoldingSetNodeID &ID,
+                                     const ASTContext &C,
+                                     const NamedDecl *ConstraintOwner,
+                                     ArrayRef<TemplateArgument> TemplateArgs) {
   ID.AddPointer(ConstraintOwner);
   ID.AddInteger(TemplateArgs.size());
   for (auto &Arg : TemplateArgs)
@@ -87,8 +54,12 @@ ConceptReference *
 ConceptReference::Create(const ASTContext &C, NestedNameSpecifierLoc NNS,
                          SourceLocation TemplateKWLoc,
                          DeclarationNameInfo ConceptNameInfo,
-                         NamedDecl *FoundDecl, TemplateDecl *NamedConcept,
+                         NamedDecl *FoundDecl, TemplateName NamedConcept,
                          const ASTTemplateArgumentListInfo *ArgsAsWritten) {
+
+  assert(NamedConcept.isConceptName() &&
+         "concept reference does not name a concept");
+
   return new (C) ConceptReference(NNS, TemplateKWLoc, ConceptNameInfo,
                                   FoundDecl, NamedConcept, ArgsAsWritten);
 }
@@ -103,7 +74,7 @@ SourceLocation ConceptReference::getBeginLoc() const {
 void ConceptReference::print(llvm::raw_ostream &OS,
                              const PrintingPolicy &Policy) const {
   NestedNameSpec.getNestedNameSpecifier().print(OS, Policy);
-  ConceptName.printName(OS, Policy);
+  NamedConcept.print(OS, Policy, TemplateName::Qualified::None);
   if (hasExplicitTemplateArgs()) {
     OS << "<";
     llvm::ListSeparator Sep(", ");
@@ -114,6 +85,19 @@ void ConceptReference::print(llvm::raw_ostream &OS,
     }
     OS << ">";
   }
+}
+
+const StreamingDiagnostic &clang::operator<<(const StreamingDiagnostic &DB,
+                                             const ConceptReference *C) {
+  std::string NameStr;
+  llvm::raw_string_ostream OS(NameStr);
+  LangOptions LO;
+  LO.CPlusPlus = true;
+  LO.Bool = true;
+  OS << '\'';
+  C->print(OS, PrintingPolicy(LO));
+  OS << '\'';
+  return DB << NameStr;
 }
 
 concepts::ExprRequirement::ExprRequirement(

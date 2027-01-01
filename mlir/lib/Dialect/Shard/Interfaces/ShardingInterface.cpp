@@ -80,6 +80,9 @@ checkOperandAffineExprRecursively(AffineExpr expr,
 
 static FailureOr<llvm::SmallSet<unsigned, 2>>
 checkOperandAffineExpr(AffineExpr expr, unsigned numDims) {
+  // A constant result (e.g. a broadcast dimension) references no loop.
+  if (isa<AffineConstantExpr>(expr))
+    return llvm::SmallSet<unsigned, 2>();
   SmallVector<bool> seenIds(numDims, false);
   if (failed(checkOperandAffineExprRecursively(expr, seenIds)))
     return failure();
@@ -274,7 +277,7 @@ shard::detail::defaultGetShardingOption(Operation *op,
 
   // 1. Fill sharding option based on op results
   for (auto shardingIt : llvm::enumerate(resultShardings)) {
-    Sharding shardAttr = shardingIt.value();
+    const Sharding &shardAttr = shardingIt.value();
     if (!shardAttr)
       continue;
     AffineMap map = maps[numOperands + shardingIt.index()];
@@ -300,10 +303,17 @@ shard::detail::defaultGetShardingOption(Operation *op,
 
   // 2. Fill sharding option based on operands
   for (auto shardingIt : llvm::enumerate(operandShardings)) {
-    Sharding shardAttr = shardingIt.value();
+    const Sharding &shardAttr = shardingIt.value();
     if (!shardAttr)
       continue;
 
+    // Record the grid before processing mapped dimensions. Constant-indexed
+    // dimensions represent replication and do not call fillShardingOption.
+    FlatSymbolRefAttr grid = shardAttr.getGridAttr();
+    if (shardingOption.grid && grid && shardingOption.grid != grid)
+      return failure();
+    if (grid)
+      shardingOption.grid = grid;
     anyShardingInResultsOrOperands = !shardAttr.getSplitAxes().empty();
     AffineMap map = maps[shardingIt.index()];
     unsigned numDims = map.getNumDims();
@@ -312,17 +322,30 @@ shard::detail::defaultGetShardingOption(Operation *op,
     //
     // TODO: Change to process the operands with single loop index first and
     // then the operands with multiple loop indices.
-    for (auto it : llvm::zip(map.getResults(), shardAttr.getSplitAxes())) {
-      AffineExpr expr = std::get<0>(it);
-      ArrayRef<GridAxis> axes = std::get<1>(it).asArrayRef();
+    for (auto [dim, exprAndAxes] : llvm::enumerate(
+             llvm::zip(map.getResults(), shardAttr.getSplitAxes()))) {
+      AffineExpr expr = std::get<0>(exprAndAxes);
+      ArrayRef<GridAxis> axes = std::get<1>(exprAndAxes).asArrayRef();
       FailureOr<llvm::SmallSet<unsigned, 2>> loopIndices =
           checkOperandAffineExpr(expr, numDims);
-      if (failed(loopIndices))
-        return op->emitOpError()
-               << "operand's affine expression is restricted to const_i * "
-                  "dim_i + const_j + dim_j + ...";
-      if (loopIndices->empty())
+      if (failed(loopIndices)) {
+        LLVM_DEBUG(
+            DBGS() << "operand's affine expression is restricted to a constant "
+                      "or a sum of distinct dimensions with constant "
+                      "coefficients\n");
+        return failure();
+      }
+      // A constant expression selects the same element for every loop
+      // iteration. It can represent replication, but cannot carry split axes.
+      if (loopIndices->empty()) {
+        if (!axes.empty()) {
+          LLVM_DEBUG(DBGS() << "cannot shard operand " << shardingIt.index()
+                            << " dimension " << dim + 1
+                            << ": its indexing expression is constant\n");
+          return failure();
+        }
         continue;
+      }
       if (loopIndices->size() == 1) {
         unsigned loopIdx = *loopIndices->begin();
         visitedLoopIndices.insert(loopIdx);
@@ -341,12 +364,14 @@ shard::detail::defaultGetShardingOption(Operation *op,
             break;
           }
         }
-        if (!seenLoopIndices)
-          return op->emitOpError()
-                 << "the operand " << shardingIt.index()
-                 << " has multiple loop indices in a dimension, but none of "
-                    "them could be found in the exactly specified annotation "
-                    "of op results or operands.";
+        if (!seenLoopIndices) {
+          LLVM_DEBUG(DBGS()
+                     << "the operand " << shardingIt.index()
+                     << " has multiple loop indices in a dimension, but none "
+                        "of them could be found in the exactly specified "
+                        "annotation of op results or operands.\n");
+          return failure();
+        }
       }
     }
   }
@@ -513,8 +538,9 @@ LogicalResult shard::detail::defaultAddShardingAnnotations(
 }
 
 #ifndef NDEBUG
-static bool isValueCompatibleWithFullReplicationSharding(Value value,
-                                                         Sharding sharding) {
+static bool
+isValueCompatibleWithFullReplicationSharding(Value value,
+                                             const Sharding &sharding) {
   if (isa<RankedTensorType>(value.getType())) {
     return isFullReplication(sharding);
   }

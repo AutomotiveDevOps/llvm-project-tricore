@@ -5,11 +5,22 @@ import copy
 import glob
 import os
 import re
-import subprocess
-import sys
 import shlex
+import shutil
+import sys
+import tempfile
 
-from typing import List, Mapping, Set
+from dataclasses import dataclass
+from pathlib import Path
+from typing import List, Mapping, Optional, Sequence, Set
+
+_LIT_DIR = str(Path(__file__).resolve().parents[1] / "lit")
+if _LIT_DIR not in sys.path:
+    sys.path.insert(0, _LIT_DIR)
+from lit.ShCommands import Arg, Command, GlobItem, Pipeline, Redirect
+from lit.ShellEnvironment import ShellEnvironment
+from lit.ShUtil import ShParseError, ShParser
+from lit.TestRunner import executeShCmd
 
 ##### Common utilities for update_*test_checks.py
 
@@ -28,16 +39,21 @@ Version changelog:
 4: --check-globals now has a third option ('smart'). The others are now called
    'none' and 'all'. 'smart' is the default.
 5: Basic block labels are matched by FileCheck expressions
+6: The semantics of TBAA checks has been incorporated in the check lines.
+7: Indent switch-cases correctly; CHECK-EMPTY instead of skipping blank lines.
 """
-DEFAULT_VERSION = 5
+DEFAULT_VERSION = 6
 
 
 SUPPORTED_ANALYSES = {
     "Branch Probability Analysis",
     "Cost Model Analysis",
     "Dependence Analysis",
+    "Delinearization",
     "Loop Access Analysis",
+    "Loop Cache Analysis",
     "Scalar Evolution Analysis",
+    "Scalar Evolution Division",
 }
 
 
@@ -267,6 +283,9 @@ class InputLineInfo(object):
         self.argv = argv
 
 
+_EXPIRED_TMPDIR = object()
+
+
 class TestInfo(object):
     def __init__(
         self,
@@ -278,10 +297,12 @@ class TestInfo(object):
         argv,
         comment_prefix,
         argparse_callback,
+        tmpdir=None,
     ):
         self.parser = parser
         self.argparse_callback = argparse_callback
         self.path = test
+        self._tmpdir = tmpdir
         self.args = args
         if args.prefix_filecheck_ir_name:
             global _prefix_filecheck_ir_name
@@ -303,6 +324,14 @@ class TestInfo(object):
         self.test_unused_note = (
             self.comment_prefix + self.comment_prefix + " " + UNUSED_NOTE
         )
+
+    @property
+    def tmpdir(self):
+        if self._tmpdir is _EXPIRED_TMPDIR:
+            raise RuntimeError(
+                "TestInfo.tmpdir cannot be used after the itertests() iteration ends"
+            )
+        return self._tmpdir
 
     def ro_iterlines(self):
         for line_num, input_line in enumerate(self.input_lines):
@@ -393,16 +422,22 @@ def itertests(
                 if UNUSED_NOTE in l:
                     break
                 final_input_lines.append(l)
-            yield TestInfo(
-                test,
-                parser,
-                script_name,
-                final_input_lines,
-                args,
-                argv,
-                comment_prefix,
-                argparse_callback,
-            )
+            with tempfile.TemporaryDirectory() as tmpdir:
+                ti = TestInfo(
+                    test,
+                    parser,
+                    script_name,
+                    final_input_lines,
+                    args,
+                    argv,
+                    comment_prefix,
+                    argparse_callback,
+                    tmpdir,
+                )
+                try:
+                    yield ti
+                finally:
+                    ti._tmpdir = _EXPIRED_TMPDIR
 
 
 def should_add_line_to_output(
@@ -492,14 +527,55 @@ def collect_original_check_lines(ti: TestInfo, prefix_set: set):
 
 
 # Perform lit-like substitutions
-def getSubstitutions(sourcepath):
+def getSubstitutions(sourcepath, tmpdir=None):
     sourcedir = os.path.dirname(sourcepath)
-    return [
+    substitutions = [
         ("%s", sourcepath),
         ("%S", sourcedir),
         ("%p", sourcedir),
         ("%{pathsep}", os.pathsep),
     ]
+    if tmpdir:
+        substitutions.append(
+            ("%t", os.path.join(tmpdir, os.path.basename(sourcepath) + ".tmp"))
+        )
+    return substitutions
+
+
+ELSE_RE = re.compile(r"\s*%else\s*%{")
+
+
+def _unwrap(line, nested):
+    """Return the unwrapped text up to the end of the scope (the end of the
+    line, or the closing '%}' if nested), and the rest of the line."""
+    result = ""
+    while line:
+        if nested and line.startswith("%}"):
+            break
+        if line.startswith("%if "):
+            line = line[line.index("%{") + 2 :]
+            branch_if, line = _unwrap(line, nested=True)
+            line = line[2:]  # Eat '%}'.
+            match = ELSE_RE.match(line)
+            if match:
+                _, line = _unwrap(line[match.end() :], nested=True)
+                line = line[2:]
+            result += branch_if
+        else:
+            # Copy text up to the next '%if ', or '%}' if nested.
+            match = re.search(r"%if |%}" if nested else r"%if ", line)
+            end = match.start() if match else len(line)
+            result += line[:end]
+            line = line[end:]
+    return result, line
+
+
+def unwrap_lit_if(run_line):
+    """Replace each `%if <condition> %{ <a> %} [%else %{ <b> %}]` in a RUN line
+    with <a>, without evaluating the condition."""
+    if ELSE_RE.search(run_line):
+        warn("Ignoring the %else branches of RUN line: " + run_line)
+    return _unwrap(run_line, nested=False)[0]
 
 
 def applySubstitutions(s, substitutions):
@@ -508,59 +584,174 @@ def applySubstitutions(s, substitutions):
     return s
 
 
-# Invoke the tool that is being tested.
-def invoke_tool(exe, cmd_args, ir, preprocess_cmd=None, verbose=False):
-    with open(ir) as ir_file:
-        substitutions = getSubstitutions(ir)
+@dataclass
+class RunLine:
+    """A RUN line such as "sed 's/A/B/' %s | opt -S | FileCheck %s", parsed with
+    lit's shell parser."""
 
-        # TODO Remove the str form which is used by update_test_checks.py and
-        # update_llc_test_checks.py
-        # The safer list form is used by update_cc_test_checks.py
-        if preprocess_cmd:
-            # Allow pre-processing the IR file (e.g. using sed):
-            assert isinstance(
-                preprocess_cmd, str
-            )  # TODO: use a list instead of using shell
-            preprocess_cmd = applySubstitutions(preprocess_cmd, substitutions).strip()
-            if verbose:
-                print(
-                    "Pre-processing input file: ",
-                    ir,
-                    " with command '",
-                    preprocess_cmd,
-                    "'",
-                    sep="",
-                    file=sys.stderr,
-                )
-            pp = subprocess.Popen(
-                preprocess_cmd,
-                shell=True,
-                stdin=subprocess.DEVNULL,
-                stdout=subprocess.PIPE,
-            )
-            ir_file = pp.stdout
+    line: str
+    # The commands before FileCheck. The last one is usually the tool being
+    # tested and the others pre-process its input.
+    commands: List[Command]
+    # None if the output is not checked with FileCheck.
+    filecheck: Optional[Command]
+    check_prefixes: List[str]
 
-        if isinstance(cmd_args, list):
-            args = [applySubstitutions(a, substitutions) for a in cmd_args]
-            stdout = subprocess.check_output([exe] + args, stdin=ir_file)
-        else:
-            stdout = subprocess.check_output(
-                exe + " " + applySubstitutions(cmd_args, substitutions),
-                shell=True,
-                stdin=ir_file,
-            )
-        if sys.version_info[0] > 2:
-            # FYI, if you crashed here with a decode error, your run line probably
-            # results in bitcode or other binary format being written to the pipe.
-            # For an opt test, you probably want to add -S or -disable-output.
-            stdout = stdout.decode()
-    # Fix line endings to unix CR style.
-    return stdout.replace("\r\n", "\n")
+    @property
+    def tool(self) -> Command:
+        return self.commands[-1]
+
+    @property
+    def preprocess(self) -> List[Command]:
+        return self.commands[:-1]
+
+
+def parse_run_line(line: str) -> Optional[RunLine]:
+    """Parse a RUN line, or warn and return None if it is not a pipeline."""
+    try:
+        ast = ShParser(unwrap_lit_if(line)).parse()
+    except ShParseError as e:
+        warn(f"Skipping unparsable RUN line ({e}): {line}")
+        return None
+    if not isinstance(ast, Pipeline):
+        warn("Skipping unsupported compound RUN line: " + line)
+        return None
+
+    commands = ast.commands
+    filecheck = None
+    check_prefixes = []
+    if len(commands) > 1 and commands[-1].args[0] == "FileCheck":
+        filecheck = commands.pop()
+        check_prefixes = get_filecheck_prefixes(filecheck.args)
+    return RunLine(line, commands, filecheck, check_prefixes)
+
+
+def resolve_executable(exe: str) -> str:
+    """Resolve an executable path containing a directory component against cwd,
+    since lit's internal shell only treats '.'-prefixed or absolute paths as
+    filesystem paths."""
+    if os.path.dirname(exe):
+        return os.path.abspath(shutil.which(exe) or exe)
+    return exe
+
+
+def _not_prefix_len(args: Sequence[Arg]) -> int:
+    if len(args) > 1 and args[0] == "not":
+        return 2 if len(args) > 2 and args[1] == "--crash" else 1
+    return 0
+
+
+def tool_name(cmd: Command) -> Arg:
+    """Return the tool name of cmd, skipping any leading 'not [--crash]'."""
+    return cmd.args[_not_prefix_len(cmd.args)]
+
+
+def replace_tool_exe(cmd: Command, exe: str) -> Command:
+    """Replace the tool name in cmd (skipping any leading 'not [--crash]')
+    with exe."""
+    args = list(cmd.args)
+    args[_not_prefix_len(args)] = exe
+    return Command(args, cmd.redirects)
+
+
+def _resolve_command(cmd: Command) -> Command:
+    args = list(cmd.args)
+    idx = _not_prefix_len(args)
+    exe = args[idx]
+    if isinstance(exe, str):
+        exe = resolve_executable(exe)
+        args[idx] = exe
+        if idx == 2:
+            # lit's internal shell emulates plain 'not' in-process, but
+            # delegates 'not --crash' to the external 'not' binary.
+            exe_dir = os.path.dirname(exe)
+            not_bin = shutil.which("not", path=exe_dir) if exe_dir else None
+            if not_bin:
+                args[0] = os.path.abspath(not_bin)
+    return Command(args, cmd.redirects)
+
+
+def get_filecheck_prefixes(args: Sequence[Arg]) -> List[str]:
+    str_args = [a.pattern if isinstance(a, GlobItem) else a for a in args]
+    prefixes: List[str] = []
+    for arg, next_arg in zip(str_args, str_args[1:] + [""]):
+        m = CHECK_PREFIX_ARG_RE.fullmatch(arg)
+        if m:
+            value = m["value"] if m["value"] is not None else next_arg
+            if not m["plural"] and "," in value:
+                check_prefix(value)
+            prefixes.extend(value.split(","))
+    for prefix in dict.fromkeys(prefixes):
+        check_prefix(prefix)
+        if prefixes.count(prefix) > 1:
+            warn("Supplied prefix '%s' is not unique in the prefix list." % prefix)
+    return prefixes or ["CHECK"]
+
+
+def run_tool(exe, run: RunLine, ti: TestInfo, verbose=False):
+    """Run the tool of a RUN line as exe and return its output."""
+    tool = replace_tool_exe(run.tool, exe)
+    substitutions = getSubstitutions(ti.path, ti.tmpdir)
+    commands = [
+        substitute_command(cmd, substitutions) for cmd in run.preprocess + [tool]
+    ]
+    return run_pipeline(commands, verbose=verbose)
+
+
+def _substitute_arg(arg: Arg, substitutions) -> Arg:
+    if isinstance(arg, GlobItem):
+        return GlobItem(applySubstitutions(arg.pattern, substitutions))
+    return applySubstitutions(arg, substitutions)
+
+
+def substitute_command(cmd: Command, substitutions) -> Command:
+    args = [_substitute_arg(arg, substitutions) for arg in cmd.args]
+    redirects: List[Redirect] = [
+        (op, _substitute_arg(t, substitutions)) for op, t in cmd.redirects
+    ]
+    return Command(args, redirects)
+
+
+def run_pipeline(
+    commands: List[Command],
+    check: bool = True,
+    verbose: bool = False,
+    capture_output: bool = True,
+) -> str:
+    """Run commands as a pipeline with lit's internal shell and return the output
+    of the last one when capture_output is True."""
+    commands = [_resolve_command(cmd) for cmd in commands]
+    if verbose:
+        print("Running:", Pipeline(commands).to_shell(), file=sys.stderr)
+    if capture_output:
+        # Collect the output with 'cat', which reads it like FileCheck would,
+        # even if it is the redirected stderr of the last command.
+        pipeline = Pipeline(commands + [Command(["cat"], [])], pipe_err=True)
+    else:
+        pipeline = Pipeline(commands, pipe_err=True)
+    results: list = []
+    exit_code, _ = executeShCmd(
+        pipeline, ShellEnvironment(os.getcwd(), os.environ), results
+    )
+    if exit_code == 127 or (check and exit_code != 0):
+        for result in results:
+            if result.stderr:
+                print(result.stderr.rstrip("\n"), file=sys.stderr)
+            if not capture_output and result.stdout:
+                print(result.stdout.rstrip("\n"), file=sys.stderr)
+        if capture_output and results and results[-1].stdout:
+            print(results[-1].stdout.rstrip("\n"), file=sys.stderr)
+        raise RuntimeError(
+            f"RUN line failed with exit code {exit_code}: {Pipeline(commands).to_shell()}"
+        )
+    # Fix line endings to unix LF style.
+    return results[-1].stdout.replace("\r\n", "\n") if capture_output else ""
 
 
 ##### LLVM IR parser
 RUN_LINE_RE = re.compile(r"^\s*(?://|[;#])\s*RUN:\s*(.*)$")
-CHECK_PREFIX_RE = re.compile(r"--?check-prefix(?:es)?[= ](\S+)")
+DEFINE_LINE_RE = re.compile(r"^\s*(?://|[;#])\s*(?:RE)?DEFINE:\s*(.*)$")
+CHECK_PREFIX_ARG_RE = re.compile(r"--?check-prefix(?P<plural>es)?(?:=(?P<value>.*))?")
 PREFIX_RE = re.compile("^[a-zA-Z0-9_-]+$")
 CHECK_RE = re.compile(
     r"^\s*(?://|[;#])\s*([^:]+?)(?:-(NEXT|NOT|DAG|LABEL|SAME|EMPTY))?:"
@@ -593,6 +784,10 @@ LOOP_PASS_DEBUG_RE = re.compile(
     r"^\s*\'(?P<func>[\w.$-]+?)\'[^\n]*" r"\s*\n(?P<body>.*)$", flags=(re.X | re.S)
 )
 
+VPLAN_RE = re.compile(
+    r"\'(?P<func>[\w.$-]+?)\'[^\n]*\n(?P<body>.*)\n$", flags=(re.X | re.S)
+)
+
 IR_FUNCTION_RE = re.compile(r'^\s*define\s+(?:internal\s+)?[^@]*@"?([\w.$-]+)"?\s*\(')
 IR_FUNCTION_LABEL_RE = re.compile(
     r'^\s*(?:define\s+(?:internal\s+)?[^@]*)?@"?([\w.$-]+)"?\s*\('
@@ -601,8 +796,10 @@ TRIPLE_IR_RE = re.compile(r'^\s*target\s+triple\s*=\s*"([^"]+)"$')
 TRIPLE_ARG_RE = re.compile(r"-m?triple[= ]([^ ]+)")
 MARCH_ARG_RE = re.compile(r"-march[= ]([^ ]+)")
 DEBUG_ONLY_ARG_RE = re.compile(r"-debug-only[= ]([^ ]+)")
+STOP_PASS_RE = re.compile(r"-stop-(before|after)=(\w+)")
 
 IS_DEBUG_RECORD_RE = re.compile(r"^(\s+)#dbg_")
+IS_SWITCH_CASE_RE = re.compile(r"^\s+i\d+ \d+, label %\S+")
 
 SCRUB_LEADING_WHITESPACE_RE = re.compile(r"^(\s+)")
 SCRUB_WHITESPACE_RE = re.compile(r"(?!^(|  \w))[ \t]+", flags=re.M)
@@ -619,6 +816,11 @@ SCRUB_LOOP_COMMENT_RE = re.compile(
 SCRUB_TAILING_COMMENT_TOKEN_RE = re.compile(r"(?<=\S)+[ \t]*#$", flags=re.M)
 
 SEPARATOR = "."
+
+METADATA_NODES_RE = re.compile(r"^\s*!(\d+)\s*=\s*!\{(.*)\}", re.M)
+TBAA_TAGS_RE = re.compile(r"!tbaa\s*!([0-9]+)")
+
+MULTIPLE_BRACES_RE = re.compile(r"{{+|\[\[+")
 
 
 def error(msg, test_file=None):
@@ -643,12 +845,32 @@ def debug(*args, **kwargs):
 
 def find_run_lines(test, lines):
     debug("Scanning for RUN lines in test file:", test)
-    raw_lines = [m.group(1) for m in [RUN_LINE_RE.match(l) for l in lines] if m]
-    run_lines = [raw_lines[0]] if len(raw_lines) > 0 else []
-    for l in raw_lines[1:]:
-        if run_lines[-1].endswith("\\"):
-            run_lines[-1] = run_lines[-1].rstrip("\\") + " " + l
+    # Collect run and (re)define lines.
+    directives = []
+    for l in lines:
+        m = RUN_LINE_RE.match(l) or DEFINE_LINE_RE.match(l)
+        if not m:
+            continue
+        is_define = m.re is DEFINE_LINE_RE
+        if (
+            directives
+            and directives[-1][0] == is_define
+            and directives[-1][1].endswith("\\")
+        ):
+            directives[-1][1] = directives[-1][1].rstrip("\\") + " " + m.group(1)
         else:
+            directives.append([is_define, m.group(1)])
+
+    # Substitute into run lines.
+    substitutions = collections.OrderedDict()
+    run_lines = []
+    for is_define, l in directives:
+        if is_define:
+            name, value = l.split("=", 1)
+            substitutions[name.strip()] = value.strip()
+        else:
+            for name, value in reversed(substitutions.items()):
+                l = l.replace(name, value)
             run_lines.append(l)
     debug("Found {} RUN lines in {}:".format(len(run_lines), test))
     for l in run_lines:
@@ -659,7 +881,6 @@ def find_run_lines(test, lines):
 def get_triple_from_march(march):
     triples = {
         "amdgcn": "amdgcn",
-        "r600": "r600",
         "mips": "mips",
         "nvptx64": "nvptx64",
         "sparc": "sparc",
@@ -683,6 +904,63 @@ def get_globals_name_prefix(raw_tool_output):
         return None
     ch = data_layout[idx + 2]
     return "_" if ch == "o" or ch == "x" else None
+
+
+def get_tbaa_records(version, raw_output_tools):
+    if version < 6:
+        return {}
+
+    # Retrieve all unique tbaa tags for the given IR.
+    unique_tbaa_tags = {f"!{n}" for n in TBAA_TAGS_RE.findall(raw_output_tools)}
+    if not unique_tbaa_tags:
+        return {}
+
+    # Small dict of metadata ID and its node content as value.
+    md_nodes = {
+        f"!{m.group(1)}": m.group(2)
+        for m in METADATA_NODES_RE.finditer(raw_output_tools)
+    }
+    assert md_nodes, "Shouldn't have TBAA tags without their type descriptors."
+
+    result = {}
+    for tag in unique_tbaa_tags:
+        type_desc = md_nodes.get(tag)
+        assert type_desc, f"Expected type descriptor for node {tag}."
+
+        # We deal with a tag of kind `(BaseTy, AccessTy, Offset)`.
+        access_ty = type_desc.split(",")[1].strip()
+
+        parent_ty = md_nodes.get(access_ty)
+        assert parent_ty, f"Couldn't find metadata for access type {access_ty}."
+
+        # First operand should be a MDString. If not, likely dealing with
+        # `new-struct-path-tbaa`.
+        # TODO: Support `new-struct-path-tbaa` TBAA format.
+        ty_name_field = parent_ty.split(",")[0]
+        if not (ty_name_field.startswith('!"') and ty_name_field.endswith('"')):
+            return {}
+        ty_name = ty_name_field[2:-1]
+
+        if ty_name.startswith("p"):
+            # Dealing with a pointer here.
+            pointee_ty_name = ty_name.split(maxsplit=1)[1]
+            if pointee_ty_name.startswith("omnipotent"):
+                pointee_ty_name = "char"
+            # TODO: If pointee_ty_name is a C++ name, should it be demangled?
+            pointee_ty_name = pointee_ty_name.replace(" ", "_")
+            tbaa_prefix = f"{pointee_ty_name}ptr"
+        elif ty_name.startswith("any"):
+            tbaa_prefix = "anyptr"
+        elif ty_name.startswith("omnipotent"):
+            tbaa_prefix = "char"
+        else:
+            tbaa_prefix = ty_name.replace(" ", "_")
+
+        # Record tag node and its semantics (e.g., INT_TBAA, INTPTR_TBAA).
+        tbaa_sema = f"{tbaa_prefix.upper()}_TBAA"
+        result[tag] = tbaa_sema
+
+    return result
 
 
 def apply_filters(line, filters):
@@ -819,6 +1097,7 @@ class function_body(object):
 
 class FunctionTestBuilder:
     def __init__(self, run_list, flags, scrubber_args, path, ginfo):
+        self._run_list = run_list
         self._verbose = flags.verbose
         self._record_args = flags.function_signature
         self._check_attributes = flags.check_attributes
@@ -854,15 +1133,53 @@ class FunctionTestBuilder:
                 self._func_order.update({prefix: []})
                 self._global_var_dict.update({prefix: dict()})
 
+    # Return true if there is conflicting output for different runs for the
+    # given prefix and function name.
+    def has_conflicting_output(self, prefix, func):
+        # There was conflicting output if the func_dict is None for this
+        # prefix and function.
+        return self._func_dict[prefix].get(func) is None
+
     def finish_and_get_func_dict(self):
-        for prefix in self.get_failed_prefixes():
-            warn(
-                "Prefix %s had conflicting output from different RUN lines for all functions in test %s"
-                % (
-                    prefix,
-                    self._path,
+        all_funcs = set()
+        for prefix in self._func_dict:
+            all_funcs.update(self._func_dict[prefix].keys())
+
+        warnings_to_print = collections.defaultdict(list)
+        for func in sorted(list(all_funcs)):
+            for i, run_info in enumerate(self._run_list):
+                prefixes = run_info[0]
+                if not prefixes:
+                    continue
+
+                # Check if this RUN line produces this function at all. If
+                # not, we can skip analysing this function for this RUN.
+                run_contains_func = all(
+                    func in self._func_dict.get(p, {}) for p in prefixes
                 )
+                if not run_contains_func:
+                    continue
+
+                # Check if this RUN line can print any checks for this
+                # function. It can't if all of its prefixes have conflicting
+                # (None) output.
+                cannot_print_for_this_run = all(
+                    self.has_conflicting_output(p, func) for p in prefixes
+                )
+                if cannot_print_for_this_run:
+                    warnings_to_print[func].append((i, prefixes))
+
+        for func, warning_info in warnings_to_print.items():
+            conflict_strs = []
+            for run_index, prefixes in warning_info:
+                conflict_strs.append(
+                    f"RUN #{run_index + 1} (prefixes: {', '.join(prefixes)})"
+                )
+            warn(
+                f"For function '{func}', the following RUN lines will not generate checks due to conflicting output: {', '.join(conflict_strs)}",
+                test_file=self._path,
             )
+
         return self._func_dict
 
     def func_order(self):
@@ -881,6 +1198,14 @@ class FunctionTestBuilder:
         """
         Returns the number of functions processed from the output by the regex.
         """
+
+        def escape_braces(match_obj):
+            return "{{" + re.escape(match_obj.group(0)) + "}}"
+
+        # Escape multiple {{ or [[ as {{}} and [[]] have special meaning in
+        # FileCheck.
+        raw_tool_output = MULTIPLE_BRACES_RE.sub(escape_braces, raw_tool_output)
+
         build_global_values_dictionary(
             self._global_var_dict, raw_tool_output, prefixes, self._ginfo
         )
@@ -1015,24 +1340,12 @@ class FunctionTestBuilder:
         """
         self._processed_prefixes.update(prefixes)
 
-    def get_failed_prefixes(self):
-        # This returns the list of those prefixes that failed to match any function,
-        # because there were conflicting bodies produced by different RUN lines, in
-        # all instances of the prefix.
-        for prefix in self._func_dict:
-            if self._func_dict[prefix] and (
-                not [
-                    fct
-                    for fct in self._func_dict[prefix]
-                    if self._func_dict[prefix][fct] is not None
-                ]
-            ):
-                yield prefix
-
 
 ##### Generator of LLVM IR CHECK lines
 
 SCRUB_IR_COMMENT_RE = re.compile(r"\s*;.*")
+# Comments to indicate the predecessors of a block in the IR.
+SCRUB_PRED_COMMENT_RE = re.compile(r"\s*; preds = .*")
 SCRUB_IR_FUNC_META_RE = re.compile(r"((?:\!(?!dbg\b)[a-zA-Z_]\w*(?:\s+![0-9]+)?)\s*)+")
 
 # TODO: We should also derive check lines for global, debug, loop declarations, etc..
@@ -1091,6 +1404,9 @@ class NamelessValue:
     # Create a FileCheck variable name based on an IR name.
     def get_value_name(self, var: str, check_prefix: str):
         var = var.replace("!", "")
+        var = var.replace("%", "")
+        if var.startswith("."):
+            var = var.replace(".", "dot", 1)
         if self.replace_number_with_counter:
             assert var
             replacement = self.variable_mapping.get(var, None)
@@ -1139,8 +1455,10 @@ class GeneralizerInfo:
         regexp_prefix,
         regexp_suffix,
         no_meta_details=False,
+        func_keyword="define",
     ):
         self._version = version
+        self._func_keyword = func_keyword
         self._mode = mode
         self._nameless_values = nameless_values
 
@@ -1181,6 +1499,9 @@ class GeneralizerInfo:
 
     def get_version(self):
         return self._version
+
+    def get_func_keyword(self):
+        return self._func_keyword
 
     def is_ir(self):
         return self._mode == GeneralizerInfo.MODE_IR
@@ -1271,7 +1592,7 @@ def make_ir_generalizer(version, no_meta_details):
     ]
 
     prefix = r"(\s*)"
-    suffix = r"([,\s\(\)\}]|\Z)"
+    suffix = r"([,\s\(\)\}\]]|\Z)"
 
     # values = [
     #     nameless_value
@@ -1319,15 +1640,23 @@ def make_analyze_generalizer(version):
         NamelessValue(
             r"GRP",
             "#",
-            r"",
+            r"group",
             r"0x[0-9a-f]+",
             None,
             replace_number_with_counter=True,
         ),
+        NamelessValue(
+            r"VP",
+            r"vp",
+            r"vp<",
+            r"%[0-9]+",
+            None,
+            ir_suffix=r">",
+        ),
     ]
 
     prefix = r"(\s*)"
-    suffix = r"(\)?:)"
+    suffix = r"([,\s\(\)\}\]:]|\Z)"
 
     return GeneralizerInfo(
         version, GeneralizerInfo.MODE_ANALYZE, values, prefix, suffix
@@ -1484,7 +1813,12 @@ def find_diff_matching(lhs: List[str], rhs: List[str]) -> List[tuple]:
 
 
 VARIABLE_TAG = "[[@@]]"
-METAVAR_RE = re.compile(r"\[\[([A-Z0-9_]+)(?::[^]]+)?\]\]")
+METAVAR_PATTERN = r"\[\[([A-Z0-9_]+)(?::[^]]+)?\]\]"
+LABEL_METAVAR_PATTERN1 = r"label %" + METAVAR_PATTERN
+LABEL_METAVAR_PATTERN2 = r"^" + METAVAR_PATTERN + r":"
+METAVAR_RE = re.compile(
+    rf"(?:{LABEL_METAVAR_PATTERN1})|(?:{LABEL_METAVAR_PATTERN2})|(?:{METAVAR_PATTERN})"
+)
 NUMERIC_SUFFIX_RE = re.compile(r"[0-9]*$")
 
 
@@ -1781,26 +2115,21 @@ def generalize_check_lines(
     ginfo: GeneralizerInfo,
     vars_seen,
     global_vars_seen,
+    global_tbaa_records={},
     preserve_names=False,
     original_check_lines=None,
     *,
     unstable_globals_only=False,
     no_meta_details=False,
+    ignore_all_comments=True,  # If False, only ignore comments of predecessors
 ):
     if unstable_globals_only:
         regexp = ginfo.get_unstable_globals_regexp()
     else:
         regexp = ginfo.get_regexp()
 
-    multiple_braces_re = re.compile(r"({{+)|(}}+)")
-
-    def escape_braces(match_obj):
-        return "{{" + re.escape(match_obj.group(0)) + "}}"
-
     if ginfo.is_ir():
         for i, line in enumerate(lines):
-            # An IR variable named '%.' matches the FileCheck regex string.
-            line = line.replace("%.", "%dot")
             for regex in _global_hex_value_regex:
                 if re.match("^@" + regex + " = ", line):
                     line = re.sub(
@@ -1813,8 +2142,12 @@ def generalize_check_lines(
                         line,
                     )
                     break
-            # Ignore any comments, since the check lines will too.
-            scrubbed_line = SCRUB_IR_COMMENT_RE.sub(r"", line)
+            if ignore_all_comments:
+                # Ignore any comments, since the check lines will too.
+                scrubbed_line = SCRUB_IR_COMMENT_RE.sub(r"", line)
+            else:
+                # Ignore comments of predecessors only.
+                scrubbed_line = SCRUB_PRED_COMMENT_RE.sub(r"", line)
             # Ignore the metadata details if check global is none
             if no_meta_details:
                 scrubbed_line = SCRUB_IR_FUNC_META_RE.sub(r"{{.*}}", scrubbed_line)
@@ -1915,7 +2248,8 @@ def generalize_check_lines(
                     CheckValueInfo(
                         key=None,
                         text=None,
-                        name=m.group(1),
+                        # The sole capturing group is only designated for the name.
+                        name=m.group(m.lastindex),
                         prefix="",
                         suffix="",
                     )
@@ -1941,27 +2275,45 @@ def generalize_check_lines(
                 else:
                     vars_dict = global_vars_seen
 
+                mapped_name = mapping[value.name]
+
+                # We have computed the name mapping. Now, if possible,
+                # substitute the TBAA value name with its semantics.
+                if ginfo.get_version() >= 6:
+                    if (
+                        value.key == "!"
+                        and global_tbaa_records
+                        and mapped_name.startswith("TBAA")
+                        and mapped_name[4:].isdigit()
+                    ):
+                        tbaa_sema = global_tbaa_records.get(value.text)
+                        assert tbaa_sema, f"Shouldn't miss TBAA name for {value.text}?"
+                        mapped_name = f"{tbaa_sema}{mapped_name[4:]}"
+
                 if key in defs:
                     line += vars_dict[key].get_def(
-                        mapping[value.name], value.prefix, value.suffix
+                        mapped_name, value.prefix, value.suffix
                     )
                     defs.remove(key)
                 else:
                     line += vars_dict[key].get_use(
-                        mapping[value.name], value.prefix, value.suffix
+                        mapped_name, value.prefix, value.suffix
                     )
 
             line += line_template
 
             lines[i] = line
 
-    if ginfo.is_analyze():
-        for i, _ in enumerate(lines):
-            # Escape multiple {{ or }} as {{}} denotes a FileCheck regex.
-            scrubbed_line = multiple_braces_re.sub(escape_braces, lines[i])
-            lines[i] = scrubbed_line
-
     return lines
+
+
+def compute_prefix_overlaps(prefix_list):
+    overlaps = collections.defaultdict(set)
+    for run in prefix_list:
+        prefixes = run[0]
+        for prefix in prefixes:
+            overlaps[prefix].update(prefixes)
+    return overlaps
 
 
 def add_checks(
@@ -1974,10 +2326,14 @@ def add_checks(
     ginfo,
     global_vars_seen_dict,
     is_filtered,
+    global_tbaa_records_for_prefixes={},
     preserve_names=False,
     original_check_lines: Mapping[str, List[str]] = {},
+    check_inst_comments=True,
 ):
+    prefix_overlaps = compute_prefix_overlaps(prefix_list)
     # prefix_exclusions are prefixes we cannot use to print the function because it doesn't exist in run lines that use these prefixes as well.
+    # Also exclude prefixes that would check this function again in a covered RUN.
     prefix_exclusions = set()
     printed_prefixes = []
     for p in prefix_list:
@@ -2024,9 +2380,20 @@ def add_checks(
                 global_vars_seen_dict[checkprefix] = {}
 
             global_vars_seen_before = [key for key in global_vars_seen.keys()]
+            global_tbaa_records = next(
+                (
+                    val
+                    for key, val in global_tbaa_records_for_prefixes.items()
+                    if checkprefix in key
+                ),
+                None,
+            )
 
             vars_seen = {}
             printed_prefixes.append(checkprefix)
+            # We've skipped invalid and conflicting prefixes. Every RUN using
+            # this prefix now checks the function, so exclude its other prefixes.
+            prefix_exclusions.update(prefix_overlaps[checkprefix])
             attrs = str(func_dict[checkprefix][func_name].attrs)
             attrs = "" if attrs == "None" else attrs
             if ginfo.get_version() > 1:
@@ -2047,6 +2414,7 @@ def add_checks(
                     ginfo,
                     vars_seen,
                     global_vars_seen,
+                    global_tbaa_records,
                     preserve_names,
                     original_check_lines=[],
                     no_meta_details=ginfo.no_meta_details(),
@@ -2137,7 +2505,9 @@ def add_checks(
                             "{} {}-EMPTY:".format(comment_marker, checkprefix)
                         )
                     else:
-                        check_suffix = "-NEXT" if not is_filtered else ""
+                        # TODO: Remove once only -vplan-print-after is supported.
+                        check_next = not is_filtered and "VPlan" not in func_line
+                        check_suffix = "-NEXT" if check_next else ""
                         output_lines.append(
                             "{} {}{}:  {}".format(
                                 comment_marker, checkprefix, check_suffix, func_line
@@ -2156,13 +2526,24 @@ def add_checks(
             # For IR output, change all defs to FileCheck variables, so we're immune
             # to variable naming fashions.
             else:
+                if ginfo.get_version() >= 7:
+                    # Record the indices of blank lines in the function body preemptively.
+                    blank_line_indices = {
+                        i for i, line in enumerate(func_body) if line.strip() == ""
+                    }
+                else:
+                    blank_line_indices = set()
+
                 func_body = generalize_check_lines(
                     func_body,
                     ginfo,
                     vars_seen,
                     global_vars_seen,
+                    global_tbaa_records,
                     preserve_names,
                     original_check_lines=original_check_lines.get(checkprefix),
+                    # IR output might require comments checks, e.g., print-predicate-info, print<memssa>
+                    ignore_all_comments=not check_inst_comments,
                 )
 
                 # This could be selectively enabled with an optional invocation argument.
@@ -2178,12 +2559,22 @@ def add_checks(
 
                 is_blank_line = False
 
-                for func_line in func_body:
+                for idx, func_line in enumerate(func_body):
                     if func_line.strip() == "":
-                        is_blank_line = True
+                        # We should distinguish if the line is a 'fake' blank line generated by
+                        # generalize_check_lines removing comments.
+                        # Fortunately, generalize_check_lines does not change the index of each line,
+                        # we can record the indices of blank lines preemptively.
+                        if idx in blank_line_indices:
+                            output_lines.append(
+                                "{} {}-EMPTY:".format(comment_marker, checkprefix)
+                            )
+                        else:
+                            is_blank_line = True
                         continue
-                    # Do not waste time checking IR comments.
-                    func_line = SCRUB_IR_COMMENT_RE.sub(r"", func_line)
+                    if not check_inst_comments:
+                        # Do not waste time checking IR comments unless necessary.
+                        func_line = SCRUB_IR_COMMENT_RE.sub(r"", func_line)
 
                     # Skip blank lines instead of checking them.
                     if is_blank_line:
@@ -2223,15 +2614,17 @@ def add_ir_checks(
     function_sig,
     ginfo: GeneralizerInfo,
     global_vars_seen_dict,
+    global_tbaa_records_for_prefixes,
     is_filtered,
+    check_inst_comments=False,
     original_check_lines={},
 ):
     assert ginfo.is_ir()
     # Label format is based on IR string.
     if function_sig and ginfo.get_version() > 1:
-        function_def_regex = "define %s"
+        function_def_regex = ginfo.get_func_keyword() + " %s"
     elif function_sig:
-        function_def_regex = "define {{[^@]+}}%s"
+        function_def_regex = ginfo.get_func_keyword() + " {{[^@]+}}%s"
     else:
         function_def_regex = "%s"
     check_label_format = "{} %s-LABEL: {}@%s%s%s".format(
@@ -2247,8 +2640,10 @@ def add_ir_checks(
         ginfo,
         global_vars_seen_dict,
         is_filtered,
+        global_tbaa_records_for_prefixes,
         preserve_names,
         original_check_lines=original_check_lines,
+        check_inst_comments=check_inst_comments,
     )
 
 
@@ -2260,9 +2655,12 @@ def add_analyze_checks(
     func_name,
     ginfo: GeneralizerInfo,
     is_filtered,
+    check_label_prefix="",
 ):
     assert ginfo.is_analyze()
-    check_label_format = "{} %s-LABEL: '%s%s%s%s'".format(comment_marker)
+    check_label_format = "{} %s-LABEL: {}'%s%s%s%s'".format(
+        comment_marker, check_label_prefix
+    )
     global_vars_seen_dict = {}
     return add_checks(
         output_lines,
@@ -2275,244 +2673,6 @@ def add_analyze_checks(
         global_vars_seen_dict,
         is_filtered,
     )
-
-
-IR_FUNC_NAME_RE = re.compile(
-    r"^\s*define\s+(?:internal\s+)?[^@]*@(?P<func>[A-Za-z0-9_.]+)\s*\("
-)
-IR_PREFIX_DATA_RE = re.compile(r"^ *(;|$)")
-MIR_FUNC_NAME_RE = re.compile(r" *name: *(?P<func>[A-Za-z0-9_.-]+)")
-MIR_BODY_BEGIN_RE = re.compile(r" *body: *\|")
-MIR_BASIC_BLOCK_RE = re.compile(r" *bb\.[0-9]+.*:$")
-MIR_PREFIX_DATA_RE = re.compile(r"^ *(;|bb.[0-9].*: *$|[a-z]+:( |$)|$)")
-
-
-def find_mir_functions_with_one_bb(lines, verbose=False):
-    result = []
-    cur_func = None
-    bbs = 0
-    for line in lines:
-        m = MIR_FUNC_NAME_RE.match(line)
-        if m:
-            if bbs == 1:
-                result.append(cur_func)
-            cur_func = m.group("func")
-            bbs = 0
-        m = MIR_BASIC_BLOCK_RE.match(line)
-        if m:
-            bbs += 1
-    if bbs == 1:
-        result.append(cur_func)
-    return result
-
-
-def add_mir_checks_for_function(
-    test,
-    output_lines,
-    run_list,
-    func_dict,
-    func_name,
-    single_bb,
-    print_fixed_stack,
-    first_check_is_next,
-    at_the_function_name,
-):
-    printed_prefixes = set()
-    for run in run_list:
-        for prefix in run[0]:
-            if prefix in printed_prefixes:
-                break
-            if not func_dict[prefix][func_name]:
-                continue
-            if printed_prefixes:
-                # Add some space between different check prefixes.
-                indent = len(output_lines[-1]) - len(output_lines[-1].lstrip(" "))
-                output_lines.append(" " * indent + ";")
-            printed_prefixes.add(prefix)
-            add_mir_check_lines(
-                test,
-                output_lines,
-                prefix,
-                ("@" if at_the_function_name else "") + func_name,
-                single_bb,
-                func_dict[prefix][func_name],
-                print_fixed_stack,
-                first_check_is_next,
-            )
-            break
-        else:
-            warn(
-                "Found conflicting asm for function: {}".format(func_name),
-                test_file=test,
-            )
-    return output_lines
-
-
-def add_mir_check_lines(
-    test,
-    output_lines,
-    prefix,
-    func_name,
-    single_bb,
-    func_info,
-    print_fixed_stack,
-    first_check_is_next,
-):
-    func_body = str(func_info).splitlines()
-    if single_bb:
-        # Don't bother checking the basic block label for a single BB
-        func_body.pop(0)
-
-    if not func_body:
-        warn(
-            "Function has no instructions to check: {}".format(func_name),
-            test_file=test,
-        )
-        return
-
-    first_line = func_body[0]
-    indent = len(first_line) - len(first_line.lstrip(" "))
-    # A check comment, indented the appropriate amount
-    check = "{:>{}}; {}".format("", indent, prefix)
-
-    output_lines.append("{}-LABEL: name: {}".format(check, func_name))
-
-    if print_fixed_stack:
-        output_lines.append("{}: fixedStack:".format(check))
-        for stack_line in func_info.extrascrub.splitlines():
-            filecheck_directive = check + "-NEXT"
-            output_lines.append("{}: {}".format(filecheck_directive, stack_line))
-
-    first_check = not first_check_is_next
-    for func_line in func_body:
-        if not func_line.strip():
-            # The mir printer prints leading whitespace so we can't use CHECK-EMPTY:
-            output_lines.append(check + "-NEXT: {{" + func_line + "$}}")
-            continue
-        filecheck_directive = check if first_check else check + "-NEXT"
-        first_check = False
-        check_line = "{}: {}".format(filecheck_directive, func_line[indent:]).rstrip()
-        output_lines.append(check_line)
-
-
-def should_add_mir_line_to_output(input_line, prefix_set):
-    # Skip any check lines that we're handling as well as comments
-    m = CHECK_RE.match(input_line)
-    if (m and m.group(1) in prefix_set) or input_line.strip() == ";":
-        return False
-    return True
-
-
-def add_mir_checks(
-    input_lines,
-    prefix_set,
-    autogenerated_note,
-    test,
-    run_list,
-    func_dict,
-    print_fixed_stack,
-    first_check_is_next,
-    at_the_function_name,
-):
-    simple_functions = find_mir_functions_with_one_bb(input_lines)
-
-    output_lines = []
-    output_lines.append(autogenerated_note)
-
-    func_name = None
-    state = "toplevel"
-    for input_line in input_lines:
-        if input_line == autogenerated_note:
-            continue
-
-        if state == "toplevel":
-            m = IR_FUNC_NAME_RE.match(input_line)
-            if m:
-                state = "ir function prefix"
-                func_name = m.group("func")
-            if input_line.rstrip("| \r\n") == "---":
-                state = "document"
-            output_lines.append(input_line)
-        elif state == "document":
-            m = MIR_FUNC_NAME_RE.match(input_line)
-            if m:
-                state = "mir function metadata"
-                func_name = m.group("func")
-            if input_line.strip() == "...":
-                state = "toplevel"
-                func_name = None
-            if should_add_mir_line_to_output(input_line, prefix_set):
-                output_lines.append(input_line)
-        elif state == "mir function metadata":
-            if should_add_mir_line_to_output(input_line, prefix_set):
-                output_lines.append(input_line)
-            m = MIR_BODY_BEGIN_RE.match(input_line)
-            if m:
-                if func_name in simple_functions:
-                    # If there's only one block, put the checks inside it
-                    state = "mir function prefix"
-                    continue
-                state = "mir function body"
-                add_mir_checks_for_function(
-                    test,
-                    output_lines,
-                    run_list,
-                    func_dict,
-                    func_name,
-                    single_bb=False,
-                    print_fixed_stack=print_fixed_stack,
-                    first_check_is_next=first_check_is_next,
-                    at_the_function_name=at_the_function_name,
-                )
-        elif state == "mir function prefix":
-            m = MIR_PREFIX_DATA_RE.match(input_line)
-            if not m:
-                state = "mir function body"
-                add_mir_checks_for_function(
-                    test,
-                    output_lines,
-                    run_list,
-                    func_dict,
-                    func_name,
-                    single_bb=True,
-                    print_fixed_stack=print_fixed_stack,
-                    first_check_is_next=first_check_is_next,
-                    at_the_function_name=at_the_function_name,
-                )
-
-            if should_add_mir_line_to_output(input_line, prefix_set):
-                output_lines.append(input_line)
-        elif state == "mir function body":
-            if input_line.strip() == "...":
-                state = "toplevel"
-                func_name = None
-            if should_add_mir_line_to_output(input_line, prefix_set):
-                output_lines.append(input_line)
-        elif state == "ir function prefix":
-            m = IR_PREFIX_DATA_RE.match(input_line)
-            if not m:
-                state = "ir function body"
-                add_mir_checks_for_function(
-                    test,
-                    output_lines,
-                    run_list,
-                    func_dict,
-                    func_name,
-                    single_bb=False,
-                    print_fixed_stack=print_fixed_stack,
-                    first_check_is_next=first_check_is_next,
-                    at_the_function_name=at_the_function_name,
-                )
-
-            if should_add_mir_line_to_output(input_line, prefix_set):
-                output_lines.append(input_line)
-        elif state == "ir function body":
-            if input_line.strip() == "}":
-                state = "toplevel"
-                func_name = None
-            if should_add_mir_line_to_output(input_line, prefix_set):
-                output_lines.append(input_line)
-    return output_lines
 
 
 def build_global_values_dictionary(glob_val_dict, raw_tool_output, prefixes, ginfo):
@@ -2587,7 +2747,7 @@ def filter_globals_according_to_preference(
             add(x)
 
     for i, line in global_val_lines_w_index:
-        (var, refs) = extract(line, nameless_value)
+        var, refs = extract(line, nameless_value)
         contains_refs_to[var] = refs
     for var, check_key in global_vars_seen:
         if check_key != nameless_value.check_key:
@@ -2605,7 +2765,7 @@ METADATA_FILTERS = [
         r"(?<=\")(.+ )?(\w+ version )[\d.]+(?:[^\" ]*)(?: \([^)]+\))?",
         r"{{.*}}\2{{.*}}",
     ),  # preface with glob also, to capture optional CLANG_VENDOR
-    (r'(!DIFile\(filename: ")(.+/)?([^/]+", directory: )".+"', r"\1{{.*}}\3{{.*}}"),
+    (r'(!DIFile\(filename: ")(.+/)?([^/]+", directory: )"[^"]*"', r"\1{{.*}}\3{{.*}}"),
 ]
 METADATA_FILTERS_RE = [(re.compile(f), r) for (f, r) in METADATA_FILTERS]
 
@@ -2633,6 +2793,7 @@ def add_global_checks(
     output_lines,
     ginfo: GeneralizerInfo,
     global_vars_seen_dict,
+    global_tbaa_records_for_prefixes,
     preserve_names,
     is_before_functions,
     global_check_setting,
@@ -2665,6 +2826,15 @@ def add_global_checks(
 
                 check_lines = []
                 global_vars_seen_before = [key for key in global_vars_seen.keys()]
+                global_tbaa_records = next(
+                    (
+                        val
+                        for key, val in global_tbaa_records_for_prefixes.items()
+                        if checkprefix in key
+                    ),
+                    None,
+                )
+
                 lines_w_index = glob_val_dict[checkprefix][nameless_value.check_prefix]
                 lines_w_index = filter_globals_according_to_preference(
                     lines_w_index,
@@ -2688,6 +2858,7 @@ def add_global_checks(
                         ginfo,
                         {},
                         global_vars_seen,
+                        global_tbaa_records,
                         preserve_names,
                         unstable_globals_only=True,
                     )
@@ -2743,34 +2914,6 @@ def check_prefix(prefix):
         )
 
 
-def get_check_prefixes(filecheck_cmd):
-    check_prefixes = [
-        item
-        for m in CHECK_PREFIX_RE.finditer(filecheck_cmd)
-        for item in m.group(1).split(",")
-    ]
-    if not check_prefixes:
-        check_prefixes = ["CHECK"]
-    return check_prefixes
-
-
-def verify_filecheck_prefixes(fc_cmd):
-    fc_cmd_parts = fc_cmd.split()
-    for part in fc_cmd_parts:
-        if "check-prefix=" in part:
-            prefix = part.split("=", 1)[1]
-            check_prefix(prefix)
-        elif "check-prefixes=" in part:
-            prefixes = part.split("=", 1)[1].split(",")
-            for prefix in prefixes:
-                check_prefix(prefix)
-                if prefixes.count(prefix) > 1:
-                    warn(
-                        "Supplied prefix '%s' is not unique in the prefix list."
-                        % (prefix,)
-                    )
-
-
 def get_autogennote_suffix(parser, args):
     autogenerated_note_args = ""
     for action in parser._actions:
@@ -2783,6 +2926,7 @@ def get_autogennote_suffix(parser, args):
             "tool_binary",
             "opt_binary",
             "llc_binary",
+            "llubi_binary",
             "clang",
             "opt",
             "llvm_bin",
@@ -2900,6 +3044,7 @@ def dump_input_lines(output_lines, test_info, prefix_set, comment_string):
 def add_checks_at_end(
     output_lines, prefix_list, func_order, comment_string, check_generator
 ):
+    prefix_overlaps = compute_prefix_overlaps(prefix_list)
     added = set()
     generated_prefixes = set()
     for prefix in prefix_list:
@@ -2907,8 +3052,7 @@ def add_checks_at_end(
         tool_args = prefix[1]
         for prefix in prefixes:
             for func in func_order[prefix]:
-                # The func order can contain the same functions multiple times.
-                # If we see one again we are done.
+                # Skip functions already checked by this or an overlapping prefix.
                 if (func, prefix) in added:
                     continue
                 if added:
@@ -2931,6 +3075,6 @@ def add_checks_at_end(
                 for generated_prefix in check_generator(
                     output_lines, [([prefix], tool_args)], func
                 ):
-                    added.add((func, generated_prefix))
+                    added.update((func, p) for p in prefix_overlaps[generated_prefix])
                     generated_prefixes.add(generated_prefix)
     return generated_prefixes

@@ -1,4 +1,4 @@
-// RUN: llvm-tblgen -gen-emitter -I %p/../../include %s | FileCheck %s
+// RUN: llvm-tblgen -gen-emitter -I %llvm_include %s | FileCheck %s
 
 // Verify VarLenCodeEmitterGen using EncodingInfos with different HwModes.
 
@@ -19,8 +19,8 @@ def GR64 : RegisterOperand<RegClass>;
 def HasA : Predicate<"Subtarget->hasA()">;
 def HasB : Predicate<"Subtarget->hasB()">;
 
-def ModeA : HwMode<"+a", [HasA]>;
-def ModeB : HwMode<"+b", [HasB]>;
+def ModeA : HwMode<[HasA]>;
+def ModeB : HwMode<[HasB]>;
 
 def fooTypeEncA : InstructionEncoding {
   dag Inst = (descend

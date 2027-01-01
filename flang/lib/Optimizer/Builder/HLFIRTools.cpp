@@ -18,8 +18,11 @@
 #include "flang/Optimizer/Builder/Todo.h"
 #include "flang/Optimizer/Dialect/FIRType.h"
 #include "flang/Optimizer/HLFIR/HLFIROps.h"
+#include "mlir/Dialect/OpenACC/OpenACC.h"
 #include "mlir/IR/IRMapping.h"
+#include "mlir/IR/Matchers.h"
 #include "mlir/Support/LLVM.h"
+#include "mlir/Transforms/RegionUtils.h"
 #include "llvm/ADT/TypeSwitch.h"
 #include <mlir/Dialect/LLVMIR/LLVMAttrs.h>
 #include <mlir/Dialect/OpenMP/OpenMPDialect.h>
@@ -196,12 +199,24 @@ mlir::Value hlfir::Entity::getFirBase() const {
   return getBase();
 }
 
+/// Return true if \p shape may describe lower bounds other than 1. A
+/// fir.shift or fir.shape_shift whose origins are all the constant 1 (as for an
+/// assumed-shape dummy argument) describes the default lower bounds.
 static bool isShapeWithLowerBounds(mlir::Value shape) {
   if (!shape)
     return false;
   auto shapeTy = shape.getType();
-  return mlir::isa<fir::ShiftType>(shapeTy) ||
-         mlir::isa<fir::ShapeShiftType>(shapeTy);
+  if (!mlir::isa<fir::ShiftType>(shapeTy) &&
+      !mlir::isa<fir::ShapeShiftType>(shapeTy))
+    return false;
+  auto isOne = [](mlir::Value origin) {
+    return mlir::matchPattern(origin, mlir::m_One());
+  };
+  if (auto shapeShift = shape.getDefiningOp<fir::ShapeShiftOp>())
+    return !llvm::all_of(shapeShift.getOrigins(), isOne);
+  if (auto shift = shape.getDefiningOp<fir::ShiftOp>())
+    return !llvm::all_of(shift.getOrigins(), isOne);
+  return true;
 }
 
 bool hlfir::Entity::mayHaveNonDefaultLowerBounds() const {
@@ -249,7 +264,8 @@ fir::FortranVariableOpInterface
 hlfir::genDeclare(mlir::Location loc, fir::FirOpBuilder &builder,
                   const fir::ExtendedValue &exv, llvm::StringRef name,
                   fir::FortranVariableFlagsAttr flags, mlir::Value dummyScope,
-                  cuf::DataAttributeAttr dataAttr) {
+                  mlir::Value storage, std::uint64_t storageOffset,
+                  cuf::DataAttributeAttr dataAttr, unsigned dummyArgNo) {
 
   mlir::Value base = fir::getBase(exv);
   assert(fir::conformsWithPassByRef(base.getType()) &&
@@ -278,9 +294,9 @@ hlfir::genDeclare(mlir::Location loc, fir::FirOpBuilder &builder,
                          box.nonDeferredLenParams().end());
       },
       [](const auto &) {});
-  auto declareOp =
-      hlfir::DeclareOp::create(builder, loc, base, name, shapeOrShift,
-                               lenParams, dummyScope, flags, dataAttr);
+  auto declareOp = hlfir::DeclareOp::create(
+      builder, loc, base, name, shapeOrShift, lenParams, dummyScope, storage,
+      storageOffset, flags, dataAttr, dummyArgNo);
   return mlir::cast<fir::FortranVariableOpInterface>(declareOp.getOperation());
 }
 
@@ -401,9 +417,9 @@ hlfir::Entity hlfir::genVariableBox(mlir::Location loc,
       fir::BoxType::get(var.getElementOrSequenceType(), isVolatile);
   if (forceBoxType) {
     boxType = forceBoxType;
-    mlir::Type baseType =
-        fir::ReferenceType::get(fir::unwrapRefType(forceBoxType.getEleTy()));
-    addr = builder.createConvert(loc, baseType, addr);
+    mlir::Type baseType = fir::ReferenceType::get(
+        fir::unwrapRefType(forceBoxType.getEleTy()), forceBoxType.isVolatile());
+    addr = builder.createConvertWithVolatileCast(loc, baseType, addr);
   }
   auto embox = fir::EmboxOp::create(builder, loc, boxType, addr, shape,
                                     /*slice=*/mlir::Value{}, typeParams);
@@ -466,7 +482,7 @@ static mlir::Value genUBound(mlir::Location loc, fir::FirOpBuilder &builder,
                              mlir::Value lb, mlir::Value extent,
                              mlir::Value one) {
   if (auto constantLb = fir::getIntIfConstant(lb))
-    if (*constantLb == 1)
+    if (constantLb->isOne())
       return extent;
   extent = builder.createConvert(loc, one.getType(), extent);
   lb = builder.createConvert(loc, one.getType(), lb);
@@ -651,7 +667,13 @@ mlir::Value hlfir::genExtent(mlir::Location loc, fir::FirOpBuilder &builder,
         hlfir::getFortranElementOrSequenceType(entity.getType()));
     return computeVariableExtent(loc, builder, entity, seqTy, dim);
   }
-  TODO(loc, "get extent from HLFIR expr without producer holding the shape");
+  auto exprType = mlir::cast<hlfir::ExprType>(entity.getType());
+  assert(dim < exprType.getRank() && "bad inquiry");
+  int64_t extent = exprType.getShape()[dim];
+  if (extent != hlfir::ExprType::getUnknownExtent())
+    return builder.createIntegerConstant(loc, builder.getIndexType(), extent);
+  mlir::Value shape = hlfir::ShapeOfOp::create(builder, loc, entity.getBase());
+  return hlfir::GetExtentOp::create(builder, loc, shape, dim);
 }
 
 mlir::Value hlfir::genLBound(mlir::Location loc, fir::FirOpBuilder &builder,
@@ -675,6 +697,34 @@ mlir::Value hlfir::genLBound(mlir::Location loc, fir::FirOpBuilder &builder,
   return dimInfo.getLowerBound();
 }
 
+static bool
+getExprLengthParameters(mlir::Value expr,
+                        llvm::SmallVectorImpl<mlir::Value> &result) {
+  if (auto concat = expr.getDefiningOp<hlfir::ConcatOp>()) {
+    result.push_back(concat.getLength());
+    return true;
+  }
+  if (auto setLen = expr.getDefiningOp<hlfir::SetLengthOp>()) {
+    result.push_back(setLen.getLength());
+    return true;
+  }
+  if (auto elemental = expr.getDefiningOp<hlfir::ElementalOp>()) {
+    result.append(elemental.getTypeparams().begin(),
+                  elemental.getTypeparams().end());
+    return true;
+  }
+  if (auto evalInMem = expr.getDefiningOp<hlfir::EvaluateInMemoryOp>()) {
+    result.append(evalInMem.getTypeparams().begin(),
+                  evalInMem.getTypeparams().end());
+    return true;
+  }
+  if (auto apply = expr.getDefiningOp<hlfir::ApplyOp>()) {
+    result.append(apply.getTypeparams().begin(), apply.getTypeparams().end());
+    return true;
+  }
+  return false;
+}
+
 void hlfir::genLengthParameters(mlir::Location loc, fir::FirOpBuilder &builder,
                                 Entity entity,
                                 llvm::SmallVectorImpl<mlir::Value> &result) {
@@ -687,29 +737,14 @@ void hlfir::genLengthParameters(mlir::Location loc, fir::FirOpBuilder &builder,
     // Going through fir::ExtendedValue would create a temp,
     // which is not desired for an inquiry.
     // TODO: make this an interface when adding further character producing ops.
-    if (auto concat = expr.getDefiningOp<hlfir::ConcatOp>()) {
-      result.push_back(concat.getLength());
-      return;
-    } else if (auto concat = expr.getDefiningOp<hlfir::SetLengthOp>()) {
-      result.push_back(concat.getLength());
-      return;
-    } else if (auto asExpr = expr.getDefiningOp<hlfir::AsExprOp>()) {
+
+    if (auto asExpr = expr.getDefiningOp<hlfir::AsExprOp>()) {
       hlfir::genLengthParameters(loc, builder, hlfir::Entity{asExpr.getVar()},
                                  result);
       return;
-    } else if (auto elemental = expr.getDefiningOp<hlfir::ElementalOp>()) {
-      result.append(elemental.getTypeparams().begin(),
-                    elemental.getTypeparams().end());
-      return;
-    } else if (auto evalInMem =
-                   expr.getDefiningOp<hlfir::EvaluateInMemoryOp>()) {
-      result.append(evalInMem.getTypeparams().begin(),
-                    evalInMem.getTypeparams().end());
-      return;
-    } else if (auto apply = expr.getDefiningOp<hlfir::ApplyOp>()) {
-      result.append(apply.getTypeparams().begin(), apply.getTypeparams().end());
-      return;
     }
+    if (getExprLengthParameters(expr, result))
+      return;
     if (entity.isCharacter()) {
       result.push_back(hlfir::GetLengthOp::create(builder, loc, expr));
       return;
@@ -730,6 +765,44 @@ mlir::Value hlfir::genCharLength(mlir::Location loc, fir::FirOpBuilder &builder,
   genLengthParameters(loc, builder, entity, lenParams);
   assert(lenParams.size() == 1 && "characters must have one length parameters");
   return lenParams[0];
+}
+
+std::optional<std::int64_t> hlfir::getCharLengthIfConst(hlfir::Entity entity) {
+  if (!entity.isCharacter()) {
+    return std::nullopt;
+  }
+  if (mlir::isa<hlfir::ExprType>(entity.getType())) {
+    mlir::Value expr = entity;
+    if (auto reassoc = expr.getDefiningOp<hlfir::NoReassocOp>())
+      expr = reassoc.getVal();
+
+    if (auto asExpr = expr.getDefiningOp<hlfir::AsExprOp>())
+      return getCharLengthIfConst(hlfir::Entity{asExpr.getVar()});
+
+    llvm::SmallVector<mlir::Value> param;
+    if (getExprLengthParameters(expr, param)) {
+      assert(param.size() == 1 && "characters must have one length parameters");
+      if (std::optional<llvm::APInt> constant =
+              fir::getIntIfConstant(param.pop_back_val()))
+        return constant->trySExtValue();
+    }
+    return std::nullopt;
+  }
+
+  // entity is a var
+  if (mlir::Value len = tryGettingNonDeferredCharLen(entity))
+    if (std::optional<llvm::APInt> constant = fir::getIntIfConstant(len))
+      return constant->trySExtValue();
+  auto charType =
+      mlir::cast<fir::CharacterType>(entity.getFortranElementType());
+  if (charType.hasConstantLen())
+    return charType.getLen();
+  return std::nullopt;
+}
+
+bool hlfir::knownSameLength(hlfir::Entity lhs, hlfir::Entity rhs) {
+  std::optional<std::int64_t> lhsLen = getCharLengthIfConst(lhs);
+  return lhsLen && lhsLen == getCharLengthIfConst(rhs);
 }
 
 mlir::Value hlfir::genRank(mlir::Location loc, fir::FirOpBuilder &builder,
@@ -861,7 +934,8 @@ static hlfir::ExprType getArrayExprType(mlir::Type elementType,
   if (auto shapeOp = shape.getDefiningOp<fir::ShapeOp>())
     for (auto extent : llvm::enumerate(shapeOp.getExtents()))
       if (auto cstExtent = fir::getIntIfConstant(extent.value()))
-        typeShape[extent.index()] = *cstExtent;
+        if (std::optional<std::int64_t> cstExtent64 = cstExtent->trySExtValue())
+          typeShape[extent.index()] = *cstExtent64;
   return hlfir::ExprType::get(elementType.getContext(), typeShape, elementType,
                               isPolymorphic);
 }
@@ -877,21 +951,27 @@ hlfir::ElementalOp hlfir::genElementalOp(
       builder, loc, exprType, shape, polymorphicMold, typeParams, isUnordered);
   auto insertPt = builder.saveInsertionPoint();
   builder.setInsertionPointToStart(elementalOp.getBody());
-  mlir::Value elementResult = genKernel(loc, builder, elementalOp.getIndices());
+  auto [element, cleanup] = genKernel(loc, builder, elementalOp.getIndices());
+  mlir::Value elementResult = element;
   // Numerical and logical scalars may be lowered to another type than the
   // Fortran expression type (e.g i1 instead of fir.logical). Array expression
   // values are typed according to their Fortran type. Insert a cast if needed
   // here.
   if (fir::isa_trivial(elementResult.getType()))
     elementResult = builder.createConvert(loc, elementType, elementResult);
-  hlfir::YieldElementOp::create(builder, loc, elementResult);
+  auto yield = hlfir::YieldElementOp::create(builder, loc, elementResult);
+  if (cleanup) {
+    builder.createBlock(&yield.getCleanup());
+    (*cleanup)();
+    if (yield.getCleanup().front().empty())
+      yield.getCleanup().front().erase();
+    else
+      hlfir::YieldElementOp::ensureTerminator(yield.getCleanup(), builder, loc);
+  }
   builder.restoreInsertionPoint(insertPt);
   return elementalOp;
 }
 
-// TODO: we do not actually need to clone the YieldElementOp,
-// because returning its getElementValue() operand should be enough
-// for all callers of this function.
 hlfir::YieldElementOp
 hlfir::inlineElementalOp(mlir::Location loc, fir::FirOpBuilder &builder,
                          hlfir::ElementalOp elemental,
@@ -909,11 +989,31 @@ hlfir::inlineElementalOp(mlir::Location loc, fir::FirOpBuilder &builder,
   return yield;
 }
 
+/// Save only the mappings of values captured by this cleanup, not the whole
+/// expression tree's mapping. Each inlined evaluation needs its own snapshot:
+/// a later application of the same elemental overwrites its value mappings.
+static hlfir::CleanupFunction getElementCleanup(mlir::Region &cleanup,
+                                                fir::FirOpBuilder &builder,
+                                                const mlir::IRMapping &mapper) {
+  mlir::IRMapping cleanupMapper;
+  mlir::visitUsedValuesDefinedAbove(
+      cleanup, cleanup, [&](mlir::OpOperand *operand) {
+        mlir::Value value = operand->get();
+        if (mlir::Value mapped = mapper.lookupOrNull(value))
+          cleanupMapper.map(value, mapped);
+      });
+  return [&cleanup, &builder, mapper = std::move(cleanupMapper)]() mutable {
+    for (auto &op : cleanup.front().without_terminator())
+      builder.clone(op, mapper);
+  };
+}
+
 mlir::Value hlfir::inlineElementalOp(
     mlir::Location loc, fir::FirOpBuilder &builder,
     hlfir::ElementalOpInterface elemental, mlir::ValueRange oneBasedIndices,
     mlir::IRMapping &mapper,
-    const std::function<bool(hlfir::ElementalOp)> &mustRecursivelyInline) {
+    const std::function<bool(hlfir::ElementalOp)> &mustRecursivelyInline,
+    llvm::SmallVectorImpl<hlfir::CleanupFunction> &cleanups) {
   mlir::Region &region = elemental.getElementalRegion();
   // hlfir.elemental region is a SizedRegion<1>.
   assert(region.hasOneBlock() && "elemental region must have one block");
@@ -929,23 +1029,34 @@ mlir::Value hlfir::inlineElementalOp(
           hlfir::ElementalOpInterface elementalIface =
               mlir::cast<hlfir::ElementalOpInterface>(
                   appliedElemental.getOperation());
-          mlir::Value inlined = inlineElementalOp(loc, builder, elementalIface,
-                                                  clonedApplyIndices, mapper,
-                                                  mustRecursivelyInline);
+          mlir::Value inlined = inlineElementalOp(
+              loc, builder, elementalIface, clonedApplyIndices, mapper,
+              mustRecursivelyInline, cleanups);
           mapper.map(apply.getResult(), inlined);
           continue;
         }
     (void)builder.clone(op, mapper);
   }
-  return mapper.lookupOrDefault(elemental.getElementEntity());
+  mlir::Value result = mapper.lookupOrDefault(elemental.getElementEntity());
+  if (auto yield = mlir::dyn_cast<hlfir::YieldElementOp>(
+          region.front().getTerminator())) {
+    if (!yield.getCleanup().empty()) {
+      cleanups.push_back(
+          getElementCleanup(yield.getCleanup(), builder, mapper));
+    }
+  }
+  return result;
 }
 
 hlfir::LoopNest hlfir::genLoopNest(mlir::Location loc,
                                    fir::FirOpBuilder &builder,
                                    mlir::ValueRange extents, bool isUnordered,
-                                   bool emitWorkshareLoop,
-                                   bool couldVectorize) {
+                                   bool emitWorkshareLoop, bool couldVectorize,
+                                   bool emitIndependentACCLoop) {
   emitWorkshareLoop = emitWorkshareLoop && isUnordered;
+  emitIndependentACCLoop = emitIndependentACCLoop && isUnordered;
+  assert(!(emitWorkshareLoop && emitIndependentACCLoop) &&
+         "cannot emit both OpenMP and OpenACC loops");
   hlfir::LoopNest loopNest;
   assert(!extents.empty() && "must have at least one extent");
   mlir::OpBuilder::InsertionGuard guard(builder);
@@ -973,6 +1084,28 @@ hlfir::LoopNest hlfir::genLoopNest(mlir::Location loc,
     for (unsigned dim = 0; dim < extents.size(); dim++)
       loopNest.oneBasedIndices[extents.size() - dim - 1] =
           lnOp.getRegion().front().getArgument(dim);
+  } else if (emitIndependentACCLoop) {
+    unsigned rank = extents.size();
+    llvm::SmallVector<mlir::Value> ones(rank, one);
+    llvm::SmallVector<mlir::Value> upperbounds;
+    for (auto extent : llvm::reverse(extents))
+      upperbounds.push_back(builder.createConvert(loc, indexType, extent));
+    auto loopOp =
+        mlir::acc::LoopOp::create(builder, loc, ones, upperbounds, ones,
+                                  mlir::acc::LoopParMode::loop_independent);
+    loopOp.setInclusiveUpperboundAttr(
+        builder.getDenseBoolArrayAttr(llvm::SmallVector<bool>(rank, true)));
+    if (rank > 1)
+      loopOp.setCollapseForDeviceTypes(builder.getContext(), {},
+                                       llvm::APInt(64, rank));
+    loopNest.outerOp = loopOp;
+    loopNest.body = builder.createBlock(
+        &loopOp.getRegion(), {}, llvm::SmallVector<mlir::Type>(rank, indexType),
+        llvm::SmallVector<mlir::Location>(rank, loc));
+    mlir::acc::YieldOp::create(builder, loc);
+    for (unsigned dim = 0; dim < rank; dim++)
+      loopNest.oneBasedIndices[rank - dim - 1] =
+          loopNest.body->getArgument(dim);
   } else {
     unsigned dim = extents.size() - 1;
     for (auto extent : llvm::reverse(extents)) {
@@ -982,10 +1115,10 @@ hlfir::LoopNest hlfir::genLoopNest(mlir::Location loc,
       if (!couldVectorize) {
         mlir::LLVM::LoopVectorizeAttr va{mlir::LLVM::LoopVectorizeAttr::get(
             builder.getContext(),
-            /*disable=*/builder.getBoolAttr(true), {}, {}, {}, {}, {}, {})};
+            /*disable=*/builder.getBoolAttr(true), {}, {}, {}, {}, {}, {}, {})};
         mlir::LLVM::LoopAnnotationAttr la = mlir::LLVM::LoopAnnotationAttr::get(
-            builder.getContext(), {}, /*vectorize=*/va, {}, /*unroll*/ {},
-            /*unroll_and_jam*/ {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {});
+            builder.getContext(), {}, {}, /*vectorize=*/va, {}, /*unroll*/ {},
+            /*unroll_and_jam*/ {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {});
         doLoop.setLoopAnnotationAttr(la);
       }
       loopNest.body = doLoop.getBody();
@@ -1257,7 +1390,8 @@ static fir::ExtendedValue placeTrivialInMemory(mlir::Location loc,
 
 std::pair<fir::ExtendedValue, std::optional<hlfir::CleanupFunction>>
 hlfir::convertToBox(mlir::Location loc, fir::FirOpBuilder &builder,
-                    hlfir::Entity entity, mlir::Type targetType) {
+                    hlfir::Entity entity, mlir::Type targetType,
+                    unsigned corank) {
   // fir::factory::createBoxValue is not meant to deal with procedures.
   // Dereference procedure pointers here.
   if (entity.isProcedurePointer())
@@ -1273,7 +1407,7 @@ hlfir::convertToBox(mlir::Location loc, fir::FirOpBuilder &builder,
   mlir::Value base = fir::getBase(exv);
   if (fir::isa_trivial(base.getType()))
     exv = placeTrivialInMemory(loc, builder, base, targetType);
-  fir::BoxValue box = fir::factory::createBoxValue(builder, loc, exv);
+  fir::BoxValue box = fir::factory::createBoxValue(builder, loc, exv, corank);
   return {box, cleanup};
 }
 
@@ -1320,18 +1454,20 @@ hlfir::cloneToElementalOp(mlir::Location loc, fir::FirOpBuilder &builder,
   hlfir::genLengthParameters(loc, builder, scalarAddress, typeParams);
 
   builder.setInsertionPointAfter(elementalAddrOp);
-  auto genKernel = [&](mlir::Location l, fir::FirOpBuilder &b,
-                       mlir::ValueRange oneBasedIndices) -> hlfir::Entity {
+  auto genKernel =
+      [&](mlir::Location l, fir::FirOpBuilder &b,
+          mlir::ValueRange oneBasedIndices) -> hlfir::ElementalKernelResult {
     mlir::IRMapping mapper;
     mapper.map(elementalAddrOp.getIndices(), oneBasedIndices);
-    mlir::Operation *newOp = nullptr;
-    for (auto &op : elementalAddrOp.getBody().back().getOperations())
-      newOp = b.clone(op, mapper);
-    auto newYielOp = mlir::dyn_cast_or_null<hlfir::YieldOp>(newOp);
-    assert(newYielOp && "hlfir.elemental_addr is ill formed");
-    hlfir::Entity newAddr{newYielOp.getEntity()};
-    newYielOp->erase();
-    return hlfir::loadTrivialScalar(l, b, newAddr);
+    for (auto &op : elementalAddrOp.getBody().back().without_terminator())
+      b.clone(op, mapper);
+    auto yield = mlir::cast<hlfir::YieldOp>(
+        elementalAddrOp.getBody().back().getTerminator());
+    hlfir::Entity newAddr{mapper.lookupOrDefault(yield.getEntity())};
+    hlfir::Entity element = hlfir::loadTrivialScalar(l, b, newAddr);
+    if (yield.getCleanup().empty())
+      return {element, std::nullopt};
+    return {element, getElementCleanup(yield.getCleanup(), b, mapper)};
   };
   mlir::Type elementType = scalarAddress.getFortranElementType();
   return hlfir::genElementalOp(
@@ -1348,7 +1484,79 @@ bool hlfir::elementalOpMustProduceTemp(hlfir::ElementalOp elemental) {
   return false;
 }
 
-std::pair<hlfir::Entity, mlir::Value>
+static void combineAndStoreElement(
+    mlir::Location loc, fir::FirOpBuilder &builder, hlfir::Entity lhs,
+    hlfir::Entity rhs, bool temporaryLHS,
+    std::function<void(mlir::Location, fir::FirOpBuilder &, hlfir::Entity,
+                       hlfir::Entity, mlir::ArrayAttr)> *scalarCombineAndAssign,
+    mlir::ArrayAttr accessGroups) {
+  if (scalarCombineAndAssign) {
+    (*scalarCombineAndAssign)(loc, builder, lhs, rhs, accessGroups);
+    return;
+  }
+  hlfir::Entity valueToAssign = hlfir::loadTrivialScalar(loc, builder, rhs);
+  if (accessGroups)
+    if (auto load = valueToAssign.getDefiningOp<fir::LoadOp>())
+      load.setAccessGroupsAttr(accessGroups);
+  auto assign = hlfir::AssignOp::create(builder, loc, valueToAssign, lhs,
+                                        /*realloc=*/false,
+                                        /*keep_lhs_length_if_realloc=*/false,
+                                        /*temporary_lhs=*/temporaryLHS);
+  if (accessGroups)
+    assign->setAttr(fir::getAccessGroupsAttrName(), accessGroups);
+}
+
+void hlfir::genNoAliasArrayAssignment(
+    mlir::Location loc, fir::FirOpBuilder &builder, hlfir::Entity rhs,
+    hlfir::Entity lhs, bool emitWorkshareLoop, bool temporaryLHS,
+    std::function<void(mlir::Location, fir::FirOpBuilder &, hlfir::Entity,
+                       hlfir::Entity, mlir::ArrayAttr)> *scalarCombineAndAssign,
+    mlir::ArrayAttr accessGroups, bool emitIndependentACCLoop) {
+  mlir::OpBuilder::InsertionGuard guard(builder);
+  rhs = hlfir::derefPointersAndAllocatables(loc, builder, rhs);
+  lhs = hlfir::derefPointersAndAllocatables(loc, builder, lhs);
+  mlir::Value lhsShape = hlfir::genShape(loc, builder, lhs);
+  llvm::SmallVector<mlir::Value> extents =
+      hlfir::getIndexExtents(loc, builder, lhsShape);
+  if (rhs.isArray()) {
+    mlir::Value rhsShape = hlfir::genShape(loc, builder, rhs);
+    llvm::SmallVector<mlir::Value> rhsExtents =
+        hlfir::getIndexExtents(loc, builder, rhsShape);
+    extents = fir::factory::deduceOptimalExtents(extents, rhsExtents);
+  }
+  hlfir::LoopNest loopNest = hlfir::genLoopNest(
+      loc, builder, extents, /*isUnordered=*/true, emitWorkshareLoop,
+      /*couldVectorize=*/true, emitIndependentACCLoop);
+  builder.setInsertionPointToStart(loopNest.body);
+  auto rhsArrayElement =
+      hlfir::getElementAt(loc, builder, rhs, loopNest.oneBasedIndices);
+  if (!scalarCombineAndAssign)
+    rhsArrayElement = hlfir::loadTrivialScalar(loc, builder, rhsArrayElement);
+  auto lhsArrayElement =
+      hlfir::getElementAt(loc, builder, lhs, loopNest.oneBasedIndices);
+  combineAndStoreElement(loc, builder, lhsArrayElement, rhsArrayElement,
+                         temporaryLHS, scalarCombineAndAssign, accessGroups);
+}
+
+void hlfir::genNoAliasAssignment(
+    mlir::Location loc, fir::FirOpBuilder &builder, hlfir::Entity rhs,
+    hlfir::Entity lhs, bool emitWorkshareLoop, bool temporaryLHS,
+    std::function<void(mlir::Location, fir::FirOpBuilder &, hlfir::Entity,
+                       hlfir::Entity, mlir::ArrayAttr)> *scalarCombineAndAssign,
+    mlir::ArrayAttr accessGroups) {
+  if (lhs.isArray()) {
+    genNoAliasArrayAssignment(loc, builder, rhs, lhs, emitWorkshareLoop,
+                              temporaryLHS, scalarCombineAndAssign,
+                              accessGroups);
+    return;
+  }
+  rhs = hlfir::derefPointersAndAllocatables(loc, builder, rhs);
+  lhs = hlfir::derefPointersAndAllocatables(loc, builder, lhs);
+  combineAndStoreElement(loc, builder, lhs, rhs, temporaryLHS,
+                         scalarCombineAndAssign, accessGroups);
+}
+
+std::pair<hlfir::Entity, bool>
 hlfir::createTempFromMold(mlir::Location loc, fir::FirOpBuilder &builder,
                           hlfir::Entity mold) {
   assert(!mold.isAssumedRank() &&
@@ -1364,7 +1572,13 @@ hlfir::createTempFromMold(mlir::Location loc, fir::FirOpBuilder &builder,
     extents = hlfir::getExplicitExtentsFromShape(shape, builder);
   }
 
-  bool useStack = !mold.isArray() && !mold.isPolymorphic();
+  // Keep character temporary lifetimes explicit until allocation placement.
+  // In particular, a dynamic scalar character alloca in a CFG loop cannot be
+  // reclaimed by the structured-loop stack reclamation pass.
+  auto charType =
+      mlir::dyn_cast<fir::CharacterType>(mold.getFortranElementType());
+  bool useStack = !mold.isArray() && !mold.isPolymorphic() &&
+                  (!charType || charType.hasConstantLen());
   auto genTempDeclareOp =
       [](fir::FirOpBuilder &builder, mlir::Location loc, mlir::Value memref,
          llvm::StringRef name, mlir::Value shape,
@@ -1372,7 +1586,8 @@ hlfir::createTempFromMold(mlir::Location loc, fir::FirOpBuilder &builder,
          fir::FortranVariableFlagsAttr attrs) -> mlir::Value {
     auto declareOp =
         hlfir::DeclareOp::create(builder, loc, memref, name, shape, typeParams,
-                                 /*dummy_scope=*/nullptr, attrs);
+                                 /*dummy_scope=*/nullptr, /*storage=*/nullptr,
+                                 /*storage_offset=*/0, attrs);
     return declareOp.getBase();
   };
 
@@ -1380,7 +1595,23 @@ hlfir::createTempFromMold(mlir::Location loc, fir::FirOpBuilder &builder,
       loc, mold.getElementOrSequenceType(), shape, extents, lenParams,
       genTempDeclareOp, mold.isPolymorphic() ? mold.getBase() : nullptr,
       useStack, tmpName);
-  return {hlfir::Entity{base}, builder.createBool(loc, isHeapAlloc)};
+  return {hlfir::Entity{base}, isHeapAlloc};
+}
+
+void hlfir::genFreeTempFromMold(mlir::Location loc, fir::FirOpBuilder &builder,
+                                hlfir::Entity temp, bool mustFree) {
+  if (!mustFree)
+    return;
+  mlir::Value addr = temp;
+  if (auto declareOp = temp.getDefiningOp<hlfir::DeclareOp>())
+    addr = declareOp.getMemref();
+  mlir::Type heapType = fir::HeapType::get(
+      hlfir::getFortranElementOrSequenceType(addr.getType()));
+  if (mlir::isa<fir::BaseBoxType, fir::BoxCharType>(addr.getType()))
+    addr = fir::BoxAddrOp::create(builder, loc, addr);
+  // fir::FreeMemOp operand type must be a fir::HeapType.
+  addr = builder.createConvert(loc, heapType, addr);
+  fir::FreeMemOp::create(builder, loc, addr);
 }
 
 hlfir::Entity hlfir::createStackTempFromMold(mlir::Location loc,
@@ -1409,7 +1640,8 @@ hlfir::Entity hlfir::createStackTempFromMold(mlir::Location loc,
   }
   auto declareOp =
       hlfir::DeclareOp::create(builder, loc, alloc, tmpName, shape, lenParams,
-                               /*dummy_scope=*/nullptr, declAttrs);
+                               /*dummy_scope=*/nullptr, /*storage=*/nullptr,
+                               /*storage_offset=*/0, declAttrs);
   return hlfir::Entity{declareOp.getBase()};
 }
 
@@ -1420,14 +1652,17 @@ hlfir::convertCharacterKind(mlir::Location loc, fir::FirOpBuilder &builder,
                                      scalarChar.getFortranElementType());
   assert(src.first.getCharBox() && "must be scalar character");
   fir::CharBoxValue res = fir::factory::convertCharacterKind(
-      builder, loc, *src.first.getCharBox(), toKind);
+      builder, loc, *src.first.getCharBox(), toKind, /*useHeap=*/true);
   if (src.second.has_value())
     src.second.value()();
 
-  return hlfir::EntityWithAttributes{hlfir::DeclareOp::create(
+  auto declare = hlfir::DeclareOp::create(
       builder, loc, res.getAddr(), ".temp.kindconvert", /*shape=*/nullptr,
-      /*typeparams=*/mlir::ValueRange{res.getLen()},
-      /*dummy_scope=*/nullptr, fir::FortranVariableFlagsAttr{})};
+      /*typeparams=*/mlir::ValueRange{res.getLen()});
+  return hlfir::EntityWithAttributes{hlfir::AsExprOp::create(
+      builder, loc, declare.getBase(),
+      builder.createBool(loc,
+                         mlir::isa<fir::HeapType>(res.getAddr().getType())))};
 }
 
 std::pair<hlfir::Entity, std::optional<hlfir::CleanupFunction>>
@@ -1461,20 +1696,24 @@ hlfir::genTypeAndKindConvert(mlir::Location loc, fir::FirOpBuilder &builder,
                            ? mlir::Value{hlfir::convertCharacterKind(
                                  loc, builder, source, *toKindCharConvert)}
                            : builder.convertWithSemantics(loc, toType, source);
+    if (toKindCharConvert) {
+      fir::FirOpBuilder *bldr = &builder;
+      return {hlfir::Entity{cast},
+              [=]() { hlfir::DestroyOp::create(*bldr, loc, cast); }};
+    }
     return {hlfir::Entity{cast}, std::nullopt};
   }
 
   mlir::Value shape = hlfir::genShape(loc, builder, source);
-  auto genKernel = [source, toType, toKindCharConvert](
-                       mlir::Location loc, fir::FirOpBuilder &builder,
-                       mlir::ValueRange oneBasedIndices) -> hlfir::Entity {
+  auto genKernel =
+      [source, toType](
+          mlir::Location loc, fir::FirOpBuilder &builder,
+          mlir::ValueRange oneBasedIndices) -> hlfir::ElementalKernelResult {
     auto elementPtr =
         hlfir::getElementAt(loc, builder, source, oneBasedIndices);
     auto val = hlfir::loadTrivialScalar(loc, builder, elementPtr);
-    if (toKindCharConvert)
-      return hlfir::convertCharacterKind(loc, builder, val, *toKindCharConvert);
-    return hlfir::EntityWithAttributes{
-        builder.convertWithSemantics(loc, toType, val)};
+    return hlfir::genTypeAndKindConvert(loc, builder, val, toType,
+                                        /*preserveLowerBounds=*/false);
   };
   llvm::SmallVector<mlir::Value, 1> lenParams;
   hlfir::genLengthParameters(loc, builder, source, lenParams);
@@ -1499,8 +1738,7 @@ hlfir::genTypeAndKindConvert(mlir::Location loc, fir::FirOpBuilder &builder,
         fir::ShapeShiftOp::create(builder, loc, shapeShiftType, lbAndExtents);
     auto declareOp = hlfir::DeclareOp::create(
         builder, loc, associate.getFirBase(), *associate.getUniqName(),
-        shapeShift, associate.getTypeparams(), /*dummy_scope=*/nullptr,
-        /*flags=*/fir::FortranVariableFlagsAttr{});
+        shapeShift, associate.getTypeparams());
     hlfir::Entity castWithLbounds =
         mlir::cast<fir::FortranVariableOpInterface>(declareOp.getOperation());
     fir::FirOpBuilder *bldr = &builder;
@@ -1523,8 +1761,9 @@ std::pair<hlfir::Entity, bool> hlfir::computeEvaluateOpInNewTemp(
     hlfir::EvaluateInMemoryOp evalInMem, mlir::Value shape,
     mlir::ValueRange typeParams) {
   llvm::StringRef tmpName{".tmp.expr_result"};
-  llvm::SmallVector<mlir::Value> extents =
-      hlfir::getIndexExtents(loc, builder, shape);
+  llvm::SmallVector<mlir::Value> extents;
+  if (shape)
+    extents = hlfir::getIndexExtents(loc, builder, shape);
   mlir::Type baseType =
       hlfir::getFortranElementOrSequenceType(evalInMem.getType());
   bool heapAllocated = fir::hasDynamicSize(baseType);
@@ -1538,9 +1777,8 @@ std::pair<hlfir::Entity, bool> hlfir::computeEvaluateOpInNewTemp(
                                                    extents, typeParams);
   mlir::Value innerMemory = evalInMem.getMemory();
   temp = builder.createConvert(loc, innerMemory.getType(), temp);
-  auto declareOp = hlfir::DeclareOp::create(
-      builder, loc, temp, tmpName, shape, typeParams,
-      /*dummy_scope=*/nullptr, fir::FortranVariableFlagsAttr{});
+  auto declareOp =
+      hlfir::DeclareOp::create(builder, loc, temp, tmpName, shape, typeParams);
   computeEvaluateOpIn(loc, builder, evalInMem, declareOp.getOriginalBase());
   return {hlfir::Entity{declareOp.getBase()}, /*heapAllocated=*/heapAllocated};
 }
@@ -1581,25 +1819,38 @@ hlfir::genExtentsVector(mlir::Location loc, fir::FirOpBuilder &builder,
 hlfir::Entity hlfir::gen1DSection(mlir::Location loc,
                                   fir::FirOpBuilder &builder,
                                   hlfir::Entity array, int64_t dim,
-                                  mlir::ArrayRef<mlir::Value> lbounds,
                                   mlir::ArrayRef<mlir::Value> extents,
                                   mlir::ValueRange oneBasedIndices,
                                   mlir::ArrayRef<mlir::Value> typeParams) {
   assert(array.isVariable() && "array must be a variable");
   assert(dim > 0 && dim <= array.getRank() && "invalid dim number");
+  llvm::SmallVector<mlir::Value> lbounds =
+      getNonDefaultLowerBounds(loc, builder, array);
   mlir::Value one =
       builder.createIntegerConstant(loc, builder.getIndexType(), 1);
   hlfir::DesignateOp::Subscripts subscripts;
   unsigned indexId = 0;
   for (int i = 0; i < array.getRank(); ++i) {
     if (i == dim - 1) {
-      mlir::Value ubound = genUBound(loc, builder, lbounds[i], extents[i], one);
-      subscripts.emplace_back(
-          hlfir::DesignateOp::Triplet{lbounds[i], ubound, one});
+      // (...,:, ..)
+      if (lbounds.empty()) {
+        subscripts.emplace_back(
+            hlfir::DesignateOp::Triplet{one, extents[i], one});
+      } else {
+        mlir::Value ubound =
+            genUBound(loc, builder, lbounds[i], extents[i], one);
+        subscripts.emplace_back(
+            hlfir::DesignateOp::Triplet{lbounds[i], ubound, one});
+      }
     } else {
-      mlir::Value index =
-          genUBound(loc, builder, lbounds[i], oneBasedIndices[indexId++], one);
-      subscripts.emplace_back(index);
+      // (...,lb + one_based_index - 1, ..)
+      if (lbounds.empty()) {
+        subscripts.emplace_back(oneBasedIndices[indexId++]);
+      } else {
+        mlir::Value index = genUBound(loc, builder, lbounds[i],
+                                      oneBasedIndices[indexId++], one);
+        subscripts.emplace_back(index);
+      }
     }
   }
   mlir::Value sectionShape =
@@ -1646,7 +1897,7 @@ bool hlfir::designatePreservesContinuity(hlfir::DesignateOp op) {
         i += 2;
         mlir::Value step = subscripts[i++];
         auto constantStep = fir::getIntIfConstant(step);
-        if (!constantStep || *constantStep != 1)
+        if (!constantStep || !constantStep->isOne())
           return false;
       }
     } else {
@@ -1667,9 +1918,10 @@ bool hlfir::isSimplyContiguous(mlir::Value base, bool checkWhole) {
     return false;
 
   return mlir::TypeSwitch<mlir::Operation *, bool>(def)
-      .Case<fir::EmboxOp>(
-          [&](auto op) { return fir::isContiguousEmbox(op, checkWhole); })
-      .Case<fir::ReboxOp>([&](auto op) {
+      .Case([&](fir::EmboxOp op) {
+        return fir::isContiguousEmbox(op, checkWhole);
+      })
+      .Case([&](fir::ReboxOp op) {
         hlfir::Entity box{op.getBox()};
         return fir::reboxPreservesContinuity(
                    op, box.mayHaveNonDefaultLowerBounds(), checkWhole) &&
@@ -1678,7 +1930,22 @@ bool hlfir::isSimplyContiguous(mlir::Value base, bool checkWhole) {
       .Case<fir::DeclareOp, hlfir::DeclareOp>([&](auto op) {
         return isSimplyContiguous(op.getMemref(), checkWhole);
       })
-      .Case<fir::ConvertOp>(
-          [&](auto op) { return isSimplyContiguous(op.getValue()); })
+      .Case([&](fir::ConvertOp op) {
+        return fir::convertPreservesContinuity(op) &&
+               isSimplyContiguous(op.getValue(), checkWhole);
+      })
       .Default([](auto &&) { return false; });
+}
+
+bool hlfir::isInsideHlfirWhereMaskedExpression(mlir::Region &region) {
+  hlfir::WhereOp whereOp = region.getParentOfType<hlfir::WhereOp>();
+  if (!whereOp)
+    return false;
+  // If the where is nested inside another where, even its mask region must
+  // be evaluated masked.
+  if (whereOp->getParentOfType<hlfir::WhereOp>())
+    return true;
+  // The top-level where mask is not itself controlled by any other where mask,
+  // all other expressions nested under the where must be evaluated masked.
+  return !whereOp.getMaskRegion().isAncestor(&region);
 }

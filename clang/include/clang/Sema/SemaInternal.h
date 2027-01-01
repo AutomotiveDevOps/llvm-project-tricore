@@ -71,12 +71,27 @@ inline std::pair<unsigned, unsigned> getDepthAndIndex(const NamedDecl *ND) {
 }
 
 /// Retrieve the depth and index of an unexpanded parameter pack.
-inline std::pair<unsigned, unsigned>
+/// Returns nullopt when the unexpanded packs do not correspond to template
+/// parameters, e.g. __builtin_dedup_types.
+inline std::optional<std::pair<unsigned, unsigned>>
 getDepthAndIndex(UnexpandedParameterPack UPP) {
   if (const auto *TTP = dyn_cast<const TemplateTypeParmType *>(UPP.first))
     return std::make_pair(TTP->getDepth(), TTP->getIndex());
+  if (isa<NamedDecl *>(UPP.first))
+    return getDepthAndIndex(cast<NamedDecl *>(UPP.first));
+  assert((isa<const TemplateSpecializationType *,
+              const SubstBuiltinTemplatePackType *>(UPP.first)));
+  return std::nullopt;
+}
 
-  return getDepthAndIndex(cast<NamedDecl *>(UPP.first));
+/// Allocate \p PD in \p C and register it for destruction if it owns storage.
+inline const PartialDiagnosticAt *
+storePartialDiagnostic(const ASTContext &C, PartialDiagnosticAt &&PD) {
+  assert(PD.second.getDiagID() != 0 && "Cannot defer a null diagnostic");
+  auto *Stored = new (C) PartialDiagnosticAt(std::move(PD));
+  if (Stored->second.hasStorage())
+    C.addDestruction(Stored);
+  return Stored;
 }
 
 class TypoCorrectionConsumer : public VisibleDeclConsumer {

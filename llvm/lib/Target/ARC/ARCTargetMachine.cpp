@@ -18,12 +18,14 @@
 #include "llvm/CodeGen/TargetLoweringObjectFileImpl.h"
 #include "llvm/CodeGen/TargetPassConfig.h"
 #include "llvm/MC/TargetRegistry.h"
+#include "llvm/Option/LibraryOptions.h"
 #include <optional>
 
 using namespace llvm;
 
-static Reloc::Model getRelocModel(std::optional<Reloc::Model> RM) {
-  return RM.value_or(Reloc::Static);
+static Reloc::Model getRelocModel(const Triple &TT,
+                                  std::optional<Reloc::Model> RM) {
+  return RM ? *RM : TT.getDefaultRelocModel();
 }
 
 /// ARCTargetMachine ctor - Create an ILP32 architecture model
@@ -33,12 +35,10 @@ ARCTargetMachine::ARCTargetMachine(const Target &T, const Triple &TT,
                                    std::optional<Reloc::Model> RM,
                                    std::optional<CodeModel::Model> CM,
                                    CodeGenOptLevel OL, bool JIT)
-    : CodeGenTargetMachineImpl(
-          T,
-          "e-m:e-p:32:32-i1:8:32-i8:8:32-i16:16:32-i32:32:32-"
-          "f32:32:32-i64:32-f64:32-a:0:32-n32",
-          TT, CPU, FS, Options, getRelocModel(RM),
-          getEffectiveCodeModel(CM, CodeModel::Small), OL),
+    : CodeGenTargetMachineImpl(T, TT, CPU, FS, Options, getRelocModel(TT, RM),
+                               getEffectiveCodeModel(CM, CodeModel::Small), OL),
+      CLOpts(cl::LibraryOptionsContext::get<ARCOptions>(
+          Options.MCOptions.LibraryOptions)),
       TLOF(std::make_unique<TargetLoweringObjectFileELF>()),
       Subtarget(TT, std::string(CPU), std::string(FS), *this) {
   initAsmInfo();
@@ -77,15 +77,17 @@ void ARCPassConfig::addIRPasses() {
 }
 
 bool ARCPassConfig::addInstSelector() {
-  addPass(createARCISelDag(getARCTargetMachine(), getOptLevel()));
+  addPass(createARCISelDagLegacyPass(getARCTargetMachine(), getOptLevel()));
   return false;
 }
 
-void ARCPassConfig::addPreEmitPass() { addPass(createARCBranchFinalizePass()); }
+void ARCPassConfig::addPreEmitPass() {
+  addPass(createARCBranchFinalizeLegacyPass());
+}
 
 void ARCPassConfig::addPreRegAlloc() {
-    addPass(createARCExpandPseudosPass());
-    addPass(createARCOptAddrMode());
+  addPass(createARCExpandPseudosLegacyPass());
+  addPass(createARCOptAddrModeLegacyPass());
 }
 
 MachineFunctionInfo *ARCTargetMachine::createMachineFunctionInfo(
@@ -97,6 +99,7 @@ MachineFunctionInfo *ARCTargetMachine::createMachineFunctionInfo(
 // Force static initialization.
 extern "C" LLVM_EXTERNAL_VISIBILITY void LLVMInitializeARCTarget() {
   RegisterTargetMachine<ARCTargetMachine> X(getTheARCTarget());
+  static opt::RegisterLibraryOptions<ARCOptions> O;
   PassRegistry &PR = *PassRegistry::getPassRegistry();
   initializeARCAsmPrinterPass(PR);
   initializeARCDAGToDAGISelLegacyPass(PR);

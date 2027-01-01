@@ -1,6 +1,5 @@
 """Test that lldb steps correctly after the inferior has crashed."""
 
-
 import lldb
 from lldbsuite.test import lldbutil
 from lldbsuite.test import lldbplatformutil
@@ -8,6 +7,7 @@ from lldbsuite.test.decorators import *
 from lldbsuite.test.lldbtest import *
 
 
+@requireNotWasm("wasm has no memory-protection faults/signals")
 class CrashingInferiorStepTestCase(TestBase):
     @expectedFailureAll(oslist=["windows"], bugnumber="llvm.org/pr24778")
     @expectedFailureNetBSD
@@ -201,7 +201,7 @@ class CrashingInferiorStepTestCase(TestBase):
         self.expect("next", substrs=["Process", expected_state])
 
         if expected_state == "exited":
-            self.expect("thread list", error=True, substrs=["Process must be launched"])
+            self.expect("thread list", error=True, substrs=["process must be launched"])
         else:
             self.check_stop_reason()
 

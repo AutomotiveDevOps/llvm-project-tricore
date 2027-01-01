@@ -39,10 +39,6 @@ LLVM_ABI MachineBasicBlock::instr_iterator
 finalizeBundle(MachineBasicBlock &MBB,
                MachineBasicBlock::instr_iterator FirstMI);
 
-/// finalizeBundles - Finalize instruction bundles in the specified
-/// MachineFunction. Return true if any bundles are finalized.
-LLVM_ABI bool finalizeBundles(MachineFunction &MF);
-
 /// Returns an iterator to the first instruction in the bundle containing \p I.
 inline MachineBasicBlock::instr_iterator getBundleStart(
     MachineBasicBlock::instr_iterator I) {
@@ -295,10 +291,25 @@ LLVM_ABI PhysRegInfo AnalyzePhysRegInBundle(const MachineInstr &MI,
                                             Register Reg,
                                             const TargetRegisterInfo *TRI);
 
-class FinalizeBundleTestPass : public PassInfoMixin<FinalizeBundleTestPass> {
+class FinalizeBundleTestPass
+    : public RequiredPassInfoMixin<FinalizeBundleTestPass> {
 public:
   LLVM_ABI PreservedAnalyses run(MachineFunction &MF,
                                  MachineFunctionAnalysisManager &MFAM);
+};
+
+class UnpackMachineBundlesPass
+    : public RequiredPassInfoMixin<UnpackMachineBundlesPass> {
+
+public:
+  UnpackMachineBundlesPass(
+      std::function<bool(const MachineFunction &)> Ftor = nullptr)
+      : PredicateFtor(std::move(Ftor)) {}
+  PreservedAnalyses LLVM_ABI run(MachineFunction &MF,
+                                 MachineFunctionAnalysisManager &MFAM);
+
+private:
+  std::function<bool(const MachineFunction &)> PredicateFtor;
 };
 
 } // End llvm namespace

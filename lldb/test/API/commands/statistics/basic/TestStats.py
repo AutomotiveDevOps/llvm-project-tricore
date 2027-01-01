@@ -1,6 +1,7 @@
 import json
 import os
 import re
+import shutil
 
 import lldb
 from lldbsuite.test.decorators import *
@@ -10,6 +11,7 @@ from lldbsuite.test import lldbutil
 
 class TestCase(TestBase):
     NO_DEBUG_INFO_TESTCASE = True
+    SHARED_BUILD_TESTCASE = False
 
     def test_enable_disable(self):
         """
@@ -79,6 +81,7 @@ class TestCase(TestBase):
             return debug_stats["commands"]
         return None
 
+    @skipIfWasm  # no expression evaluation
     def test_expressions_frame_var_counts(self):
         self.build()
         lldbutil.run_to_source_breakpoint(
@@ -169,7 +172,9 @@ class TestCase(TestBase):
             "totalSymbolTableParseTime",
             "totalSymbolTableIndexTime",
             "totalSymbolTablesLoadedFromCache",
+            "totalSymbolTablesParsedFromObjectFile",
             "totalSymbolTablesSavedToCache",
+            "totalSymbolTablesSymbolFileAddedSymbols",
             "totalSymbolTableSymbolCount",
             "totalSymbolTablesLoaded",
             "totalDebugInfoByteSize",
@@ -179,6 +184,7 @@ class TestCase(TestBase):
             "totalDebugInfoParseTime",
             "totalDwoFileCount",
             "totalLoadedDwoFileCount",
+            "totalDwoErrorCount",
         ]
         self.verify_keys(debug_stats, '"debug_stats"', debug_stat_keys, None)
         if self.getPlatform() != "windows":
@@ -283,7 +289,9 @@ class TestCase(TestBase):
             "totalSymbolTableParseTime",
             "totalSymbolTableIndexTime",
             "totalSymbolTablesLoadedFromCache",
+            "totalSymbolTablesParsedFromObjectFile",
             "totalSymbolTablesSavedToCache",
+            "totalSymbolTablesSymbolFileAddedSymbols",
             "totalDebugInfoByteSize",
             "totalDebugInfoIndexTime",
             "totalDebugInfoIndexLoadedFromCache",
@@ -291,6 +299,7 @@ class TestCase(TestBase):
             "totalDebugInfoParseTime",
             "totalDwoFileCount",
             "totalLoadedDwoFileCount",
+            "totalDwoErrorCount",
         ]
         self.verify_keys(debug_stats, '"debug_stats"', debug_stat_keys, None)
         stats = debug_stats["targets"][0]
@@ -323,7 +332,9 @@ class TestCase(TestBase):
             "totalSymbolTableParseTime",
             "totalSymbolTableIndexTime",
             "totalSymbolTablesLoadedFromCache",
+            "totalSymbolTablesParsedFromObjectFile",
             "totalSymbolTablesSavedToCache",
+            "totalSymbolTablesSymbolFileAddedSymbols",
             "totalDebugInfoParseTime",
             "totalDebugInfoIndexTime",
             "totalDebugInfoIndexLoadedFromCache",
@@ -331,6 +342,7 @@ class TestCase(TestBase):
             "totalDebugInfoByteSize",
             "totalDwoFileCount",
             "totalLoadedDwoFileCount",
+            "totalDwoErrorCount",
         ]
         self.verify_keys(debug_stats, '"debug_stats"', debug_stat_keys, None)
 
@@ -377,7 +389,9 @@ class TestCase(TestBase):
             "totalSymbolTableParseTime",
             "totalSymbolTableIndexTime",
             "totalSymbolTablesLoadedFromCache",
+            "totalSymbolTablesParsedFromObjectFile",
             "totalSymbolTablesSavedToCache",
+            "totalSymbolTablesSymbolFileAddedSymbols",
             "totalDebugInfoParseTime",
             "totalDebugInfoIndexTime",
             "totalDebugInfoIndexLoadedFromCache",
@@ -385,6 +399,7 @@ class TestCase(TestBase):
             "totalDebugInfoByteSize",
             "totalDwoFileCount",
             "totalLoadedDwoFileCount",
+            "totalDwoErrorCount",
         ]
         self.verify_keys(debug_stats, '"debug_stats"', debug_stat_keys, None)
         stats = debug_stats["targets"][0]
@@ -403,10 +418,13 @@ class TestCase(TestBase):
             "path",
             "symbolTableIndexTime",
             "symbolTableLoadedFromCache",
+            "symbolTableParsedFromObjectFile",
             "symbolTableParseTime",
             "symbolTableSavedToCache",
+            "symbolTableSymbolFileAddedSymbols",
             "dwoFileCount",
             "loadedDwoFileCount",
+            "dwoErrorCount",
             "triple",
             "uuid",
         ]
@@ -426,11 +444,45 @@ class TestCase(TestBase):
         interp.HandleCommand("target list", result)
         interp.HandleCommand("target list", result)
 
+        # The test harness runs commands of its own, e.g., "settings set".
+        baseline = self.get_command_stats(self.get_stats())
+
+        def run(command):
+            result = lldb.SBCommandReturnObject()
+            interp.HandleCommand(command, result)
+            self.assertTrue(result.Succeeded(), command + ": " + result.GetError())
+
+        # Commands that take raw input.
+        run("expression 1")
+        run("p 1")
+        run("p 2")
+        run("settings set target.max-children-count 100")
+        # Scripted commands take raw input as well.
+        script = os.path.join(self.getSourceDir(), "raw_commands.py")
+        run("command script import " + script)
+        run("command script add -f raw_commands.function_command function-cmd")
+        run("command script add -c raw_commands.ClassCommand class-cmd")
+        run("function-cmd")
+        run("class-cmd")
+        # A regex command only counts as the command it expands into.
+        run("b main")
+
         debug_stats = self.get_stats()
 
         command_stats = self.get_command_stats(debug_stats)
         self.assertNotEqual(command_stats, None)
         self.assertEqual(command_stats["target list"], 2)
+
+        def count(command):
+            return command_stats.get(command, 0) - baseline.get(command, 0)
+
+        self.assertEqual(count("expression"), 1)
+        self.assertEqual(count("dwim-print"), 2)
+        self.assertEqual(count("settings set"), 1)
+        self.assertEqual(count("function-cmd"), 1)
+        self.assertEqual(count("class-cmd"), 1)
+        self.assertEqual(count("_regexp-break"), 0)
+        self.assertEqual(count("breakpoint set"), 1)
 
     def test_breakpoints(self):
         """Test "statistics dump"
@@ -489,7 +541,9 @@ class TestCase(TestBase):
             "totalSymbolTableParseTime",
             "totalSymbolTableIndexTime",
             "totalSymbolTablesLoadedFromCache",
+            "totalSymbolTablesParsedFromObjectFile",
             "totalSymbolTablesSavedToCache",
+            "totalSymbolTablesSymbolFileAddedSymbols",
             "totalDebugInfoParseTime",
             "totalDebugInfoIndexTime",
             "totalDebugInfoIndexLoadedFromCache",
@@ -497,6 +551,7 @@ class TestCase(TestBase):
             "totalDebugInfoByteSize",
             "totalDwoFileCount",
             "totalLoadedDwoFileCount",
+            "totalDwoErrorCount",
         ]
         self.verify_keys(debug_stats, '"debug_stats"', debug_stat_keys, None)
         target_stats = debug_stats["targets"][0]
@@ -655,7 +710,100 @@ class TestCase(TestBase):
         self.assertEqual(debug_stats["totalDwoFileCount"], 2)
         self.assertEqual(debug_stats["totalLoadedDwoFileCount"], 2)
 
-    @skipUnlessDarwin
+    @add_test_categories(["dwo"])
+    def test_dwo_missing_error_stats(self):
+        """
+        Test that DWO missing errors are reported correctly in statistics.
+        This test:
+        1) Builds a program with split DWARF (.dwo files)
+        2) Delete one of the two .dwo files
+        3) Verify that 1 DWO error is reported in statistics
+        """
+        da = {
+            "CXX_SOURCES": "dwo_error_main.cpp dwo_error_foo.cpp",
+            "EXE": self.getBuildArtifact("a.out"),
+        }
+        # -gsplit-dwarf creates separate .dwo files,
+        # Expected output: dwo_error_main.dwo (contains main) and dwo_error_foo.dwo (contains foo struct/function)
+        self.build(dictionary=da, debug_info="dwo")
+        exe = self.getBuildArtifact("a.out")
+
+        expected_dwo_files = [
+            self.getBuildArtifact("dwo_error_main.dwo"),
+            self.getBuildArtifact("dwo_error_foo.dwo"),
+        ]
+
+        # Verify expected files exist
+        for dwo_file in expected_dwo_files:
+            self.assertTrue(
+                os.path.exists(dwo_file),
+                f"Expected .dwo file does not exist: {dwo_file}",
+            )
+
+        # Remove one of .dwo files to trigger DWO load error
+        dwo_main_file = self.getBuildArtifact("dwo_error_main.dwo")
+        os.remove(dwo_main_file)
+
+        target = self.createTestTarget(file_path=exe)
+        debug_stats = self.get_stats()
+
+        # Check DWO load error statistics are reported
+        self.assertIn("totalDwoErrorCount", debug_stats)
+        self.assertEqual(debug_stats["totalDwoErrorCount"], 1)
+
+        # Since there's only one module, module stats should have the same count as total count
+        self.assertIn("dwoErrorCount", debug_stats["modules"][0])
+        self.assertEqual(debug_stats["modules"][0]["dwoErrorCount"], 1)
+
+    @add_test_categories(["dwo"])
+    def test_dwo_id_mismatch_error_stats(self):
+        """
+        Test that DWO ID mismatch errors are reported correctly in statistics.
+        This test:
+        1) Builds a program with split DWARF (.dwo files)
+        2) Replace one of the .dwo files with a mismatched one to cause a DWO ID mismatch error
+        3) Verifies that a DWO error is reported in statistics
+        """
+        da = {
+            "CXX_SOURCES": "dwo_error_main.cpp dwo_error_foo.cpp",
+            "EXE": self.getBuildArtifact("a.out"),
+        }
+        # -gsplit-dwarf creates separate .dwo files,
+        # Expected output: dwo_error_main.dwo (contains main) and dwo_error_foo.dwo (contains foo struct/function)
+        self.build(dictionary=da, debug_info="dwo")
+        exe = self.getBuildArtifact("a.out")
+
+        expected_dwo_files = [
+            self.getBuildArtifact("dwo_error_main.dwo"),
+            self.getBuildArtifact("dwo_error_foo.dwo"),
+        ]
+
+        # Verify expected files exist
+        for dwo_file in expected_dwo_files:
+            self.assertTrue(
+                os.path.exists(dwo_file),
+                f"Expected .dwo file does not exist: {dwo_file}",
+            )
+
+        # Replace one of the original .dwo file content with another one to trigger DWO ID mismatch error
+        dwo_foo_file = self.getBuildArtifact("dwo_error_foo.dwo")
+        dwo_main_file = self.getBuildArtifact("dwo_error_main.dwo")
+
+        shutil.copy(dwo_main_file, dwo_foo_file)
+
+        # Create a new target and get stats
+        target = self.createTestTarget(file_path=exe)
+        debug_stats = self.get_stats()
+
+        # Check that DWO load error statistics are reported
+        self.assertIn("totalDwoErrorCount", debug_stats)
+        self.assertEqual(debug_stats["totalDwoErrorCount"], 1)
+
+        # Since there's only one module, module stats should have the same count as total count
+        self.assertIn("dwoErrorCount", debug_stats["modules"][0])
+        self.assertEqual(debug_stats["modules"][0]["dwoErrorCount"], 1)
+
+    @requireDarwin
     @no_debug_info_test
     def test_dsym_binary_has_symfile_in_stats(self):
         """
@@ -699,7 +847,7 @@ class TestCase(TestBase):
         # statistics.
         self.assertNotIn("symbolFileModuleIdentifiers", exe_stats)
 
-    @skipUnlessDarwin
+    @requireDarwin
     @no_debug_info_test
     def test_no_dsym_binary_has_symfile_identifiers_in_stats(self):
         """
@@ -758,7 +906,7 @@ class TestCase(TestBase):
             # Make sure each .o file has some debug info bytes.
             self.assertGreater(o_module["debugInfoByteSize"], 0)
 
-    @skipUnlessDarwin
+    @requireDarwin
     @no_debug_info_test
     def test_had_frame_variable_errors(self):
         """
@@ -781,7 +929,7 @@ class TestCase(TestBase):
         # error when we run to main and try to get variables
         os.unlink(main_obj)
 
-        (target, process, thread, bkpt) = lldbutil.run_to_name_breakpoint(self, "main")
+        target, process, thread, bkpt = lldbutil.run_to_name_breakpoint(self, "main")
 
         # Get stats and verify we had errors.
         stats = self.get_stats()
@@ -1169,7 +1317,6 @@ class TestCase(TestBase):
                 f"The order of options '{options[0]}' and '{options[1]}' should not matter",
             )
 
-    @skipIfWindows
     def test_summary_statistics_providers(self):
         """
         Test summary timing statistics is included in statistics dump when
@@ -1209,7 +1356,6 @@ class TestCase(TestBase):
         self.assertIn("'totalTime':", summary_provider_str)
         self.assertIn("'type': 'python'", summary_provider_str)
 
-    @skipIfWindows
     def test_summary_statistics_providers_vec(self):
         """
         Test summary timing statistics is included in statistics dump when
@@ -1235,7 +1381,6 @@ class TestCase(TestBase):
         if "c++" in summary_provider_str:
             self.assertIn("std::vector", summary_provider_str)
 
-    @skipIfWindows
     def test_multiple_targets(self):
         """
         Test statistics dump only reports the stats from current target and
@@ -1252,14 +1397,14 @@ class TestCase(TestBase):
         main_exe = self.getBuildArtifact("a.out")
         second_exe = self.getBuildArtifact("second.out")
 
-        (target, process, thread, bkpt) = lldbutil.run_to_source_breakpoint(
+        target, process, thread, bkpt = lldbutil.run_to_source_breakpoint(
             self, "// break here", lldb.SBFileSpec("main.cpp"), None, "a.out"
         )
         debugger_stats1 = self.get_stats()
         self.assertIsNotNone(self.find_module_in_metrics(main_exe, debugger_stats1))
         self.assertIsNone(self.find_module_in_metrics(second_exe, debugger_stats1))
 
-        (target, process, thread, bkpt) = lldbutil.run_to_source_breakpoint(
+        target, process, thread, bkpt = lldbutil.run_to_source_breakpoint(
             self, "// break here", lldb.SBFileSpec("second.cpp"), None, "second.out"
         )
         debugger_stats2 = self.get_stats()

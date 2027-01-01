@@ -14,6 +14,7 @@
 #ifndef LLVM_DEBUGINFO_LOGICALVIEW_CORE_LVRANGE_H
 #define LLVM_DEBUGINFO_LOGICALVIEW_CORE_LVRANGE_H
 
+#include "llvm/ADT/DenseSet.h"
 #include "llvm/ADT/IntervalTree.h"
 #include "llvm/DebugInfo/LogicalView/Core/LVObject.h"
 #include "llvm/Support/Compiler.h"
@@ -55,6 +56,8 @@ class LLVM_ABI LVRange final : public LVObject {
   LVAllocator Allocator;
   LVRangesTree RangesTree;
   LVRangeEntries RangeEntries;
+  // The address ranges of RangeEntries, for hasEntry.
+  DenseSet<LVAddressRange> AddressRanges;
   LVAddress Lower = MaxAddress;
   LVAddress Upper = 0;
 
@@ -62,7 +65,7 @@ public:
   LVRange() : LVObject(), RangesTree(Allocator) {}
   LVRange(const LVRange &) = delete;
   LVRange &operator=(const LVRange &) = delete;
-  ~LVRange() = default;
+  ~LVRange() override = default;
 
   void addEntry(LVScope *Scope, LVAddress LowerAddress, LVAddress UpperAddress);
   void addEntry(LVScope *Scope);
@@ -76,6 +79,7 @@ public:
 
   void clear() {
     RangeEntries.clear();
+    AddressRanges.clear();
     Lower = MaxAddress;
     Upper = 0;
   }
