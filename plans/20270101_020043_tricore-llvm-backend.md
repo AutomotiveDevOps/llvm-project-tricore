@@ -87,7 +87,7 @@ GCC 11.3.1 from `reference/`, built out of tree, is the black-box oracle. Where 
 | Atomic widths | 1, 2 and 4 bytes, lock-free, with CMPSWAP.W, SWAP.W and SWAPMSK.W on the aligned word. 8 bytes call the program's functions. |
 | Memory order | DSYNC before a release, after an acquire, and both for sequentially consistent (TC-EXT-010). Shared objects must be in non-cached memory. |
 | DSP | Generic lowering for MADD/MSUB with a 64-bit sum, EXTR, INSERT and saturation. 240 builtins generated from the inventory by `gen_dsp_builtins.py`. PACK has none, because it reads PSW.C. |
-| Evidence | The DSP builtins are verified for the selected instruction, operand order and encoding. Their arithmetic was not executed (TC-QLF-016). |
+| Evidence | The results of 237 DSP builtins match the operation text of volume 2 on QEMU. QSEED.F is checked for special values only. FTOQ31, FTOQ31Z and Q31TOF are verified only for selection and encoding, because QEMU does not implement them (TC-QLF-016). |
 | Later | The LOOP instruction (TC-CG-015), vectorization to packed types, and atomic stress tests on several cores (TC-EXT-012). |
 
 ## LLDB rules
@@ -101,7 +101,20 @@ GCC 11.3.1 from `reference/`, built out of tree, is the black-box oracle. Where 
 | Damaged lists | The backtrace ends if the list returns to the same CSA within four steps. Longer loops end at the maximum backtrace depth. |
 | Function calls | Not available in expressions, because RET needs a context that only CALL saves (TC-ABI-017). |
 | Python | On, with SWIG 4. |
-| Unverified | The built-in register order. The reference GDB has no TriCore support, so the QEMU step must check it. |
+| Register order | The built-in order is that of the stub of QEMU 10.2.1, checked for every register. |
+
+## QEMU tests
+
+| Subject | Rule |
+|---|---|
+| Emulator | QEMU 10.2.1 of Ubuntu, machine `tricore_testboard`, CPU `tc37x`. It is unpacked in `build/qemu` and not installed. |
+| Start | `llvm/utils/TriCore/qemu/crt0.S` and `qemu.ld`. The exit code is the result of `main`, or the trap class and TIN. |
+| Oracle | The same C on the host. `run_differential.py` can add GCC, to separate errors of Clang from errors of QEMU (TC-QLF-002). |
+| Programs | Reproducible from a seed (TC-QA-007). |
+| DSP | `check_dsp_builtins.py` translates the operation text of volume 2. The manual has errors in the text of EQ.W (`?` for `:`) and EQANY.H (one halfword twice). The description of the instruction decides. |
+| Result | C: seeds 1000 to 10999 at two levels. Float: seeds 100 to 1599 at three levels. GCC and Clang: seeds 30000 to 30499. No unexplained mismatch. Float seed 371 depended on the sign of a NaN result, which LLVM does not define, and the generator now avoids it. |
+| Not in QEMU | CACHEI.I (3 forms), FTOQ31, FTOQ31Z, Q31TOF and WAIT raise an illegal opcode trap. An access to an unmapped address does not trap. |
+| Not covered | Interrupts, other cores, caches, memory protection, timing and peripherals. They need the SIL or hardware (TC-HW-012). |
 
 ## Build
 
@@ -124,4 +137,4 @@ Release with assertions, `ccache` in front of `distcc`. `10.0.0.59` compiles cor
 - [x] compiler-rt builtins
 - [x] DSP, FPU and atomic operations
 - [x] LLDB: ArchSpec, ABI plugin, register context, CSA unwind, Python enabled
-- [ ] QEMU execution tests and differential tests
+- [x] QEMU execution tests and differential tests
