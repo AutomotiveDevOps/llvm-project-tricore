@@ -1,0 +1,175 @@
+[DOCUMENT]
+TITLE: Required verification matrix
+UID: DOC-MX
+VERSION: 0.1.0
+DATE: 2027-01-01
+OPTIONS:
+  MARKUP: Markdown
+
+[GRAMMAR]
+IMPORT_FROM_FILE: grammar.sgra
+
+[REQUIREMENT]
+UID: TC-MX-001
+STATUS: Proposed
+TITLE: ISA
+STATEMENT: >>>
+Verification coverage for ISA shall include: TC1.6.2 application-core profile; explicit negative tests for unavailable extensions and unsupported versions
+<<<
+ACCEPTANCE_FACTOR: TC1.6.2 application-core profile; explicit negative tests for unavailable extensions and unsupported versions
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:470
+RELATIONS:
+- TYPE: Parent
+  VALUE: ATS-10
+- TYPE: Parent
+  VALUE: TC-FAM-QA
+
+[REQUIREMENT]
+UID: TC-MX-002
+STATUS: Proposed
+TITLE: CPU
+STATEMENT: Verification coverage for CPU shall include: `tc162p`, `-march=tc162`, all approved exact device aliases
+ACCEPTANCE_FACTOR: `tc162p`, `-march=tc162`, all approved exact device aliases
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:471
+RELATIONS:
+- TYPE: Parent
+  VALUE: ATS-10
+- TYPE: Parent
+  VALUE: TC-FAM-QA
+
+[REQUIREMENT]
+UID: TC-MX-003
+STATUS: Proposed
+TITLE: Boards
+STATEMENT: Verification coverage for Boards shall include: TC334 Lite, TC375 Lite, recorded stepping and board revision
+ACCEPTANCE_FACTOR: TC334 Lite, TC375 Lite, recorded stepping and board revision
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:472
+RELATIONS:
+- TYPE: Parent
+  VALUE: ATS-10
+- TYPE: Parent
+  VALUE: TC-FAM-QA
+
+[REQUIREMENT]
+UID: TC-MX-004
+STATUS: Proposed
+TITLE: Host
+STATEMENT: Verification coverage for Host shall include: Linux x86-64; Linux AArch64 source build at G4
+ACCEPTANCE_FACTOR: Linux x86-64; Linux AArch64 source build at G4
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:473
+RELATIONS:
+- TYPE: Parent
+  VALUE: ATS-10
+- TYPE: Parent
+  VALUE: TC-FAM-QA
+
+[REQUIREMENT]
+UID: TC-MX-005
+STATUS: Proposed
+TITLE: Language
+STATEMENT: Verification coverage for Language shall include: Assembly, LLVM IR, freestanding C; freestanding C++ at G4
+ACCEPTANCE_FACTOR: Assembly, LLVM IR, freestanding C; freestanding C++ at G4
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:474
+RELATIONS:
+- TYPE: Parent
+  VALUE: ATS-10
+- TYPE: Parent
+  VALUE: TC-FAM-QA
+
+[REQUIREMENT]
+UID: TC-MX-006
+STATUS: Proposed
+TITLE: Optimization
+STATEMENT: Verification coverage for Optimization shall include: O0, O1, O2, O3, Os, Oz; debug/no-debug; LTO/ThinLTO at G4
+ACCEPTANCE_FACTOR: O0, O1, O2, O3, Os, Oz; debug/no-debug; LTO/ThinLTO at G4
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:475
+RELATIONS:
+- TYPE: Parent
+  VALUE: ATS-10
+- TYPE: Parent
+  VALUE: TC-FAM-QA
+
+[REQUIREMENT]
+UID: TC-MX-007
+STATUS: Proposed
+TITLE: ABI
+STATEMENT: Verification coverage for ABI shall include: LLVM caller/LLVM callee, GNU/GNU control, LLVM/GNU and GNU/LLVM
+ACCEPTANCE_FACTOR: LLVM caller/LLVM callee, GNU/GNU control, LLVM/GNU and GNU/LLVM
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:476
+RELATIONS:
+- TYPE: Parent
+  VALUE: ATS-10
+- TYPE: Parent
+  VALUE: TC-FAM-QA
+
+[REQUIREMENT]
+UID: TC-MX-008
+STATUS: Proposed
+TITLE: Assembly
+STATEMENT: Verification coverage for Assembly shall include: LLVM MC and pinned GNU assembler on shared syntax subset
+ACCEPTANCE_FACTOR: LLVM MC and pinned GNU assembler on shared syntax subset
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:477
+RELATIONS:
+- TYPE: Parent
+  VALUE: ATS-10
+- TYPE: Parent
+  VALUE: TC-FAM-QA
+
+[REQUIREMENT]
+UID: TC-MX-009
+STATUS: Proposed
+TITLE: Link
+STATEMENT: Verification coverage for Link shall include: GNU linker interoperability and native LLD; mixed object/archive inputs
+ACCEPTANCE_FACTOR: GNU linker interoperability and native LLD; mixed object/archive inputs
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:478
+RELATIONS:
+- TYPE: Parent
+  VALUE: ATS-10
+- TYPE: Parent
+  VALUE: TC-FAM-QA
+
+[REQUIREMENT]
+UID: TC-MX-010
+STATUS: Proposed
+TITLE: Runtime
+STATEMENT: >>>
+Verification coverage for Runtime shall include: Compiler-rt builtins, approved freestanding libc or fixture, explicit startup
+<<<
+ACCEPTANCE_FACTOR: Compiler-rt builtins, approved freestanding libc or fixture, explicit startup
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:479
+RELATIONS:
+- TYPE: Parent
+  VALUE: ATS-10
+- TYPE: Parent
+  VALUE: TC-FAM-QA
+
+[REQUIREMENT]
+UID: TC-MX-011
+STATUS: Proposed
+TITLE: Execution
+STATEMENT: Verification coverage for Execution shall include: Hardware; validated emulator subset where available
+ACCEPTANCE_FACTOR: Hardware; validated emulator subset where available
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:480
+RELATIONS:
+- TYPE: Parent
+  VALUE: ATS-10
+- TYPE: Parent
+  VALUE: TC-FAM-QA
+
+[REQUIREMENT]
+UID: TC-MX-012
+STATUS: Proposed
+TITLE: Negative testing
+STATEMENT: >>>
+Verification coverage for Negative testing shall include: Unknown selection, illegal operands, unavailable instructions, malformed objects, relocation overflow, incompatible ABI, unsupported language features
+<<<
+ACCEPTANCE_FACTOR: >>>
+Unknown selection, illegal operands, unavailable instructions, malformed objects, relocation overflow, incompatible ABI, unsupported language features
+<<<
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:481
+RELATIONS:
+- TYPE: Parent
+  VALUE: ATS-10
+- TYPE: Parent
+  VALUE: TC-FAM-QA
+
