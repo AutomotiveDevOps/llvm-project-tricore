@@ -90,6 +90,19 @@ GCC 11.3.1 from `reference/`, built out of tree, is the black-box oracle. Where 
 | Evidence | The DSP builtins are verified for the selected instruction, operand order and encoding. Their arithmetic was not executed (TC-QLF-016). |
 | Later | The LOOP instruction (TC-CG-015), vectorization to packed types, and atomic stress tests on several cores (TC-EXT-012). |
 
+## LLDB rules
+
+| Subject | Rule |
+|---|---|
+| Transport | GDB remote only. The register description comes from the stub, with a built-in order if it sends none. |
+| Backtrace | `ArchitectureTriCore` reads the CSA list from PCXI (volume 1, chapter 4) and replaces the unwind plan of every frame. `.debug_frame` supplies only the CFA. |
+| Interrupts and traps | If no call instruction precedes the return address, the frame above is interrupted code, and its PC is exact. Lower contexts in the list belong to the handler. |
+| Frame identity | A call does not move the stack, so frames can share a CFA. The CSA address is part of `StackID`, and equal CFAs do not end a backtrace. |
+| Damaged lists | The backtrace ends if the list returns to the same CSA within four steps. Longer loops end at the maximum backtrace depth. |
+| Function calls | Not available in expressions, because RET needs a context that only CALL saves (TC-ABI-017). |
+| Python | On, with SWIG 4. |
+| Unverified | The built-in register order. The reference GDB has no TriCore support, so the QEMU step must check it. |
+
 ## Build
 
 Release with assertions, `ccache` in front of `distcc`. `10.0.0.59` compiles correctly with the matching GCC 15.2 and clang 21.1.8. `10.0.0.20` is excluded: clang jobs fail and its GCC rejects the GCC 15 headers. Single object files are built to lint each edit; full builds only at milestones.
@@ -110,5 +123,5 @@ Release with assertions, `ccache` in front of `distcc`. `10.0.0.59` compiles cor
 - [x] Clang: target info, driver, `-march`, `-mcpu`, `-mabi`, builtins
 - [x] compiler-rt builtins
 - [x] DSP, FPU and atomic operations
-- [ ] LLDB: ArchSpec, ABI plugin, register context, CSA unwind, Python enabled
+- [x] LLDB: ArchSpec, ABI plugin, register context, CSA unwind, Python enabled
 - [ ] QEMU execution tests and differential tests

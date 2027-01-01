@@ -1,0 +1,67 @@
+# Seven functions of 16 bytes. Each one has a call instruction at offset 4, and
+# the rest of the code is zero. The test supplies the registers and the memory.
+--- !ELF
+FileHeader:
+  Class:           ELFCLASS32
+  Data:            ELFDATA2LSB
+  Type:            ET_EXEC
+  Machine:         EM_TRICORE
+  Entry:           0x80000000
+ProgramHeaders:
+  - Type:            PT_LOAD
+    Flags:           [ PF_X, PF_R ]
+    FirstSec:        .text
+    LastSec:         .text
+    VAddr:           0x80000000
+    Align:           0x4
+Sections:
+  - Name:            .text
+    Type:            SHT_PROGBITS
+    Flags:           [ SHF_ALLOC, SHF_EXECINSTR ]
+    Address:         0x80000000
+    AddressAlign:    0x4
+    Content:         000000006D0000000000000000000000000000006D0000000000000000000000000000006D0000000000000000000000000000006D0000000000000000000000000000006D0000000000000000000000000000006D0000000000000000000000000000006D0000000000000000000000
+Symbols:
+  - Name:            start
+    Type:            STT_FUNC
+    Section:         .text
+    Binding:         STB_GLOBAL
+    Value:           0x80000000
+    Size:            0x10
+  - Name:            f1
+    Type:            STT_FUNC
+    Section:         .text
+    Binding:         STB_GLOBAL
+    Value:           0x80000010
+    Size:            0x10
+  - Name:            f2
+    Type:            STT_FUNC
+    Section:         .text
+    Binding:         STB_GLOBAL
+    Value:           0x80000020
+    Size:            0x10
+  - Name:            f3
+    Type:            STT_FUNC
+    Section:         .text
+    Binding:         STB_GLOBAL
+    Value:           0x80000030
+    Size:            0x10
+  - Name:            f4
+    Type:            STT_FUNC
+    Section:         .text
+    Binding:         STB_GLOBAL
+    Value:           0x80000040
+    Size:            0x10
+  - Name:            handler
+    Type:            STT_FUNC
+    Section:         .text
+    Binding:         STB_GLOBAL
+    Value:           0x80000050
+    Size:            0x10
+  - Name:            helper
+    Type:            STT_FUNC
+    Section:         .text
+    Binding:         STB_GLOBAL
+    Value:           0x80000060
+    Size:            0x10
+...
