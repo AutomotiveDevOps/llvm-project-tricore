@@ -1,0 +1,548 @@
+[DOCUMENT]
+TITLE: Calling convention, EABI and CSA management
+UID: DOC-TC-ABI
+VERSION: 0.1.0
+DATE: 2027-01-01
+OPTIONS:
+  MARKUP: Markdown
+
+[GRAMMAR]
+IMPORT_FROM_FILE: grammar.sgra
+
+[REQUIREMENT]
+UID: TC-ABI-001
+STATUS: Proposed
+TITLE: >>>
+Publish a versioned ABI contract for type layout, calling model, register reservations, stack, ELF flags and relocations.
+<<<
+STATEMENT: >>>
+The toolchain shall publish a versioned ABI contract for type layout, calling model, register reservations, stack, ELF flags and relocations.
+<<<
+GATE: G0
+METHOD: I,A
+ACCEPTANCE_FACTOR: Contract cites exact R03 clauses and approved TC1.6.2 supplements; disagreements with GNU have explicit disposition.
+AF_UID: AF-TC-ABI-001
+REFERENCE: R03,R13
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:245
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-ABI
+- TYPE: Parent
+  VALUE: TC-GATE-G0
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: ATS-05
+- TYPE: Parent
+  VALUE: ATS-11
+- TYPE: Parent
+  VALUE: R03
+- TYPE: Parent
+  VALUE: R13
+
+[REQUIREMENT]
+UID: TC-ABI-002
+STATUS: Proposed
+TITLE: Implement register roles, reserved/global registers, stack pointer and return-address handling.
+STATEMENT: The toolchain shall implement register roles, reserved/global registers, stack pointer and return-address handling.
+GATE: G2
+METHOD: T
+ACCEPTANCE_FACTOR: Assembly/IR fixtures verify register allocation excludes reserved registers and conforms to ABI across calls.
+AF_UID: AF-TC-ABI-002
+REFERENCE: R03 §2.1.1,§2.2.1
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:246
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-ABI
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: ATS-05
+- TYPE: Parent
+  VALUE: ATS-11
+- TYPE: Parent
+  VALUE: R03
+
+[REQUIREMENT]
+UID: TC-ABI-003
+STATUS: Proposed
+TITLE: Implement argument assignment to data/address registers and stack including exhausted register banks.
+STATEMENT: >>>
+The toolchain shall implement argument assignment to data/address registers and stack including exhausted register banks.
+<<<
+GATE: G2
+METHOD: T,D
+ACCEPTANCE_FACTOR: >>>
+Mixed pointers, narrow/wide integers, floats and stack overflow arguments execute in both LLVM-to-GCC and GCC-to-LLVM directions.
+<<<
+AF_UID: AF-TC-ABI-003
+REFERENCE: R03 §2.2.3
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:247
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-ABI
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: ATS-05
+- TYPE: Parent
+  VALUE: ATS-11
+- TYPE: Parent
+  VALUE: R03
+
+[REQUIREMENT]
+UID: TC-ABI-004
+STATUS: Proposed
+TITLE: Implement scalar, pointer, wide, aggregate and indirect return conventions.
+STATEMENT: The toolchain shall implement scalar, pointer, wide, aggregate and indirect return conventions.
+GATE: G2
+METHOD: T,D
+ACCEPTANCE_FACTOR: Bidirectional caller/callee matrix verifies return bytes, registers and hidden parameters for all classified types.
+AF_UID: AF-TC-ABI-004
+REFERENCE: R03 §2.2.5
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:248
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-ABI
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: ATS-05
+- TYPE: Parent
+  VALUE: ATS-11
+- TYPE: Parent
+  VALUE: R03
+
+[REQUIREMENT]
+UID: TC-ABI-005
+STATUS: Proposed
+TITLE: Implement pass-by-value aggregates and ABI classification of small and large composite values.
+STATEMENT: The toolchain shall implement pass-by-value aggregates and ABI classification of small and large composite values.
+GATE: G2
+METHOD: T
+ACCEPTANCE_FACTOR: Fixtures include every size/alignment transition and nested aggregate cases in both compiler directions.
+AF_UID: AF-TC-ABI-005
+REFERENCE: R03 §2.2.3
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:249
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-ABI
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: ATS-05
+- TYPE: Parent
+  VALUE: ATS-11
+- TYPE: Parent
+  VALUE: R03
+
+[REQUIREMENT]
+UID: TC-ABI-006
+STATUS: Proposed
+TITLE: Implement variadic functions, default promotions and `va_list` operations according to the selected ABI.
+STATEMENT: >>>
+The toolchain shall implement variadic functions, default promotions and `va_list` operations according to the selected ABI.
+<<<
+GATE: G2
+METHOD: T,D
+ACCEPTANCE_FACTOR: LLVM and GNU variadic callers/callees exchange mixed types, register/stack boundaries and `va_copy` successfully.
+AF_UID: AF-TC-ABI-006
+REFERENCE: R03 §2.2.4
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:250
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-ABI
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: ATS-05
+- TYPE: Parent
+  VALUE: ATS-11
+- TYPE: Parent
+  VALUE: R03
+
+[REQUIREMENT]
+UID: TC-ABI-007
+STATUS: Proposed
+TITLE: Implement stack alignment, stack slots, outgoing call areas, spill alignment and frame-pointer policy.
+STATEMENT: >>>
+The toolchain shall implement stack alignment, stack slots, outgoing call areas, spill alignment and frame-pointer policy.
+<<<
+GATE: G2
+METHOD: T,D
+ACCEPTANCE_FACTOR: Stack canaries and alignment probes pass at entry, nested calls, dynamic allocations and high register pressure.
+AF_UID: AF-TC-ABI-007
+REFERENCE: R03 §2.2.2
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:251
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-ABI
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: ATS-05
+- TYPE: Parent
+  VALUE: ATS-11
+- TYPE: Parent
+  VALUE: R03
+
+[REQUIREMENT]
+UID: TC-ABI-008
+STATUS: Proposed
+TITLE: Implement direct/indirect calls and returns with correct hardware context-save semantics.
+STATEMENT: The toolchain shall implement direct/indirect calls and returns with correct hardware context-save semantics.
+GATE: G2
+METHOD: T,D
+ACCEPTANCE_FACTOR: >>>
+Recursive and indirect call tests preserve registers, return addresses and CSA linkage; post-call state matches expected state.
+<<<
+AF_UID: AF-TC-ABI-008
+REFERENCE: R01,R03 §2.2
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:252
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-ABI
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: ATS-05
+- TYPE: Parent
+  VALUE: ATS-11
+- TYPE: Parent
+  VALUE: R01
+- TYPE: Parent
+  VALUE: R03
+
+[REQUIREMENT]
+UID: TC-ABI-009
+STATUS: Proposed
+TITLE: Model call-preserved/clobbered registers and overlapping pairs consistent with both ABI and CSA behavior.
+STATEMENT: >>>
+The toolchain shall model call-preserved/clobbered registers and overlapping pairs consistent with both ABI and CSA behavior.
+<<<
+GATE: G2
+METHOD: T,D
+ACCEPTANCE_FACTOR: MIR register-mask tests and register-sentinel hardware tests pass across all call forms.
+AF_UID: AF-TC-ABI-009
+REFERENCE: R01,R03 §2.2
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:253
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-ABI
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: ATS-05
+- TYPE: Parent
+  VALUE: ATS-11
+- TYPE: Parent
+  VALUE: R01
+- TYPE: Parent
+  VALUE: R03
+
+[REQUIREMENT]
+UID: TC-ABI-010
+STATUS: Proposed
+TITLE: Keep CSA initialization external to ordinary functions and document valid startup assumptions.
+STATEMENT: The toolchain shall keep CSA initialization external to ordinary functions and document valid startup assumptions.
+GATE: G2
+METHOD: I,D
+ACCEPTANCE_FACTOR: >>>
+Reference startup initializes context resources before first normal call; freestanding functions emit no hidden CSA initialization.
+<<<
+AF_UID: AF-TC-ABI-010
+REFERENCE: R01,R04
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:254
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-ABI
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: ATS-05
+- TYPE: Parent
+  VALUE: ATS-11
+- TYPE: Parent
+  VALUE: R01
+- TYPE: Parent
+  VALUE: R04
+
+[REQUIREMENT]
+UID: TC-ABI-011
+STATUS: Proposed
+TITLE: Support recursive calls and frame address handling without corrupting hardware contexts.
+STATEMENT: The toolchain shall support recursive calls and frame address handling without corrupting hardware contexts.
+GATE: G2
+METHOD: T,D
+ACCEPTANCE_FACTOR: >>>
+Recursion depth sweep below configured limit returns normally; supported builtins work and unsupported depths diagnose or follow documented limitations.
+<<<
+AF_UID: AF-TC-ABI-011
+REFERENCE: R01,R03,R09
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:255
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-ABI
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: ATS-05
+- TYPE: Parent
+  VALUE: ATS-11
+- TYPE: Parent
+  VALUE: R01
+- TYPE: Parent
+  VALUE: R03
+- TYPE: Parent
+  VALUE: R09
+
+[REQUIREMENT]
+UID: TC-ABI-012
+STATUS: Proposed
+TITLE: Implement interrupt/trap function entry and exit conventions with explicit supported attributes and restrictions.
+STATEMENT: >>>
+The toolchain shall implement interrupt/trap function entry and exit conventions with explicit supported attributes and restrictions.
+<<<
+GATE: G4
+METHOD: T,D
+ACCEPTANCE_FACTOR: >>>
+Handler tests verify the appropriate context preservation and return mechanism; invalid signatures/attributes fail; normal functions cannot accidentally emit interrupt returns.
+<<<
+AF_UID: AF-TC-ABI-012
+REFERENCE: R01,R04
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:256
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-ABI
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: ATS-05
+- TYPE: Parent
+  VALUE: ATS-11
+- TYPE: Parent
+  VALUE: R01
+- TYPE: Parent
+  VALUE: R04
+
+[REQUIREMENT]
+UID: TC-ABI-013
+STATUS: Proposed
+TITLE: >>>
+Validate lower-context save/restore, nested interrupts and context balance where required by the supported handler convention.
+<<<
+STATEMENT: >>>
+The toolchain shall validate lower-context save/restore, nested interrupts and context balance where required by the supported handler convention.
+<<<
+GATE: G4
+METHOD: T,D
+ACCEPTANCE_FACTOR: Controlled interrupt nesting and sentinel register tests verify no context leak or corruption.
+AF_UID: AF-TC-ABI-013
+REFERENCE: R01,R04
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:257
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-ABI
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: ATS-05
+- TYPE: Parent
+  VALUE: ATS-11
+- TYPE: Parent
+  VALUE: R01
+- TYPE: Parent
+  VALUE: R04
+
+[REQUIREMENT]
+UID: TC-ABI-014
+STATUS: Proposed
+TITLE: Implement or explicitly reject alternate stack-model and mixed-model calling conventions.
+STATEMENT: The toolchain shall implement or explicitly reject alternate stack-model and mixed-model calling conventions.
+GATE: G4
+METHOD: T,I
+ACCEPTANCE_FACTOR: Unsupported forms are diagnosed; if supported, independent ABI fixtures cover model transitions and markers.
+AF_UID: AF-TC-ABI-014
+REFERENCE: R03 §2.3-2.4
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:258
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-ABI
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: ATS-05
+- TYPE: Parent
+  VALUE: ATS-11
+- TYPE: Parent
+  VALUE: R03
+
+[REQUIREMENT]
+UID: TC-ABI-015
+STATUS: Proposed
+TITLE: Perform tail-call optimization only when ABI and CSA invariants are preserved.
+STATEMENT: The toolchain shall perform tail-call optimization only when ABI and CSA invariants are preserved.
+GATE: G4
+METHOD: T,D
+ACCEPTANCE_FACTOR: >>>
+Positive and negative `tail`/`musttail` tests verify correct context depth and results; unimplementable `musttail` fails.
+<<<
+AF_UID: AF-TC-ABI-015
+REFERENCE: R01,R09
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:259
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-ABI
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: ATS-05
+- TYPE: Parent
+  VALUE: ATS-11
+- TYPE: Parent
+  VALUE: R01
+- TYPE: Parent
+  VALUE: R09
+
+[REQUIREMENT]
+UID: TC-ABI-016
+STATUS: Proposed
+TITLE: Implement supported naked-function semantics with restrictions on statements that require an ordinary frame.
+STATEMENT: >>>
+The toolchain shall implement supported naked-function semantics with restrictions on statements that require an ordinary frame.
+<<<
+GATE: G4
+METHOD: T
+ACCEPTANCE_FACTOR: Valid assembly-only fixtures emit no generated prologue/epilogue; invalid constructs diagnose.
+AF_UID: AF-TC-ABI-016
+REFERENCE: R01,R19
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:260
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-ABI
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: ATS-05
+- TYPE: Parent
+  VALUE: ATS-11
+- TYPE: Parent
+  VALUE: R01
+- TYPE: Parent
+  VALUE: R19
+
+[REQUIREMENT]
+UID: TC-ABI-017
+STATUS: Proposed
+TITLE: Define unwind, frame walking and nonlocal-control-transfer support boundaries accounting for CSA.
+STATEMENT: The toolchain shall define unwind, frame walking and nonlocal-control-transfer support boundaries accounting for CSA.
+GATE: G4
+METHOD: T,I
+ACCEPTANCE_FACTOR: >>>
+Documented supported cases pass debugger/unwind tests; unsupported exceptions or builtins fail or are explicitly excluded by the language profile.
+<<<
+AF_UID: AF-TC-ABI-017
+REFERENCE: R01,R03 §4.5
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:261
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-ABI
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: ATS-05
+- TYPE: Parent
+  VALUE: ATS-11
+- TYPE: Parent
+  VALUE: R01
+- TYPE: Parent
+  VALUE: R03
+
+[REQUIREMENT]
+UID: TC-ABI-018
+STATUS: Proposed
+TITLE: >>>
+Implement supported EABI memory models and small-data/address-register conventions without reserving undocumented registers.
+<<<
+STATEMENT: >>>
+The toolchain shall implement supported EABI memory models and small-data/address-register conventions without reserving undocumented registers.
+<<<
+GATE: G4
+METHOD: T
+ACCEPTANCE_FACTOR: Approved models pass section, relocation and cross-compiler tests; unimplemented models produce diagnostics.
+AF_UID: AF-TC-ABI-018
+REFERENCE: R03 §2.5
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:262
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-ABI
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: ATS-05
+- TYPE: Parent
+  VALUE: ATS-11
+- TYPE: Parent
+  VALUE: R03
+
+[REQUIREMENT]
+UID: TC-ABI-019
+STATUS: Proposed
+TITLE: Ensure stable ABI across all optimization levels and compatible CPU/device aliases.
+STATEMENT: The toolchain shall ensure stable ABI across all optimization levels and compatible CPU/device aliases.
+GATE: G4
+METHOD: T,D
+ACCEPTANCE_FACTOR: Cross-compiler and cross-optimization caller/callee matrix passes without ABI-specific differences.
+AF_UID: AF-TC-ABI-019
+REFERENCE: R03,R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:263
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-ABI
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-00
+- TYPE: Parent
+  VALUE: ATS-05
+- TYPE: Parent
+  VALUE: ATS-11
+- TYPE: Parent
+  VALUE: R03
+- TYPE: Parent
+  VALUE: R20
+
