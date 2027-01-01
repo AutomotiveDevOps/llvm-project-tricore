@@ -1,0 +1,171 @@
+[DOCUMENT]
+TITLE: Open decisions and acquisition blockers
+UID: DOC-DEC
+VERSION: 0.1.0
+DATE: 2027-01-01
+OPTIONS:
+  MARKUP: Markdown
+
+[GRAMMAR]
+IMPORT_FROM_FILE: grammar.sgra
+
+[REQUIREMENT]
+UID: DEC-001
+STATUS: Proposed
+TITLE: Exact upstream baseline and reuse strategy
+STATEMENT: >>>
+The project shall resolve DEC-001 (Exact upstream baseline and reuse strategy): Audit tricore-oss and other candidates for license, commits, tests, completeness and maintainability.
+<<<
+GATE: G0
+ACCEPTANCE_FACTOR: Audit tricore-oss and other candidates for license, commits, tests, completeness and maintainability.
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:662
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-GATE-G0
+
+[REQUIREMENT]
+UID: DEC-002
+STATUS: Proposed
+TITLE: TC1.6.2 ISA Volume 2
+STATEMENT: >>>
+The project shall resolve DEC-002 (TC1.6.2 ISA Volume 2): Manufacturer index lists manual; direct PDF inaccessible during drafting. Obtain legitimate full copy, verify revision and complete inventory before G0 acceptance.
+<<<
+GATE: G0
+ACCEPTANCE_FACTOR: >>>
+Manufacturer index lists manual; direct PDF inaccessible during drafting. Obtain legitimate full copy, verify revision and complete inventory before G0 acceptance.
+<<<
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:663
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-GATE-G0
+
+[REQUIREMENT]
+UID: DEC-003
+STATUS: Proposed
+TITLE: Modern EABI details
+STATEMENT: >>>
+The project shall resolve DEC-003 (Modern EABI details): Resolve TC1.6.2 ELF flags, relocation extensions, GNU divergence and ABI profile against authoritative or reviewed independent evidence.
+<<<
+GATE: G0
+ACCEPTANCE_FACTOR: >>>
+Resolve TC1.6.2 ELF flags, relocation extensions, GNU divergence and ABI profile against authoritative or reviewed independent evidence.
+<<<
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:664
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-GATE-G0
+
+[REQUIREMENT]
+UID: DEC-004
+STATUS: Proposed
+TITLE: Device alias inventory
+STATEMENT: >>>
+The project shall resolve DEC-004 (Device alias inventory): Confirm exact commercial TC3xx devices, application CPU variants, compiler-relevant features and stepping-specific errata.
+<<<
+GATE: G0/G4
+ACCEPTANCE_FACTOR: >>>
+Confirm exact commercial TC3xx devices, application CPU variants, compiler-relevant features and stepping-specific errata.
+<<<
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:665
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-GATE-G0
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+
+[REQUIREMENT]
+UID: DEC-005
+STATUS: Proposed
+TITLE: CPU/ISA names
+STATEMENT: >>>
+The project shall resolve DEC-005 (CPU/ISA names): Proposed LLVM-style `-march=tc162`, `-mcpu=tc162p`, exact chip aliases; approve canonical triple and internal capitalization after existing-backend audit.
+<<<
+GATE: G0
+ACCEPTANCE_FACTOR: >>>
+Proposed LLVM-style `-march=tc162`, `-mcpu=tc162p`, exact chip aliases; approve canonical triple and internal capitalization after existing-backend audit.
+<<<
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:666
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-GATE-G0
+
+[REQUIREMENT]
+UID: DEC-006
+STATUS: Proposed
+TITLE: Pipeline timing and errata
+STATEMENT: >>>
+The project shall resolve DEC-006 (Pipeline timing and errata): Determine access to implementation-specific scheduling/optimization guidance and any restricted errata; use conservative scheduling where valid, block claims lacking evidence.
+<<<
+GATE: G0/G4
+ACCEPTANCE_FACTOR: >>>
+Determine access to implementation-specific scheduling/optimization guidance and any restricted errata; use conservative scheduling where valid, block claims lacking evidence.
+<<<
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:667
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-GATE-G0
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+
+[REQUIREMENT]
+UID: DEC-007
+STATUS: Proposed
+TITLE: FPU, C++ and optional EABI profiles
+STATEMENT: >>>
+The project shall resolve DEC-007 (FPU, C++ and optional EABI profiles): Approve exact floating, alternate calling model, exception/unwind and C++ compatibility policy.
+<<<
+GATE: G0/G4
+ACCEPTANCE_FACTOR: Approve exact floating, alternate calling model, exception/unwind and C++ compatibility policy.
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:668
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-GATE-G0
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+
+[REQUIREMENT]
+UID: DEC-008
+STATUS: Proposed
+TITLE: Flash and debug
+STATEMENT: >>>
+The project shall resolve DEC-008 (Flash and debug): Verify recoverable hardware programming/debug procedures on both boards; independently establish FOSS tooling availability.
+<<<
+GATE: G2
+ACCEPTANCE_FACTOR: >>>
+Verify recoverable hardware programming/debug procedures on both boards; independently establish FOSS tooling availability.
+<<<
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:669
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+
+[REQUIREMENT]
+UID: DEC-009
+STATUS: Proposed
+TITLE: Quantitative baseline
+STATEMENT: >>>
+The project shall resolve DEC-009 (Quantitative baseline): Freeze corpus, tolerances, seeds and benchmark baseline; proposed thresholds in this SRS require project approval.
+<<<
+GATE: G0/G4
+ACCEPTANCE_FACTOR: Freeze corpus, tolerances, seeds and benchmark baseline; proposed thresholds in this SRS require project approval.
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:670
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-GATE-G0
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+
+[REQUIREMENT]
+UID: DEC-010
+STATUS: Proposed
+TITLE: Target-wide libc/startup selection
+STATEMENT: >>>
+The project shall resolve DEC-010 (Target-wide libc/startup selection): Choose compatible permissively licensed runtime fixtures and verify GNU-library interoperability.
+<<<
+GATE: G3
+ACCEPTANCE_FACTOR: Choose compatible permissively licensed runtime fixtures and verify GNU-library interoperability.
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:671
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-GATE-G3
+
