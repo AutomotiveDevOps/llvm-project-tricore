@@ -1,0 +1,164 @@
+[DOCUMENT]
+TITLE: Quantitative final acceptance factors
+UID: DOC-MET
+VERSION: 0.1.0
+DATE: 2027-01-01
+OPTIONS:
+  MARKUP: Markdown
+
+[GRAMMAR]
+IMPORT_FROM_FILE: grammar.sgra
+
+[REQUIREMENT]
+UID: TC-MET-001
+STATUS: Proposed
+TITLE: Requirement trace coverage
+STATEMENT: The quantitative acceptance factor Requirement trace coverage shall meet threshold 100%.
+ACCEPTANCE_FACTOR: 100%; All mandatory requirements due at current gate
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:534
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-QA
+
+[REQUIREMENT]
+UID: TC-MET-002
+STATUS: Proposed
+TITLE: Requirement verification pass
+STATEMENT: The quantitative acceptance factor Requirement verification pass shall meet threshold 100%.
+ACCEPTANCE_FACTOR: 100%; All mandatory requirements due at current gate; blocked is not pass
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:535
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-QA
+
+[REQUIREMENT]
+UID: TC-MET-003
+STATUS: Proposed
+TITLE: ISA encoding coverage
+STATEMENT: The quantitative acceptance factor ISA encoding coverage shall meet threshold 100% at G4.
+ACCEPTANCE_FACTOR: 100% at G4; Independently reviewed legal TC1.6.2P forms
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:536
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-QA
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+
+[REQUIREMENT]
+UID: TC-MET-004
+STATUS: Proposed
+TITLE: ISA decode coverage
+STATEMENT: The quantitative acceptance factor ISA decode coverage shall meet threshold 100% at G4.
+ACCEPTANCE_FACTOR: 100% at G4; Same inventory, including alias policy
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:537
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-QA
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+
+[REQUIREMENT]
+UID: TC-MET-005
+STATUS: Proposed
+TITLE: Static relocation coverage
+STATEMENT: The quantitative acceptance factor Static relocation coverage shall meet threshold 100% at G4.
+ACCEPTANCE_FACTOR: 100% at G4; Approved static registry, not dynamic/unsupported extension types
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:538
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-QA
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+
+[REQUIREMENT]
+UID: TC-MET-006
+STATUS: Proposed
+TITLE: Device alias coverage
+STATEMENT: The quantitative acceptance factor Device alias coverage shall meet threshold 100% at G4.
+ACCEPTANCE_FACTOR: 100% at G4; All approved exact TC3xx device aliases
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:539
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-QA
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+
+[REQUIREMENT]
+UID: TC-MET-007
+STATUS: Proposed
+TITLE: ABI fixture pass
+STATEMENT: The quantitative acceptance factor ABI fixture pass shall meet threshold 100%.
+ACCEPTANCE_FACTOR: 100%; Frozen matrix including bidirectional mixed-toolchain cases
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:540
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-QA
+
+[REQUIREMENT]
+UID: TC-MET-008
+STATUS: Proposed
+TITLE: Regression pass
+STATEMENT: The quantitative acceptance factor Regression pass shall meet threshold 100%.
+ACCEPTANCE_FACTOR: 100%; Required applicable tests; exclusions justified before baseline
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:541
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-QA
+
+[REQUIREMENT]
+UID: TC-MET-009
+STATUS: Proposed
+TITLE: Differential tests
+STATEMENT: The quantitative acceptance factor Differential tests shall meet threshold At least 10,000.
+ACCEPTANCE_FACTOR: At least 10,000; Reproducibly generated defined-behavior programs, zero unexplained mismatches
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:542
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-QA
+
+[REQUIREMENT]
+UID: TC-MET-010
+STATUS: Proposed
+TITLE: Parser/decoder fuzz inputs
+STATEMENT: The quantitative acceptance factor Parser/decoder fuzz inputs shall meet threshold At least 100,000 each.
+ACCEPTANCE_FACTOR: At least 100,000 each; Deterministic generated campaigns, zero unresolved crash/hang/sanitizer failures
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:543
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-QA
+
+[REQUIREMENT]
+UID: TC-MET-011
+STATUS: Proposed
+TITLE: Hardware reference platforms
+STATEMENT: The quantitative acceptance factor Hardware reference platforms shall meet threshold 2 of 2.
+ACCEPTANCE_FACTOR: 2 of 2; TC334 Lite and TC375 Lite
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:544
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-QA
+
+[REQUIREMENT]
+UID: TC-MET-012
+STATUS: Proposed
+TITLE: Open release-blocking defects
+STATEMENT: The quantitative acceptance factor Open release-blocking defects shall meet threshold 0.
+ACCEPTANCE_FACTOR: 0; Correctness, ABI, required errata, unsafe emission, missing required evidence
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:545
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-QA
+
+[REQUIREMENT]
+UID: TC-MET-013
+STATUS: Proposed
+TITLE: Code size/time regression review
+STATEMENT: >>>
+The quantitative acceptance factor Code size/time regression review shall meet threshold Required above stated thresholds.
+<<<
+ACCEPTANCE_FACTOR: Required above stated thresholds; Engineering review trigger, not a correctness waiver
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:546
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-QA
+
