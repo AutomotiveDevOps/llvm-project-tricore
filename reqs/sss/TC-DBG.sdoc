@@ -1,0 +1,155 @@
+[DOCUMENT]
+TITLE: Debug information, diagnostics and tooling
+UID: DOC-TC-DBG
+VERSION: 0.1.0
+DATE: 2027-01-01
+OPTIONS:
+  MARKUP: Markdown
+
+[GRAMMAR]
+IMPORT_FROM_FILE: grammar.sgra
+
+[REQUIREMENT]
+UID: TC-DBG-001
+STATUS: Proposed
+TITLE: Emit correct TriCore DWARF register mappings for all supported register classes and stack/frame locations.
+STATEMENT: >>>
+The toolchain shall emit correct TriCore DWARF register mappings for all supported register classes and stack/frame locations.
+<<<
+GATE: G2
+METHOD: T,D
+ACCEPTANCE_FACTOR: DWARF dumps match approved mapping; independent debugger locates live scalar and pointer variables.
+AF_UID: AF-TC-DBG-001
+REFERENCE: R03 §4.5,R12
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:372
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-DBG
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: ATS-08
+- TYPE: Parent
+  VALUE: R03
+- TYPE: Parent
+  VALUE: R12
+
+[REQUIREMENT]
+UID: TC-DBG-002
+STATUS: Proposed
+TITLE: Emit source line, function, variable and type debug information for freestanding C.
+STATEMENT: The toolchain shall emit source line, function, variable and type debug information for freestanding C.
+GATE: G2
+METHOD: T,D
+ACCEPTANCE_FACTOR: `llvm-dwarfdump --verify` passes; debugger line stepping and source breakpoints pass on one reference board.
+AF_UID: AF-TC-DBG-002
+REFERENCE: R12,R19
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:373
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-DBG
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: ATS-08
+- TYPE: Parent
+  VALUE: R12
+- TYPE: Parent
+  VALUE: R19
+
+[REQUIREMENT]
+UID: TC-DBG-003
+STATUS: Proposed
+TITLE: Emit correct call frame information or document unsupported unwinding cases explicitly for CSA-based execution.
+STATEMENT: >>>
+The toolchain shall emit correct call frame information or document unsupported unwinding cases explicitly for CSA-based execution.
+<<<
+GATE: G4
+METHOD: T,D
+ACCEPTANCE_FACTOR: Nested call stack and interrupt-frame tests pass for advertised cases; no misleading unsupported unwind claim.
+AF_UID: AF-TC-DBG-003
+REFERENCE: R01,R03,R12
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:374
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-DBG
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-08
+- TYPE: Parent
+  VALUE: R01
+- TYPE: Parent
+  VALUE: R03
+- TYPE: Parent
+  VALUE: R12
+
+[REQUIREMENT]
+UID: TC-DBG-004
+STATUS: Proposed
+TITLE: Support optimized debug information without corrupting generated code.
+STATEMENT: The toolchain shall support optimized debug information without corrupting generated code.
+GATE: G4
+METHOD: T
+ACCEPTANCE_FACTOR: `-g` builds at O0/O2 have equivalent execution to no-debug builds; DWARF validation passes.
+AF_UID: AF-TC-DBG-004
+REFERENCE: R12,R19
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:375
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-DBG
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-08
+- TYPE: Parent
+  VALUE: R12
+- TYPE: Parent
+  VALUE: R19
+
+[REQUIREMENT]
+UID: TC-DBG-005
+STATUS: Proposed
+TITLE: Provide actionable diagnostics for invalid CPUs, ABI, constraints, unsupported features, intrinsics and code generation.
+STATEMENT: >>>
+The toolchain shall provide actionable diagnostics for invalid CPUs, ABI, constraints, unsupported features, intrinsics and code generation.
+<<<
+GATE: G2
+METHOD: T
+ACCEPTANCE_FACTOR: Negative tests assert diagnostic class and key text; invalid inputs produce no successful object.
+AF_UID: AF-TC-DBG-005
+REFERENCE: R19,R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:376
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-DBG
+- TYPE: Parent
+  VALUE: TC-GATE-G2
+- TYPE: Parent
+  VALUE: ATS-08
+- TYPE: Parent
+  VALUE: R19
+- TYPE: Parent
+  VALUE: R20
+
+[REQUIREMENT]
+UID: TC-DBG-006
+STATUS: Proposed
+TITLE: Make target limitations discoverable through documentation and versioned feature reports.
+STATEMENT: The toolchain shall make target limitations discoverable through documentation and versioned feature reports.
+GATE: G4
+METHOD: T,I
+ACCEPTANCE_FACTOR: Report lists supported ISA forms, devices, ABI, debug/runtime options and known gaps consistently with tests.
+AF_UID: AF-TC-DBG-006
+REFERENCE: R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:377
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-DBG
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-08
+- TYPE: Parent
+  VALUE: R20
+
