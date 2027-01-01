@@ -46,6 +46,23 @@ static std::vector<DynamicRegisterInfo::Register> GetRegisters_msp430() {
   return registers;
 }
 
+// The data and address registers, then core registers. This order is not
+// verified with an existing stub, so a stub should send a description.
+static std::vector<DynamicRegisterInfo::Register> GetRegisters_tricore() {
+  const char *reg_set = "general purpose registers";
+
+  std::vector<DynamicRegisterInfo::Register> registers{
+      R32(d0),  R32(d1),  R32(d2),  R32(d3),  R32(d4),  R32(d5),  R32(d6),
+      R32(d7),  R32(d8),  R32(d9),  R32(d10), R32(d11), R32(d12), R32(d13),
+      R32(d14), R32(d15), R32(a0),  R32(a1),  R32(a2),  R32(a3),  R32(a4),
+      R32(a5),  R32(a6),  R32(a7),  R32(a8),  R32(a9),  R32(a10), R32(a11),
+      R32(a12), R32(a13), R32(a14), R32(a15), R32(lcx), R32(fcx), R32(pcxi),
+      R32(psw), R32(pc),  R32(icr), R32(isp), R32(btv), R32(biv), R32(syscon),
+  };
+
+  return registers;
+}
+
 static std::vector<DynamicRegisterInfo::Register> GetRegisters_x86() {
   const char *reg_set = "general purpose registers";
 
@@ -82,6 +99,8 @@ GetFallbackRegisters(const ArchSpec &arch_to_use) {
     return GetRegisters_aarch64();
   case llvm::Triple::msp430:
     return GetRegisters_msp430();
+  case llvm::Triple::tricore:
+    return GetRegisters_tricore();
   case llvm::Triple::x86:
     return GetRegisters_x86();
   case llvm::Triple::x86_64:
