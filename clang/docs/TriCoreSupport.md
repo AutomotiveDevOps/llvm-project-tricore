@@ -111,9 +111,46 @@ to 255. `mtcr` does not add the `isync` that the architecture requires after it.
 The width is one digit from `1` to `9` or `a` (10) to `g` (16), as in `Ks9` and
 `Kug`. A register operand has at most 32 bits.
 
+## Runtime library
+
+Floating-point, 64-bit division and other operations without an instruction call
+functions of the compiler-rt builtins. Build the library with Clang:
+
+```
+cmake -G Ninja -S llvm -B build -C clang/cmake/caches/BaremetalTriCore.cmake \
+  -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_PROJECTS="clang;lld"
+ninja -C build clang lld builtins-tricore-unknown-none-eabi
+```
+
+The library goes into the resource directory of Clang, and the driver links it.
+With `-nostdlib`, add `-lclang_rt.builtins`. All chips use the same library.
+
+The library rounds to nearest, and it does not report floating-point exceptions.
+It also converts half precision, for `__fp16`. There is no `_Float16`.
+
+Some functions must come from elsewhere:
+
+| Functions | Needed by | Source |
+| --- | --- | --- |
+| `memcpy`, `memmove`, `memset` | Copies and initialization, also in freestanding code | C library or the program |
+| `sqrtf`, `fmodf` and others | The math builtins | C math library |
+| `abort` | `__builtin_trap`, and overflow with `-ftrapv` | C library or the program |
+| `__atomic_load_4` and others | Every atomic operation | The program |
+
+The atomic functions must be atomic for all cores that share the memory. The
+compiler-rt file `atomic.c` is not in the library, because its locks are
+themselves atomic operations and would call these functions again.
+
+The library has no startup code. Reset, the context save areas, the stack, the
+copy of initialized data, the clearing of `.bss` and the watchdogs belong to the
+program.
+
+`llvm/utils/TriCore/check_runtime_symbols.py` accounts for every function that
+the compiler can call.
+
 ## Limits
 
 - There is no attribute for interrupt or trap handlers.
 - C++ exceptions are off, and the target does not support them. Thread-local
   variables are an error.
-- Floating-point and atomic operations call library functions.
+- All floating-point and atomic operations call library functions.
