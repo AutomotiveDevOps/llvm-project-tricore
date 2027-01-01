@@ -157,6 +157,7 @@ use/mcp
 :maxdepth: 1
 
 use/aarch64-linux
+use/tricore
 use/intel_pt
 ```
 
