@@ -19660,6 +19660,19 @@ FieldDecl *Sema::HandleField(Scope *S, RecordDecl *Record,
     }
   }
 
+  // In C, the implementation chooses the sign of a bit-field whose type is
+  // written as a plain integer type. Typedef names keep their type, because
+  // int32_t has to stay signed. The sign of char is a separate option.
+  if (BitWidth && getLangOpts().UnsignedBitFields && !getLangOpts().CPlusPlus &&
+      D.getDeclSpec().getTypeSpecSign() == TypeSpecifierSign::Unspecified &&
+      D.getDeclSpec().getTypeSpecType() == DeclSpec::TST_int &&
+      T->isSignedIntegerType()) {
+    T = Context.getQualifiedType(
+        Context.getCorrespondingUnsignedType(T.getUnqualifiedType()),
+        T.getQualifiers());
+    TInfo = Context.getTrivialTypeSourceInfo(T, Loc);
+  }
+
   DiagnoseFunctionSpecifiers(D.getDeclSpec());
 
   if (D.getDeclSpec().isInlineSpecified())

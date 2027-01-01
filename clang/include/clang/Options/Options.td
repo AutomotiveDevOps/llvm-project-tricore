@@ -5011,7 +5011,10 @@ def unique_source_file_identifier_EQ: Joined<["-"], "funique-source-file-identif
   HelpText<"Specify the source file identifier for -funique-source-file-names; "
            "uses the source file path if not specified">,
   MarshallingInfoString<CodeGenOpts<"UniqueSourceFileIdentifier">>;
-def funsigned_bitfields : Flag<["-"], "funsigned-bitfields">, Group<f_Group>;
+def funsigned_bitfields : Flag<["-"], "funsigned-bitfields">, Group<f_Group>,
+  Visibility<[ClangOption, CC1Option]>,
+  HelpText<"Treat bit-fields of a plain integer type as unsigned in C (TriCore only)">,
+  MarshallingInfoFlag<LangOpts<"UnsignedBitFields">>;
 def funsigned_char : Flag<["-"], "funsigned-char">, Group<f_Group>;
 def fno_unsigned_char : Flag<["-"], "fno-unsigned-char">;
 defm register_global_dtors_with_atexit : BoolFOption<"register-global-dtors-with-atexit",
@@ -6808,7 +6811,7 @@ def module_file_info : Flag<["-"], "module-file-info">, Flags<[]>,
 def mthumb : Flag<["-"], "mthumb">, Group<m_Group>;
 def mtune_EQ : Joined<["-"], "mtune=">, Group<m_Group>,
   Visibility<[ClangOption, FlangOption]>,
-  HelpText<"Only supported on AArch64, PowerPC, RISC-V, SPARC, SystemZ, and X86">;
+  HelpText<"Only supported on AArch64, PowerPC, RISC-V, SPARC, SystemZ, TriCore, and X86">;
 def multi_lib_config : Joined<["-", "--"], "multi-lib-config=">,
   HelpText<"Path to the YAML configuration file to be used for multilib selection">,
   MetaVarName<"<file>">;
