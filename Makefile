@@ -16,6 +16,11 @@
 #   pacman -S git make mingw-w64-clang-x86_64-{clang,lld,cmake,ninja,python,nsis}
 # LLVM needs CMake 3.31; Ubuntu 24.04 has an older one. ccache is used if found.
 #
+# make deb distributes the compiling with distcc when distcc is installed and
+# has a host other than this one, in DISTCC_HOSTS, ~/.distcc/hosts or
+# /etc/distcc/hosts. Each host needs distccd and the same major version of GCC;
+# a host without that compiler is skipped and the file is compiled here.
+#
 # Each run stages into a new folder in the build tree. To start afresh or to
 # free the space, delete build-deb, build-win and build-dist.
 
@@ -62,6 +67,23 @@ CMAKE_ARGS := -G Ninja \
 	-DLLVM_ENABLE_ZSTD=OFF \
 	$(if $(CCACHE),-DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache)
 
+# distcc hosts, without those that only name this machine.
+DISTCC_REMOTE := $(filter-out localhost localhost/% 127.0.0.1 127.0.0.1/% --%,$(shell distcc --show-hosts 2>/dev/null))
+ifneq ($(DISTCC_REMOTE),)
+# ccache looks first, and distcc gets what it does not have.
+ifneq ($(CCACHE),)
+deb: export CCACHE_PREFIX = distcc
+else
+DISTCC_ARGS := -DCMAKE_C_COMPILER_LAUNCHER=distcc -DCMAKE_CXX_COMPILER_LAUNCHER=distcc
+endif
+# The versioned names stop a host from using another GCC under the name c++.
+# -j counts the slots of every host, so what runs only here is limited apart.
+GCC_MAJOR := $(shell gcc -dumpversion | cut -d. -f1)
+DISTCC_ARGS += -DCMAKE_C_COMPILER=gcc-$(GCC_MAJOR) -DCMAKE_CXX_COMPILER=g++-$(GCC_MAJOR) \
+	-DLLVM_PARALLEL_LINK_JOBS=$(shell nproc) -DLLVM_PARALLEL_TABLEGEN_JOBS=$(shell nproc)
+DEB_JOBS := -j $(shell distcc -j)
+endif
+
 .PHONY: help deb win package-test
 
 help:
@@ -77,8 +99,8 @@ deb:
 	mkdir -p '$(DIST)' '$(DEB_BUILD)/debian'; \
 	stage=$$(mktemp -d '$(DEB_BUILD)/stage.XXXXXX'); \
 	cmake -S '$(ROOT)/llvm' -B '$(DEB_BUILD)' $(CMAKE_ARGS) \
-	  -DCMAKE_INSTALL_PREFIX='$(DEB_PREFIX)' -DLLVM_ENABLE_ZLIB=FORCE_ON; \
-	DESTDIR="$$stage" cmake --build '$(DEB_BUILD)' --target install-distribution-stripped; \
+	  -DCMAKE_INSTALL_PREFIX='$(DEB_PREFIX)' -DLLVM_ENABLE_ZLIB=FORCE_ON $(DISTCC_ARGS); \
+	DESTDIR="$$stage" cmake --build '$(DEB_BUILD)' $(DEB_JOBS) --target install-distribution-stripped; \
 	install -D -m 644 '$(ROOT)/LICENSE.TXT' "$$stage/usr/share/doc/$(NAME)/copyright"; \
 	mkdir "$$stage/DEBIAN"; \
 	chmod -R u+rwX,go+rX,go-w "$$stage"; \
