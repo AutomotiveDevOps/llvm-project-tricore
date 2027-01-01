@@ -1,0 +1,75 @@
+//===- TriCoreTargetParser.def - TriCore cores and chips --------*- C++ -*-===//
+//
+// Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
+// See https://llvm.org/LICENSE.txt for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+//===----------------------------------------------------------------------===//
+//
+// The registry of TriCore cores, chips and chip families. Each chip is listed
+// in an Infineon datasheet, and the user manual of its family gives TC1.6.2P as
+// the value of CPUx_CPU_ID for every application CPU.
+//
+// Reference: reqs/sss/NAME.sdoc, TC-DEV-001 to TC-DEV-004.
+//
+//===----------------------------------------------------------------------===//
+
+// TRICORE_ARCH(NAME, ENUM)
+#ifndef TRICORE_ARCH
+#define TRICORE_ARCH(NAME, ENUM)
+#endif
+TRICORE_ARCH("tc162", TC162)
+#undef TRICORE_ARCH
+
+// TRICORE_CPU(NAME, ARCH)
+#ifndef TRICORE_CPU
+#define TRICORE_CPU(NAME, ARCH)
+#endif
+TRICORE_CPU("tc162p", TC162)
+#undef TRICORE_CPU
+
+// TRICORE_ALIAS(NAME, CPU, KIND). KIND is Chip or Family. A family is listed
+// only when every documented member has the same CPU. tc3xx is left out because
+// it would also name parts without a manual.
+#ifndef TRICORE_ALIAS
+#define TRICORE_ALIAS(NAME, CPU, KIND)
+#endif
+// TC33x/TC32x user manual and datasheet, AA step; TC33xEXT, A step.
+TRICORE_ALIAS("tc32x", "tc162p", Family)
+TRICORE_ALIAS("tc322", "tc162p", Chip)
+TRICORE_ALIAS("tc323", "tc162p", Chip)
+TRICORE_ALIAS("tc324", "tc162p", Chip)
+TRICORE_ALIAS("tc327", "tc162p", Chip)
+TRICORE_ALIAS("tc33x", "tc162p", Family)
+TRICORE_ALIAS("tc332", "tc162p", Chip)
+TRICORE_ALIAS("tc333", "tc162p", Chip)
+TRICORE_ALIAS("tc334", "tc162p", Chip)
+TRICORE_ALIAS("tc336", "tc162p", Chip)
+TRICORE_ALIAS("tc337", "tc162p", Chip)
+// TC35x user manual appendix, A step; datasheet, AB step.
+TRICORE_ALIAS("tc35x", "tc162p", Family)
+TRICORE_ALIAS("tc356", "tc162p", Chip)
+TRICORE_ALIAS("tc357", "tc162p", Chip)
+// TC36x user manual; SAK-TC36xDP datasheet and addendum. tc360 is a bare die.
+TRICORE_ALIAS("tc36x", "tc162p", Family)
+TRICORE_ALIAS("tc360", "tc162p", Chip)
+TRICORE_ALIAS("tc364", "tc162p", Chip)
+TRICORE_ALIAS("tc365", "tc162p", Chip)
+TRICORE_ALIAS("tc366", "tc162p", Chip)
+TRICORE_ALIAS("tc367", "tc162p", Chip)
+// TC37x and TC37xEXT user manuals, datasheets and addenda. tc370 is a bare die.
+TRICORE_ALIAS("tc37x", "tc162p", Family)
+TRICORE_ALIAS("tc370", "tc162p", Chip)
+TRICORE_ALIAS("tc374", "tc162p", Chip)
+TRICORE_ALIAS("tc375", "tc162p", Chip)
+TRICORE_ALIAS("tc377", "tc162p", Chip)
+// TC38x user manual, datasheet and addendum. tc380 is a bare die.
+TRICORE_ALIAS("tc38x", "tc162p", Family)
+TRICORE_ALIAS("tc380", "tc162p", Chip)
+TRICORE_ALIAS("tc387", "tc162p", Chip)
+TRICORE_ALIAS("tc389", "tc162p", Chip)
+// TC39x user manual; datasheet addendum, BD step.
+TRICORE_ALIAS("tc39x", "tc162p", Family)
+TRICORE_ALIAS("tc397", "tc162p", Chip)
+TRICORE_ALIAS("tc399", "tc162p", Chip)
+#undef TRICORE_ALIAS

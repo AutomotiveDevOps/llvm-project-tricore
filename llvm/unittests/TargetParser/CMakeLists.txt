@@ -13,6 +13,7 @@ add_llvm_unittest(TargetParserTests
   RISCVTargetParserTest.cpp
   SparcTargetParserTest.cpp
   TargetParserTest.cpp
+  TriCoreTargetParserTest.cpp
   TripleTest.cpp
   )
 

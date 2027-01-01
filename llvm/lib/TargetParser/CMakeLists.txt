@@ -24,6 +24,7 @@ add_llvm_component_library(LLVMTargetParser
   Triple.cpp
   TargetDataLayout.cpp
   X86TargetParser.cpp
+  TriCoreTargetParser.cpp
   XtensaTargetParser.cpp
 
   ADDITIONAL_HEADER_DIRS
