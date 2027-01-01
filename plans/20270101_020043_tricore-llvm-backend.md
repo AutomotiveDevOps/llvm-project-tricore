@@ -118,6 +118,8 @@ An interrupt and a trap save only the upper context (volume 1, 5.1.3 and 6.2.5).
 - `interrupt` is an error. In GCC it returns with `ji %a11` to code at the vector, which neither RET nor RFE can replace.
 - The compiler makes no vector tables. Their addresses depend on BIV, BTV and the linker script.
 - FCU traps cannot return, because no context was saved (volume 1, 6.1.5).
+- Result: `check_handlers.py`, seeds 0 to 15 and 100 to 109 at four levels: 11,504 emulated interrupts and traps, 11,264 system calls, no failure. Handlers that do not save the lower context fail the test.
+- QEMU 10.2.1 loses D15 and leaves ICR.IE set at a trap. The test allows for both.
 
 ## QEMU tests
 
@@ -149,7 +151,7 @@ An interrupt and a trap save only the upper context (volume 1, 5.1.3 and 6.2.5).
 
 - [x] Save this plan to `plans/` and commit it
 - [x] Build script: ccache, distcc, single-object lint
-- [ ] Interrupt and trap handlers: backend, Clang attributes, execution tests
+- [x] Interrupt and trap handlers: backend, Clang attributes, execution tests
 - [x] Build GNU binutils as the external oracle (gas, objdump, readelf from the 11.3.0 tree; no linker or GCC yet)
 - [x] Triple `tricore`, ELF machine, relocations, `e_flags` (EABI v2.3 values)
 - [x] `e_flags` value for TC1.6.2: EABI v2.9 lists EF_TRICORE_V1_6_2 as 0x00100000, and GNU emits the same (TC-ELF-002)
