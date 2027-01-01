@@ -3,9 +3,9 @@ TITLE: LLVM TriCore TC1.6.2 Software Requirements
 UID: DOC-SRS-LLVM-TRICORE-TC162
 VERSION: 0.1.0
 DATE: 2027-01-01
+ROOT: True
 OPTIONS:
   MARKUP: Markdown
-  ROOT: True
 
 [GRAMMAR]
 IMPORT_FROM_FILE: grammar.sgra
