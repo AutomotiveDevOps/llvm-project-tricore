@@ -114,7 +114,7 @@ The generated HTML tree is one StrictDoc export product. Commit that tree togeth
 - [x] Commit plans/00_LLVM_TriCore_TC162_SRS.md so SOURCE line references resolve in git
 - [x] Add strictdoc_config.py and the shared StrictDoc grammar used by all sss documents
 - [x] Add reqs/generate_from_srs.py to convert numbered IDs, tables, and shall/must sentences without inventing missing source facts
-- [ ] Generate FAM, ATS, REF, DEC, GATE, NAME, DFAM, MX, MET, QLF, and NAR documents with SOURCE lines and Parent links
+- [x] Generate FAM, ATS, REF, DEC, GATE, NAME, DFAM, MX, MET, QLF, and NAR documents with SOURCE lines and Parent links
 - [ ] Generate the 18 TC-* family documents with AF fields and Parent links to family, ATS, gate, references, and cited TC IDs
 - [ ] Add reqs/sss/index.sdoc that includes every generated document
 - [ ] Export HTML to docs/reqs/, add docs/index.html linking to that tree, and add the GitHub Pages workflow
