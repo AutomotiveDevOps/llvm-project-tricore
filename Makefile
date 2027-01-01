@@ -57,11 +57,14 @@ LLVM_VERSION = $(shell sed -n 's/^ *set(LLVM_VERSION_\(MAJOR\|MINOR\|PATCH\) \([
 COMPONENTS := clang;clang-resource-headers;lld;llvm-ar;llvm-ranlib;llvm-nm;llvm-objdump;llvm-objcopy;llvm-strip;llvm-size;llvm-readobj;llvm-readelf;llvm-strings;llvm-cxxfilt;llvm-symbolizer;llvm-addr2line;llvm-dwarfdump;llvm-mc;llc;opt
 
 CCACHE := $(shell command -v ccache 2>/dev/null)
+# No precompiled headers: with clang, distcc cannot send a file that uses one to
+# a host, and ccache does not keep its result.
 # --fresh: with a changed compiler, CMake would drop the cache of an existing
 # build tree and every argument below with it. Object files are kept.
 CMAKE_ARGS := --fresh -G Ninja \
 	-DCMAKE_BUILD_TYPE=Release \
 	-DLLVM_ENABLE_PROJECTS='clang;lld' \
+	-DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON \
 	-DCLANG_ENABLE_CIR=OFF \
 	-DLLVM_TARGETS_TO_BUILD='$(LLVM_TARGETS)' \
 	-DLLVM_DISTRIBUTION_COMPONENTS='$(COMPONENTS)' \
