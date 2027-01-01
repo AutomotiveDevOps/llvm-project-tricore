@@ -1,0 +1,5 @@
+## The instruction definitions must match the inventory (TC-ISA-006).
+
+# RUN: %python %S/../../../utils/TriCore/gen_instr_info.py --check \
+# RUN:   %S/../../../lib/Target/TriCore/TriCoreInventory.csv \
+# RUN:   %S/../../../lib/Target/TriCore/TriCoreInstrEncodings.td
