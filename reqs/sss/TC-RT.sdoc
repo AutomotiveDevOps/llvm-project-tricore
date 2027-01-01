@@ -118,9 +118,7 @@ RELATIONS:
 [REQUIREMENT]
 UID: TC-RT-005
 STATUS: Proposed
-TITLE: >>>
-Document and support linking against a pinned compatible libc or minimal freestanding runtime without bundling proprietary libraries.
-<<<
+TITLE: Document and support linking against a pinned compatible libc or minimal freestanding runtime without bundling proprietary libraries.
 STATEMENT: >>>
 The toolchain shall document and support linking against a pinned compatible libc or minimal freestanding runtime without bundling proprietary libraries.
 <<<
@@ -180,9 +178,7 @@ RELATIONS:
 [REQUIREMENT]
 UID: TC-RT-007
 STATUS: Proposed
-TITLE: >>>
-Separate reset/startup initialization, CSA pool initialization, stack, data copy, BSS zeroing and device watchdog handling from compiler-rt.
-<<<
+TITLE: Separate reset/startup initialization, CSA pool initialization, stack, data copy, BSS zeroing and device watchdog handling from compiler-rt.
 STATEMENT: >>>
 The toolchain shall separate reset/startup initialization, CSA pool initialization, stack, data copy, BSS zeroing and device watchdog handling from compiler-rt.
 <<<
