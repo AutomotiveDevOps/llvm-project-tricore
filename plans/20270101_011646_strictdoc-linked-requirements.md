@@ -116,6 +116,6 @@ The generated HTML tree is one StrictDoc export product. Commit that tree togeth
 - [x] Add reqs/generate_from_srs.py to convert numbered IDs, tables, and shall/must sentences without inventing missing source facts
 - [x] Generate FAM, ATS, REF, DEC, GATE, NAME, DFAM, MX, MET, QLF, and NAR documents with SOURCE lines and Parent links
 - [x] Generate the 18 TC-* family documents with AF fields and Parent links to family, ATS, gate, references, and cited TC IDs
-- [ ] Add reqs/sss/index.sdoc that includes every generated document
+- [x] Add reqs/sss/index.sdoc that includes every generated document
 - [ ] Export HTML to docs/reqs/, add docs/index.html linking to that tree, and add the GitHub Pages workflow
 - [ ] Run StrictDoc export, check UID counts and Parent links, and confirm the Pages index link
