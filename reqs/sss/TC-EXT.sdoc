@@ -41,9 +41,7 @@ RELATIONS:
 [REQUIREMENT]
 UID: TC-EXT-002
 STATUS: Proposed
-TITLE: >>>
-Lower supported single-precision floating operations to legal hardware instructions or semantically equivalent runtime calls.
-<<<
+TITLE: Lower supported single-precision floating operations to legal hardware instructions or semantically equivalent runtime calls.
 STATEMENT: >>>
 The toolchain shall lower supported single-precision floating operations to legal hardware instructions or semantically equivalent runtime calls.
 <<<
@@ -74,9 +72,7 @@ RELATIONS:
 [REQUIREMENT]
 UID: TC-EXT-003
 STATUS: Proposed
-TITLE: >>>
-Lower unsupported floating operations, including double-precision arithmetic without native support, to correct software implementations.
-<<<
+TITLE: Lower unsupported floating operations, including double-precision arithmetic without native support, to correct software implementations.
 STATEMENT: >>>
 The toolchain shall lower unsupported floating operations, including double-precision arithmetic without native support, to correct software implementations.
 <<<
@@ -136,9 +132,7 @@ RELATIONS:
 [REQUIREMENT]
 UID: TC-EXT-005
 STATUS: Proposed
-TITLE: >>>
-Implement a documented FPU policy and feature gating without introducing an undocumented hard/soft-float ABI distinction.
-<<<
+TITLE: Implement a documented FPU policy and feature gating without introducing an undocumented hard/soft-float ABI distinction.
 STATEMENT: >>>
 The toolchain shall implement a documented FPU policy and feature gating without introducing an undocumented hard/soft-float ABI distinction.
 <<<
@@ -167,9 +161,7 @@ RELATIONS:
 [REQUIREMENT]
 UID: TC-EXT-006
 STATUS: Proposed
-TITLE: >>>
-Expose legal packed arithmetic, multiply-accumulate, saturation, bit-field and DSP operations through documented LLVM intrinsics or generic lowering.
-<<<
+TITLE: Expose legal packed arithmetic, multiply-accumulate, saturation, bit-field and DSP operations through documented LLVM intrinsics or generic lowering.
 STATEMENT: >>>
 The toolchain shall expose legal packed arithmetic, multiply-accumulate, saturation, bit-field and DSP operations through documented LLVM intrinsics or generic lowering.
 <<<
@@ -250,9 +242,7 @@ RELATIONS:
 [REQUIREMENT]
 UID: TC-EXT-009
 STATUS: Proposed
-TITLE: >>>
-Support all valid privileged and special-register instructions in assembler, independent of whether ordinary C can call them.
-<<<
+TITLE: Support all valid privileged and special-register instructions in assembler, independent of whether ordinary C can call them.
 STATEMENT: >>>
 The toolchain shall support all valid privileged and special-register instructions in assembler, independent of whether ordinary C can call them.
 <<<
@@ -312,9 +302,7 @@ RELATIONS:
 [REQUIREMENT]
 UID: TC-EXT-011
 STATUS: Proposed
-TITLE: >>>
-Use synchronization instructions and compiler barriers where required by the mapping, distinguishing memory ordering from device cache maintenance.
-<<<
+TITLE: Use synchronization instructions and compiler barriers where required by the mapping, distinguishing memory ordering from device cache maintenance.
 STATEMENT: >>>
 The toolchain shall use synchronization instructions and compiler barriers where required by the mapping, distinguishing memory ordering from device cache maintenance.
 <<<
@@ -372,9 +360,7 @@ RELATIONS:
 [REQUIREMENT]
 UID: TC-EXT-013
 STATUS: Proposed
-TITLE: >>>
-Specify behavior for volatile device access, synchronization and core special-function register intrinsics without conflating them.
-<<<
+TITLE: Specify behavior for volatile device access, synchronization and core special-function register intrinsics without conflating them.
 STATEMENT: >>>
 The toolchain shall specify behavior for volatile device access, synchronization and core special-function register intrinsics without conflating them.
 <<<
