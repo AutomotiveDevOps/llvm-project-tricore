@@ -21,6 +21,7 @@
 #include "lldb/Utility/State.h"
 
 #include <atomic>
+#include <optional>
 
 using namespace lldb;
 using namespace lldb_private;
@@ -44,6 +45,30 @@ ThreadPlan::~ThreadPlan() = default;
 Target &ThreadPlan::GetTarget() { return m_process.GetTarget(); }
 
 const Target &ThreadPlan::GetTarget() const { return m_process.GetTarget(); }
+
+bool ThreadPlan::IsYoungerFrame(const StackID &lhs, const StackID &rhs) {
+  const addr_t cfa = lhs.GetCallFrameAddressWithoutMetadata();
+  if (cfa != rhs.GetCallFrameAddressWithoutMetadata() ||
+      lhs.GetRegisterSaveArea() == rhs.GetRegisterSaveArea())
+    return lhs.IsYoungerThan(rhs, m_process);
+
+  // Frames with a higher CFA are older than both.
+  std::optional<uint32_t> lhs_idx, rhs_idx;
+  for (uint32_t idx = 0; !lhs_idx || !rhs_idx; ++idx) {
+    StackFrameSP frame_sp = GetThread().GetStackFrameAtIndex(idx);
+    if (!frame_sp ||
+        frame_sp->GetStackID().GetCallFrameAddressWithoutMetadata() > cfa)
+      break;
+    const addr_t area = frame_sp->GetStackID().GetRegisterSaveArea();
+    if (area == lhs.GetRegisterSaveArea())
+      lhs_idx = idx;
+    else if (area == rhs.GetRegisterSaveArea())
+      rhs_idx = idx;
+  }
+  // A frame that is not in the list has returned, so it was younger than each
+  // live frame.
+  return rhs_idx && (!lhs_idx || *lhs_idx < *rhs_idx);
+}
 
 Thread &ThreadPlan::GetThread() {
   if (m_thread)

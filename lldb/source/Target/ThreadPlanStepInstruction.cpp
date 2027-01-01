@@ -115,7 +115,7 @@ bool ThreadPlanStepInstruction::IsPlanStale() {
     }
     return (thread.GetRegisterContext()->GetPCProcessAddress(0) !=
             m_instruction_addr);
-  } else if (cur_frame_id.IsYoungerThan(m_stack_id, m_process)) {
+  } else if (IsYoungerFrame(cur_frame_id, m_stack_id)) {
     // If the current frame is younger than the start frame and we are stepping
     // over, then we need to continue, but if we are doing just one step, we're
     // done.
@@ -143,7 +143,7 @@ bool ThreadPlanStepInstruction::ShouldStop(Event *event_ptr) {
     StackID cur_frame_zero_id = cur_frame_sp->GetStackID();
 
     if (cur_frame_zero_id == m_stack_id ||
-        m_stack_id.IsYoungerThan(cur_frame_zero_id, m_process)) {
+        IsYoungerFrame(m_stack_id, cur_frame_zero_id)) {
       if (thread.GetRegisterContext()->GetPCProcessAddress(0) !=
           m_instruction_addr) {
         if (--m_iteration_count <= 0) {

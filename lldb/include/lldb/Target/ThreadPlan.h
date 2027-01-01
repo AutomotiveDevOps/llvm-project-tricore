@@ -536,6 +536,11 @@ protected:
     thread_plan_sp->SetIsControllingPlan(false);
   }
 
+  // True if the first frame is younger than the second. The CFAs give the
+  // order, except for different frames with the same CFA that save registers
+  // outside the stack. Then the live frames of the thread give it.
+  bool IsYoungerFrame(const StackID &lhs, const StackID &rhs);
+
   // This gets the previous plan to the current plan (for forwarding requests).
   // This is mostly a formal requirement, it allows us to make the Thread's
   // GetPreviousPlan protected, but only friend ThreadPlan to thread.
