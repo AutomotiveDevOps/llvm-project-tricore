@@ -1,0 +1,277 @@
+[DOCUMENT]
+TITLE: ELF object format and binary utilities
+UID: DOC-TC-ELF
+VERSION: 0.1.0
+DATE: 2027-01-01
+OPTIONS:
+  MARKUP: Markdown
+
+[GRAMMAR]
+IMPORT_FROM_FILE: grammar.sgra
+
+[REQUIREMENT]
+UID: TC-ELF-001
+STATUS: Proposed
+TITLE: Emit ELF32 little-endian objects with the registered TriCore ELF machine identifier.
+STATEMENT: The toolchain shall emit ELF32 little-endian objects with the registered TriCore ELF machine identifier.
+GATE: G1
+METHOD: T
+ACCEPTANCE_FACTOR: GNU readelf and LLVM readobj independently recognize the machine, class, encoding and relocatable object type.
+AF_UID: AF-TC-ELF-001
+REFERENCE: R03 §4.1,R12
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:324
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-ELF
+- TYPE: Parent
+  VALUE: TC-GATE-G1
+- TYPE: Parent
+  VALUE: ATS-03
+- TYPE: Parent
+  VALUE: ATS-07
+- TYPE: Parent
+  VALUE: R03
+- TYPE: Parent
+  VALUE: R12
+
+[REQUIREMENT]
+UID: TC-ELF-002
+STATUS: Proposed
+TITLE: >>>
+Implement TC1.6.2 ELF flag values and merge semantics using documented extensions, not guessed values from the older EABI.
+<<<
+STATEMENT: >>>
+The toolchain shall implement TC1.6.2 ELF flag values and merge semantics using documented extensions, not guessed values from the older EABI.
+<<<
+GATE: G1
+METHOD: T,I
+ACCEPTANCE_FACTOR: >>>
+Approved flag matrix matches authoritative/independently validated objects; unknown flags are diagnosed under the supported compatibility policy.
+<<<
+AF_UID: AF-TC-ELF-002
+REFERENCE: R03 §4.1.3,R13
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:325
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-ELF
+- TYPE: Parent
+  VALUE: TC-GATE-G1
+- TYPE: Parent
+  VALUE: ATS-03
+- TYPE: Parent
+  VALUE: ATS-07
+- TYPE: Parent
+  VALUE: R03
+- TYPE: Parent
+  VALUE: R13
+
+[REQUIREMENT]
+UID: TC-ELF-003
+STATUS: Proposed
+TITLE: >>>
+Maintain a versioned relocation registry with numeric type, symbolic name, expression, field layout, overflow policy and addend representation.
+<<<
+STATEMENT: >>>
+The toolchain shall maintain a versioned relocation registry with numeric type, symbolic name, expression, field layout, overflow policy and addend representation.
+<<<
+GATE: G1
+METHOD: T,I
+ACCEPTANCE_FACTOR: Registry reconciles EABI and approved modern extensions; zero duplicate numeric IDs or unresolved mandatory semantics.
+AF_UID: AF-TC-ELF-003
+REFERENCE: R03 §4.4,R12,R13
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:326
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-ELF
+- TYPE: Parent
+  VALUE: TC-GATE-G1
+- TYPE: Parent
+  VALUE: ATS-03
+- TYPE: Parent
+  VALUE: ATS-07
+- TYPE: Parent
+  VALUE: R03
+- TYPE: Parent
+  VALUE: R12
+- TYPE: Parent
+  VALUE: R13
+
+[REQUIREMENT]
+UID: TC-ELF-004
+STATUS: Proposed
+TITLE: Emit correct relocation records for enabled instruction and data forms.
+STATEMENT: The toolchain shall emit correct relocation records for enabled instruction and data forms.
+GATE: G1
+METHOD: T
+ACCEPTANCE_FACTOR: Independent expected record/byte tests cover each enabled relocation and addend sign, scaling and symbol case.
+AF_UID: AF-TC-ELF-004
+REFERENCE: R03 §4.4
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:327
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-ELF
+- TYPE: Parent
+  VALUE: TC-GATE-G1
+- TYPE: Parent
+  VALUE: ATS-03
+- TYPE: Parent
+  VALUE: ATS-07
+- TYPE: Parent
+  VALUE: R03
+
+[REQUIREMENT]
+UID: TC-ELF-005
+STATUS: Proposed
+TITLE: Implement correct section flags, alignment, section types, symbol binding, visibility and common-symbol behavior.
+STATEMENT: >>>
+The toolchain shall implement correct section flags, alignment, section types, symbol binding, visibility and common-symbol behavior.
+<<<
+GATE: G1
+METHOD: T
+ACCEPTANCE_FACTOR: Object-inspection tests match ABI expectations and cross-tool interpretation.
+AF_UID: AF-TC-ELF-005
+REFERENCE: R03 §4.2-4.3,R12
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:328
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-ELF
+- TYPE: Parent
+  VALUE: TC-GATE-G1
+- TYPE: Parent
+  VALUE: ATS-03
+- TYPE: Parent
+  VALUE: ATS-07
+- TYPE: Parent
+  VALUE: R03
+- TYPE: Parent
+  VALUE: R12
+
+[REQUIREMENT]
+UID: TC-ELF-006
+STATUS: Proposed
+TITLE: Add target-aware relocation and flag printing in LLVM object readers.
+STATEMENT: The toolchain shall add target-aware relocation and flag printing in LLVM object readers.
+GATE: G1
+METHOD: T
+ACCEPTANCE_FACTOR: `llvm-readobj` and `llvm-readelf` decode all approved values; unknown values display safely without mislabeling.
+AF_UID: AF-TC-ELF-006
+REFERENCE: R19
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:329
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-ELF
+- TYPE: Parent
+  VALUE: TC-GATE-G1
+- TYPE: Parent
+  VALUE: ATS-03
+- TYPE: Parent
+  VALUE: ATS-07
+- TYPE: Parent
+  VALUE: R19
+
+[REQUIREMENT]
+UID: TC-ELF-007
+STATUS: Proposed
+TITLE: Support TriCore disassembly in `llvm-objdump` for raw and ELF input under the target-selection policy.
+STATEMENT: >>>
+The toolchain shall support TriCore disassembly in `llvm-objdump` for raw and ELF input under the target-selection policy.
+<<<
+GATE: G1
+METHOD: T
+ACCEPTANCE_FACTOR: Tests cover correct and conflicting CPU selection, relocations, section offsets, symbols and mixed instruction lengths.
+AF_UID: AF-TC-ELF-007
+REFERENCE: R19,R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:330
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-ELF
+- TYPE: Parent
+  VALUE: TC-GATE-G1
+- TYPE: Parent
+  VALUE: ATS-03
+- TYPE: Parent
+  VALUE: ATS-07
+- TYPE: Parent
+  VALUE: R19
+- TYPE: Parent
+  VALUE: R20
+
+[REQUIREMENT]
+UID: TC-ELF-008
+STATUS: Proposed
+TITLE: >>>
+Support target object processing by `llvm-ar`, `llvm-ranlib`, `llvm-nm`, `llvm-size`, `llvm-objcopy` and `llvm-strip` where applicable.
+<<<
+STATEMENT: >>>
+The toolchain shall support target object processing by `llvm-ar`, `llvm-ranlib`, `llvm-nm`, `llvm-size`, `llvm-objcopy` and `llvm-strip` where applicable.
+<<<
+GATE: G3
+METHOD: T
+ACCEPTANCE_FACTOR: Mixed GNU/LLVM archives resolve; strip/objcopy preserve executable bytes, required metadata and correct format.
+AF_UID: AF-TC-ELF-008
+REFERENCE: R12,R19
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:331
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-ELF
+- TYPE: Parent
+  VALUE: TC-GATE-G3
+- TYPE: Parent
+  VALUE: ATS-03
+- TYPE: Parent
+  VALUE: ATS-07
+- TYPE: Parent
+  VALUE: R12
+- TYPE: Parent
+  VALUE: R19
+
+[REQUIREMENT]
+UID: TC-ELF-009
+STATUS: Proposed
+TITLE: Generate raw binary and Intel HEX from supported static firmware images.
+STATEMENT: The toolchain shall generate raw binary and Intel HEX from supported static firmware images.
+GATE: G3
+METHOD: T
+ACCEPTANCE_FACTOR: Independent byte/address comparison confirms output for multiple load segments, holes and explicit fill policy.
+AF_UID: AF-TC-ELF-009
+REFERENCE: R19,R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:332
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-ELF
+- TYPE: Parent
+  VALUE: TC-GATE-G3
+- TYPE: Parent
+  VALUE: ATS-03
+- TYPE: Parent
+  VALUE: ATS-07
+- TYPE: Parent
+  VALUE: R19
+- TYPE: Parent
+  VALUE: R20
+
+[REQUIREMENT]
+UID: TC-ELF-010
+STATUS: Proposed
+TITLE: Reject malformed or unsupported ELF relocation and architecture data safely.
+STATEMENT: The toolchain shall reject malformed or unsupported ELF relocation and architecture data safely.
+GATE: G4
+METHOD: T
+ACCEPTANCE_FACTOR: Corrupt object corpus causes deterministic diagnostics rather than crashes or silent acceptance.
+AF_UID: AF-TC-ELF-010
+REFERENCE: R12,R20
+SOURCE: plans/00_LLVM_TriCore_TC162_SRS.md:333
+RELATIONS:
+- TYPE: Parent
+  VALUE: TC-FAM-ELF
+- TYPE: Parent
+  VALUE: TC-GATE-G4
+- TYPE: Parent
+  VALUE: ATS-03
+- TYPE: Parent
+  VALUE: ATS-07
+- TYPE: Parent
+  VALUE: R12
+- TYPE: Parent
+  VALUE: R20
+
