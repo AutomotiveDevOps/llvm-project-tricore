@@ -60,8 +60,14 @@ LONG_OFFSET = {
 # moved or removed.
 SIDE_EFFECTS = re.compile(
     r"(BISR|CACHE[AI]\..*|DEBUG|DISABLE|DSYNC|ENABLE|ISYNC|LD[LU]CX|ST[LU]CX"
-    r"|MFCR|MTCR|RESTORE|RFM|RSLCX|RSTV|SVLCX|SYSCALL|TRAPS?V|UPDFL|WAIT"
+    r"|MFCR|MTCR|NOP|RESTORE|RFM|RSLCX|RSTV|SVLCX|SYSCALL|TRAPS?V|UPDFL|WAIT"
     r"|CMPSWAP\.W|SWAP\.W|SWAPMSK\.W|LDMST|ST\.T)$"
+)
+
+# The instructions that an intrinsic selects. TableGen takes the memory effect
+# from the pattern, because LLVM treats an unknown effect as a memory access.
+INTRINSICS = re.compile(
+    r"(DEBUG|DISABLE|DSYNC|ENABLE|ISYNC|MFCR|MTCR|NOP|RESTORE|WAIT)$"
 )
 
 
@@ -188,7 +194,9 @@ def definition(row):
         lets += [x + " = 1" for x in flow]
     if SIDE_EFFECTS.match(mnemonic):
         lets.append("hasSideEffects = 1")
-    if not flow:
+    if INTRINSICS.match(mnemonic):
+        lets += ["mayLoad = ?", "mayStore = ?"]
+    elif not flow:
         lets += ["mayLoad = 1"] * ("r" in row["memory"])
         lets += ["mayStore = 1"] * ("w" in row["memory"])
 
@@ -201,7 +209,8 @@ def definition(row):
         defs, uses = [], ["A11"]
     if row["flags_written"] and not flow:
         defs.append("PSW")
-    if row["flags_read"] and not flow:
+    # No instruction before an intrinsic has to define the status flags.
+    if row["flags_read"] and not flow and not INTRINSICS.match(mnemonic):
         uses.append("PSW")
     key = lambda r: (r[0], int(r[1:]) if r[1:].isdigit() else 0)
     if defs:

@@ -317,3 +317,39 @@ defm : StorePat<truncstorei16, ST_H_BOL>;
 def : Pat<(atomic_fence timm, timm), (DSYNC_SYS)>;
 def : Pat<(debugtrap), (DEBUG_SYS)>;
 
+
+//===----------------------------------------------------------------------===//
+// Intrinsics
+//===----------------------------------------------------------------------===//
+
+// Reference: plans/20270101_020043_tricore-llvm-backend.md, "Clang: target
+// info, driver, -march, -mcpu, -mabi, builtins"; TC-EXT-007.
+def : Pat<(int_tricore_mfcr timm:$cr), (MFCR_RLC timm:$cr)>;
+def : Pat<(int_tricore_mtcr timm:$cr, i32:$value),
+          (MTCR_RLC timm:$cr, $value)>;
+def : Pat<(int_tricore_dsync), (DSYNC_SYS)>;
+def : Pat<(int_tricore_isync), (ISYNC_SYS)>;
+def : Pat<(int_tricore_enable), (ENABLE_SYS)>;
+def : Pat<(i32 (int_tricore_disable)), (DISABLE_SYS_D)>;
+def : Pat<(int_tricore_restore i32:$state), (RESTORE_SYS $state)>;
+def : Pat<(int_tricore_debug), (DEBUG_SYS)>;
+def : Pat<(int_tricore_nop), (NOP_SYS)>;
+def : Pat<(int_tricore_wait), (WAIT_SYS)>;
+
+def : Pat<(int_tricore_crc32_b i32:$crc, i32:$data), (CRC32_B_RR $crc, $data)>;
+def : Pat<(int_tricore_crc32b_w i32:$crc, i32:$data),
+          (CRC32B_W_RR $crc, $data)>;
+def : Pat<(int_tricore_crc32l_w i32:$crc, i32:$data),
+          (CRC32L_W_RR $crc, $data)>;
+def : Pat<(int_tricore_parity i32:$value), (PARITY_RR $value)>;
+
+// The trap saves the upper context only, so the handler can change the lower
+// one (EABI v2.9, 2.2.1). This is SYSCALL with the registers of a call.
+let isCodeGenOnly = 1, hasSideEffects = 1, mayLoad = 1, mayStore = 1,
+    Defs = [D0, D1, D2, D3, D4, D5, D6, D7, A2, A3, A4, A5, A6, A7, A11] in
+def SYSCALL_trap : FormatRC<0xAD, 0x04,
+    (outs), (ins uimm9:$const9), "syscall", "$const9"> {
+  let c = 0;
+  let a = 0;
+  let Pattern = [(int_tricore_syscall timm:$const9)];
+}

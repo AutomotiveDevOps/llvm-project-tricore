@@ -638,11 +638,11 @@ def CSUBN_RRR : FormatRRR<0x2B, 0x3,
     "csubn", "$c, $d, $a, $b"> { let n = 0; }
 
 // DEBUG, page 3-84
-let hasSideEffects = 1 in
+let hasSideEffects = 1, mayLoad = ?, mayStore = ? in
 def DEBUG_SR : FormatSR<0x00, 0xA,
     (outs), (ins),
     "debug", ""> { let a = 0; }
-let hasSideEffects = 1 in
+let hasSideEffects = 1, mayLoad = ?, mayStore = ? in
 def DEBUG_SYS : FormatSYS<0x0D, 0x04,
     (outs), (ins),
     "debug", ""> { let a = 0; }
@@ -656,11 +656,11 @@ def DEXTR_RRRR : FormatRRRR<0x17, 0x4,
     "dextr", "$c, $a, $b, $d">;
 
 // DISABLE, page 3-86
-let hasSideEffects = 1 in
+let hasSideEffects = 1, mayLoad = ?, mayStore = ? in
 def DISABLE_SYS_D : FormatSYS<0x0D, 0x0F,
     (outs DR:$a), (ins),
     "disable", "$a">;
-let hasSideEffects = 1 in
+let hasSideEffects = 1, mayLoad = ?, mayStore = ? in
 def DISABLE_SYS_i : FormatSYS<0x0D, 0x0D,
     (outs), (ins),
     "disable", ""> { let a = 0; }
@@ -684,7 +684,7 @@ def DIV_U_RR : FormatRR<0x4B, 0x21,
     "div.u", "$c, $a, $b"> { let n = 1; }
 
 // DSYNC, page 3-87
-let hasSideEffects = 1 in
+let hasSideEffects = 1, mayLoad = ?, mayStore = ? in
 def DSYNC_SYS : FormatSYS<0x0D, 0x12,
     (outs), (ins),
     "dsync", ""> { let a = 0; }
@@ -741,7 +741,7 @@ def DVSTEP_U_RRR : FormatRRR<0x6B, 0xE,
     "dvstep.u", "$c, $d, $b"> { let n = 0; let a = 0; }
 
 // ENABLE, page 3-97
-let hasSideEffects = 1 in
+let hasSideEffects = 1, mayLoad = ?, mayStore = ? in
 def ENABLE_SYS : FormatSYS<0x0D, 0x0C,
     (outs), (ins),
     "enable", ""> { let a = 0; }
@@ -967,7 +967,7 @@ def INSN_T_BIT : FormatBIT<0x67, 0x1,
     "insn.t", "$c, $a, $pos1, $b, $pos2">;
 
 // ISYNC, page 3-120
-let hasSideEffects = 1 in
+let hasSideEffects = 1, mayLoad = ?, mayStore = ? in
 def ISYNC_SYS : FormatSYS<0x0D, 0x13,
     (outs), (ins),
     "isync", ""> { let a = 0; }
@@ -2152,7 +2152,7 @@ def MAX_U_RR : FormatRR<0x0B, 0x1B,
     "max.u", "$c, $a, $b"> { let n = 0; }
 
 // MFCR, page 3-226
-let hasSideEffects = 1, Uses = [PSW] in
+let hasSideEffects = 1, mayLoad = ?, mayStore = ? in
 def MFCR_RLC : FormatRLC<0x4D,
     (outs DR:$c), (ins uimm16:$const16),
     "mfcr", "$c, $const16"> { let a = 0; }
@@ -2668,7 +2668,7 @@ def MSUBS_U_RRR2_EEDD : FormatRRR2<0x23, 0xE8,
     "msubs.u", "$c, $d, $a, $b">;
 
 // MTCR, page 3-274
-let hasSideEffects = 1, Defs = [PSW] in
+let hasSideEffects = 1, mayLoad = ?, mayStore = ?, Defs = [PSW] in
 def MTCR_RLC : FormatRLC<0xCD,
     (outs), (ins uimm16:$const16, DR:$a),
     "mtcr", "$const16, $a"> { let c = 0; }
@@ -2861,9 +2861,11 @@ def NEZ_A_RR : FormatRR<0x01, 0x49,
     "nez.a", "$c, $a"> { let n = 0; let b = 0; }
 
 // NOP, page 3-295
+let hasSideEffects = 1, mayLoad = ?, mayStore = ? in
 def NOP_SR : FormatSR<0x00, 0x0,
     (outs), (ins),
     "nop", ""> { let a = 0; }
+let hasSideEffects = 1, mayLoad = ?, mayStore = ? in
 def NOP_SYS : FormatSYS<0x0D, 0x00,
     (outs), (ins),
     "nop", ""> { let a = 0; }
@@ -3034,7 +3036,7 @@ def QSEED_F_RR : FormatRR<0x4B, 0x19,
     "qseed.f", "$c, $a"> { let n = 1; let b = 0; }
 
 // RESTORE, page 3-316
-let hasSideEffects = 1 in
+let hasSideEffects = 1, mayLoad = ?, mayStore = ? in
 def RESTORE_SYS : FormatSYS<0x0D, 0x0E,
     (outs), (ins DR:$a),
     "restore", "$a">;
@@ -3787,7 +3789,7 @@ def UTOF_RR : FormatRR<0x4B, 0x16,
     "utof", "$c, $a"> { let n = 1; let b = 0; }
 
 // WAIT, page 3-392
-let hasSideEffects = 1 in
+let hasSideEffects = 1, mayLoad = ?, mayStore = ? in
 def WAIT_SYS : FormatSYS<0x0D, 0x16,
     (outs), (ins),
     "wait", ""> { let a = 0; }
