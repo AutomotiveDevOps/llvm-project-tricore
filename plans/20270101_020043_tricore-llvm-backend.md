@@ -118,12 +118,21 @@ GCC 11.3.1 from `reference/`, built out of tree, is the black-box oracle. Where 
 
 ## Build
 
-Release with assertions, `ccache` in front of `distcc`. `10.0.0.59` compiles correctly with the matching GCC 15.2 and clang 21.1.8. `10.0.0.20` is excluded: clang jobs fail and its GCC rejects the GCC 15 headers. Single object files are built to lint each edit; full builds only at milestones.
+`llvm/utils/TriCore/build.py` configures, builds and checks single files.
+
+| Subject | Rule |
+|---|---|
+| Configuration | Release with assertions, in `build/llvm`. Without precompiled headers, which `distcc` cannot send. |
+| Compiler | clang 21 for a new build folder. The hosts give the same code with it, while their GCC 15 packages differ. An existing folder keeps its compiler. |
+| Hosts | `ccache` in front of `distcc`. Each run tests each host with a small C++ file and leaves out a host that fails. |
+| Local jobs | A quarter of the CPUs compile here, because this computer preprocesses for all hosts. |
+| Each edit | `build.py lint FILE` compiles one object on this computer, because clang gives false warnings for the preprocessed source that `distcc` sends. It reports warnings as failures and checks the format of the changed lines. |
+| Milestones | `build.py build` |
 
 ## TODO
 
 - [x] Save this plan to `plans/` and commit it
-- [ ] Build script: ccache, distcc, single-object lint
+- [x] Build script: ccache, distcc, single-object lint
 - [x] Build GNU binutils as the external oracle (gas, objdump, readelf from the 11.3.0 tree; no linker or GCC yet)
 - [x] Triple `tricore`, ELF machine, relocations, `e_flags` (EABI v2.3 values)
 - [x] `e_flags` value for TC1.6.2: EABI v2.9 lists EF_TRICORE_V1_6_2 as 0x00100000, and GNU emits the same (TC-ELF-002)
