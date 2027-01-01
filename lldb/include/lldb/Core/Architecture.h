@@ -141,6 +141,13 @@ public:
     return false;
   }
 
+  /// Return the address of the memory that holds the registers of the caller of
+  /// the frame with these registers, if a call saves them outside the stack.
+  virtual lldb::addr_t GetRegisterSaveArea(Process &process,
+                                           RegisterContext &reg_context) const {
+    return LLDB_INVALID_ADDRESS;
+  }
+
   /// Return an UnwindPlan that allows architecture-defined rules for finding
   /// saved registers, given a particular set of register values.
   virtual lldb::UnwindPlanSP GetArchitectureUnwindPlan(

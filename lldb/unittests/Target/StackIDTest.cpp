@@ -85,6 +85,22 @@ TEST_F(StackIDTest, TailCallDepthOrdersFramesSharingACFA) {
   EXPECT_FALSE(caller.IsYoungerThan(outer_tail_caller, process));
 }
 
+TEST_F(StackIDTest, RegisterSaveAreaSeparatesFramesSharingACFA) {
+  StackID first(0x1000, 0x7f00, nullptr, nullptr);
+  first.SetRegisterSaveArea(0x100);
+  StackID second = first;
+  EXPECT_EQ(first, second);
+  second.SetRegisterSaveArea(0x140);
+  EXPECT_NE(first, second);
+  // The addresses of the areas do not order the frames.
+  EXPECT_FALSE(first.IsYoungerThan(second, *m_process_sp));
+  EXPECT_FALSE(second.IsYoungerThan(first, *m_process_sp));
+  // The CFA still does.
+  StackID caller(0x1000, 0x7f10, nullptr, nullptr);
+  caller.SetRegisterSaveArea(0x80);
+  EXPECT_TRUE(first.IsYoungerThan(caller, *m_process_sp));
+}
+
 TEST_F(StackIDTest, ProcessOrdersCFAs) {
   StackID younger(0x1000, 0x7f00, nullptr, nullptr);
   StackID older(0x1000, 0x7f10, nullptr, nullptr);

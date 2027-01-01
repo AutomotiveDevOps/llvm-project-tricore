@@ -9,6 +9,7 @@
 #include "lldb/Target/StackFrameList.h"
 #include "lldb/Breakpoint/Breakpoint.h"
 #include "lldb/Breakpoint/BreakpointLocation.h"
+#include "lldb/Core/Architecture.h"
 #include "lldb/Core/Debugger.h"
 #include "lldb/Core/SourceManager.h"
 #include "lldb/Host/StreamFile.h"
@@ -441,6 +442,8 @@ void StackFrameList::SynthesizeTailCallFrames(StackFrame &next_frame) {
         cfa_is_valid, pc, StackFrame::Kind::Regular, artificial,
         behaves_like_zeroth_frame, &sc);
     synth_frame->m_id.SetTailCallDepth(++tail_call_depth);
+    synth_frame->m_id.SetRegisterSaveArea(
+        prev_frame.m_id.GetRegisterSaveArea());
     synth_frame->m_frame_list_id = GetIdentifier();
     m_frames.push_back(synth_frame);
     LLDB_LOG(log, "Pushed frame {0} at {1:x}", callee->GetDisplayName(), pc);
@@ -449,6 +452,17 @@ void StackFrameList::SynthesizeTailCallFrames(StackFrame &next_frame) {
   // If any frames were created, adjust next_frame's index.
   if (!path.empty())
     next_frame.SetFrameIndex(m_frames.size());
+}
+
+void StackFrameList::SetRegisterSaveArea(StackFrame &frame) {
+  ProcessSP process_sp = m_thread.GetProcess();
+  Architecture *arch =
+      process_sp ? process_sp->GetTarget().GetArchitecturePlugin() : nullptr;
+  if (!arch)
+    return;
+  if (RegisterContextSP reg_ctx_sp = frame.GetRegisterContext())
+    frame.m_id.SetRegisterSaveArea(
+        arch->GetRegisterSaveArea(*process_sp, *reg_ctx_sp));
 }
 
 uint32_t StackFrameList::SynthesizeInlineFrames(StackFrameSP frame_sp,
@@ -476,6 +490,8 @@ uint32_t StackFrameList::SynthesizeInlineFrames(StackFrameSP frame_sp,
         frame_sp->GetRegisterContextSP(), cfa, next_frame_address,
         behaves_like_zeroth_frame, &next_frame_sc);
 
+    inline_frame_sp->m_id.SetRegisterSaveArea(
+        frame_sp->m_id.GetRegisterSaveArea());
     inline_frame_sp->m_frame_list_id = GetIdentifier();
     m_frames.push_back(inline_frame_sp);
     unwind_sc = next_frame_sc;
@@ -592,6 +608,7 @@ bool StackFrameList::FetchFramesUpTo(uint32_t end_idx,
           unwind_frame_sp = std::make_shared<StackFrame>(
               m_thread.shared_from_this(), m_frames.size(), idx, reg_ctx_sp,
               cfa, pc, behaves_like_zeroth_frame, nullptr);
+          SetRegisterSaveArea(*unwind_frame_sp);
           unwind_frame_sp->m_frame_list_id = GetIdentifier();
           m_frames.push_back(unwind_frame_sp);
         }
@@ -623,6 +640,7 @@ bool StackFrameList::FetchFramesUpTo(uint32_t end_idx,
           m_thread.shared_from_this(), m_frames.size(), idx, cfa, cfa_is_valid,
           pc, StackFrame::Kind::Regular, false, behaves_like_zeroth_frame,
           nullptr);
+      SetRegisterSaveArea(*unwind_frame_sp);
 
       // Create synthetic tail call frames between the previous frame and the
       // newly-found frame. The new frame's index may change after this call,

@@ -58,6 +58,9 @@ bool lldb_private::operator==(const StackID &lhs, const StackID &rhs) {
   if (lhs.GetTailCallDepth() != rhs.GetTailCallDepth())
     return false;
 
+  if (lhs.GetRegisterSaveArea() != rhs.GetRegisterSaveArea())
+    return false;
+
   SymbolContextScope *lhs_scope = lhs.GetSymbolContextScope();
   SymbolContextScope *rhs_scope = rhs.GetSymbolContextScope();
 
@@ -103,6 +106,10 @@ bool StackID::IsYoungerThan(const StackID &other, Process &process) const {
   // Tail call frames share the CFA of the younger frames that replaced them.
   if (m_tail_call_depth != other.m_tail_call_depth)
     return m_tail_call_depth < other.m_tail_call_depth;
+
+  // The order of different save areas in memory says nothing about their age.
+  if (m_register_save_area != other.m_register_save_area)
+    return false;
 
   SymbolContextScope *lhs_scope = GetSymbolContextScope();
   SymbolContextScope *rhs_scope = other.GetSymbolContextScope();

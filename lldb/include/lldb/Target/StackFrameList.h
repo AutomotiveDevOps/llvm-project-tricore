@@ -293,6 +293,10 @@ private:
   void FetchOnlyConcreteFramesUpTo(uint32_t end_idx);
   void SynthesizeTailCallFrames(StackFrame &next_frame);
 
+  /// Complete the ID of a frame of an architecture that does not save registers
+  /// on the stack.
+  void SetRegisterSaveArea(StackFrame &frame);
+
   /// Synthesize inline frames for \p frame_sp by walking the inlined
   /// scope chain via GetParentOfInlinedScope and appending frames to the
   /// list. Returns the number of inline frames created.

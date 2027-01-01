@@ -45,11 +45,16 @@ public:
 
   void SetTailCallDepth(uint32_t depth) { m_tail_call_depth = depth; }
 
+  lldb::addr_t GetRegisterSaveArea() const { return m_register_save_area; }
+
+  void SetRegisterSaveArea(lldb::addr_t addr) { m_register_save_area = addr; }
+
   void Clear() {
     m_pc = LLDB_INVALID_ADDRESS;
     m_cfa = LLDB_INVALID_ADDRESS;
     m_symbol_scope = nullptr;
     m_tail_call_depth = 0;
+    m_register_save_area = LLDB_INVALID_ADDRESS;
   }
 
   bool IsValid() const {
@@ -94,6 +99,11 @@ protected:
   /// that replaced it, its position in the chain of tail calls after that
   /// frame (1, 2, ...). 0 for every other frame.
   uint32_t m_tail_call_depth = 0;
+
+  /// The memory that holds the caller's registers, for architectures that do
+  /// not save them on the stack. It tells frames with the same CFA apart. See
+  /// Architecture::GetRegisterSaveArea().
+  lldb::addr_t m_register_save_area = LLDB_INVALID_ADDRESS;
 };
 
 bool operator==(const StackID &lhs, const StackID &rhs);
