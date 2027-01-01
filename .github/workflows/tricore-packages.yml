@@ -1,0 +1,190 @@
+name: TriCore toolchain packages
+
+# Runs "make deb" on each Ubuntu release and "make win" under MSYS2, installs
+# each package on a system without the build tools, and keeps it as an
+# artifact of the run.
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+    paths: &sources
+      - 'clang/**'
+      - 'cmake/**'
+      - 'lld/**'
+      - 'llvm/**'
+      - 'packaging/**'
+      - 'third-party/**'
+      - 'Makefile'
+      - '.github/workflows/tricore-packages.yml'
+  pull_request:
+    branches:
+      - main
+    paths: *sources
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CCACHE_MAXSIZE: 2G
+
+jobs:
+  deb:
+    name: make deb (Ubuntu ${{ matrix.ubuntu }})
+    runs-on: ubuntu-${{ matrix.ubuntu }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        ubuntu: ['24.04', '26.04']
+    env:
+      CCACHE_DIR: ${{ github.workspace }}/build-ccache
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The package name has the tag of the commit, which a shallow checkout
+      # of a branch does not fetch.
+      - name: Fetch the tags
+        run: git fetch --depth 1 origin 'refs/tags/*:refs/tags/*'
+
+      # The runner image has a new enough CMake; that of Ubuntu 24.04 is not.
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential ninja-build zlib1g-dev ccache
+
+      - name: Test the package names
+        run: make package-test
+
+      - name: Restore the ccache
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: build-ccache
+          key: tricore-deb-${{ matrix.ubuntu }}-${{ github.sha }}
+          restore-keys: tricore-deb-${{ matrix.ubuntu }}-
+
+      - name: Build the package
+        run: make deb
+
+      - name: Check the filename
+        run: |
+          ls -l build-dist
+          ls build-dist | grep -Ex 'llvm-tricore-ubuntu${{ matrix.ubuntu }}(-.+)?~git[0-9]{8}\.[0-9a-f]{12}\.deb'
+
+      - name: Install the package on a base Ubuntu ${{ matrix.ubuntu }}
+        run: |
+          docker run --rm -i -v "$PWD/build-dist:/dist:ro" ubuntu:${{ matrix.ubuntu }} bash -eux <<'EOF'
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get update
+          apt-get install -y --no-install-recommends /dist/*.deb </dev/null
+          cd /opt/tricore_toolchain/bin
+          ./clang --version
+          ./ld.lld --version
+          echo 'int f(int x) { return x + 1; }' > /tmp/f.c
+          ./clang -O2 -c /tmp/f.c -o /tmp/f.o
+          ./llvm-objdump -d /tmp/f.o | grep '<f>:'
+          EOF
+
+      - name: Keep the package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: llvm-tricore-ubuntu${{ matrix.ubuntu }}
+          path: build-dist/*.deb
+          if-no-files-found: error
+
+  win:
+    name: make win (Windows x64)
+    runs-on: windows-2025
+    timeout-minutes: 360
+    defaults:
+      run:
+        shell: msys2 {0}
+    env:
+      CCACHE_DIR: D:/ccache
+      # A short path: object files deep in the tree would exceed MAX_PATH.
+      WIN_BUILD: D:/b
+    steps:
+      # With CRLF conversion the Git of MSYS2 would see every file as changed
+      # and the package would be named .dirty.
+      - name: Configure Git
+        shell: pwsh
+        run: |
+          git config --global core.autocrlf false
+          git config --global core.longpaths true
+
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up MSYS2
+        uses: msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e # v2
+        with:
+          msystem: CLANG64
+          update: true
+          install: >-
+            git
+            make
+            mingw-w64-clang-x86_64-ccache
+            mingw-w64-clang-x86_64-clang
+            mingw-w64-clang-x86_64-cmake
+            mingw-w64-clang-x86_64-lld
+            mingw-w64-clang-x86_64-ninja
+            mingw-w64-clang-x86_64-nsis
+            mingw-w64-clang-x86_64-python
+
+      # The Git of MSYS2 has its own home directory and settings.
+      - name: Fetch the tags
+        run: |
+          git config --global --add safe.directory '*'
+          git fetch --depth 1 origin 'refs/tags/*:refs/tags/*'
+
+      - name: Restore the ccache
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: D:\ccache
+          key: tricore-win-${{ github.sha }}
+          restore-keys: tricore-win-
+
+      - name: Build the package
+        run: make win
+
+      - name: Check the filename
+        run: |
+          ls -l build-dist
+          ls build-dist | grep -Ex 'llvm-tricore-windows-x64(-.+)?~git[0-9]{8}\.[0-9a-f]{12}\.exe'
+
+      # PATH has only Windows itself, so a tool that needs an MSYS2 DLL fails.
+      - name: Expand the archive and run the tools
+        shell: pwsh
+        run: |
+          $exe = (Get-Item build-dist\*.exe).FullName
+          $p = Start-Process $exe -ArgumentList /S -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "the archive exited with $($p.ExitCode)" }
+          $env:PATH = "$env:SystemRoot\System32"
+          $PSNativeCommandUseErrorActionPreference = $true
+          Set-Location C:\tricore_toolchain\bin
+          .\clang.exe --version
+          .\ld.lld.exe --version
+          Set-Content $env:RUNNER_TEMP\f.c 'int f(int x) { return x + 1; }'
+          .\clang.exe -O2 -c $env:RUNNER_TEMP\f.c -o $env:RUNNER_TEMP\f.o
+          $asm = .\llvm-objdump.exe -d $env:RUNNER_TEMP\f.o | Out-String
+          $asm
+          if ($asm -notmatch '<f>:') { throw 'no code for f in the object file' }
+
+      - name: Keep the package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: llvm-tricore-windows-x64
+          path: build-dist/*.exe
+          if-no-files-found: error
