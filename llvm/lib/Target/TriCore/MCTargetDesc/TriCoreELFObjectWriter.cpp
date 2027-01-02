@@ -12,6 +12,8 @@
 #include "llvm/MC/MCContext.h"
 #include "llvm/MC/MCELFObjectWriter.h"
 #include "llvm/MC/MCFixup.h"
+#include "llvm/MC/MCSectionELF.h"
+#include "llvm/MC/MCValue.h"
 
 using namespace llvm;
 
@@ -26,6 +28,8 @@ public:
 protected:
   unsigned getRelocType(const MCFixup &Fixup, const MCValue &Target,
                         bool IsPCRel) const override;
+  bool needsRelocateWithSymbol(const MCValue &Target,
+                               unsigned Type) const override;
 };
 
 } // namespace
@@ -58,6 +62,21 @@ unsigned TriCoreELFObjectWriter::getRelocType(const MCFixup &Fixup,
   }
   reportError(Fixup.getLoc(), "the EABI has no relocation for this operand");
   return ELF::R_TRICORE_NONE;
+}
+
+// GNU ld merges the strings of a section, but it does not correct the addend of
+// these relocations when they use the symbol of the section.
+//
+// Reference: plans/20270101_214109_tricore-firmware-fixes.md, "Fixes";
+// TC-ELF-004.
+bool TriCoreELFObjectWriter::needsRelocateWithSymbol(const MCValue &Target,
+                                                     unsigned Type) const {
+  const MCSymbol *Symbol = Target.getAddSym();
+  if (!Symbol || !Symbol->isInSection())
+    return false;
+  unsigned Flags =
+      static_cast<const MCSectionELF &>(Symbol->getSection()).getFlags();
+  return (Flags & ELF::SHF_MERGE) && (Flags & ELF::SHF_ALLOC);
 }
 
 std::unique_ptr<MCObjectTargetWriter>
