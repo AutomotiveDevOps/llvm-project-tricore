@@ -52,5 +52,21 @@ The request was "Fix the LLVM backend", so these answers are assumptions.
 - [x] Section pragma
 - [x] Symbols of merged strings
 - [x] Pointers in address registers
-- [ ] Regression tests, differential tests and handler tests
-- [ ] Firmware examples without the workarounds, compared with GCC 13.4.1
+- [x] Regression tests, differential tests and handler tests
+- [x] Firmware examples without the workarounds, compared with GCC 13.4.1
+
+## Results
+
+Instructions per simulated second on tricore-sim, all cores. The simulator has no timing model, so this is not the execution time of a chip.
+
+| Example for TC375 | GCC 13.4.1 | Clang before | Clang after | After compared with GCC |
+|---|---|---|---|---|
+| LED_Blink_XCP | 207,900 | 202,000 | 196,800 | -5.3 % |
+| Full_Board_Demo | 220,800 | 203,400 | 197,600 | -10.5 % |
+| SwitchPwmXCP_FreeRTOS | 638,400 | 724,500 | 615,600 | -3.6 % |
+
+MOV.A instructions in the programs: 478 to 86, 725 to 125 and 762 to 91. GCC has 129, 172 and 144.
+
+The examples use the original section pragmas and the unchanged objects of Clang. Only inline assembly of iLLD with 64-bit operands, and `$pcxi` in the FreeRTOS port, are still adapted. All simulator and XCP tests of the three examples pass.
+
+Execution tests without a failure: 659 integer programs, 329 float programs, 76 handler programs and 240 DSP builtins.
