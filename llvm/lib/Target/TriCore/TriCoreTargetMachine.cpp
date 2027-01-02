@@ -31,6 +31,7 @@ using namespace llvm;
 extern "C" LLVM_EXTERNAL_VISIBILITY void LLVMInitializeTriCoreTarget() {
   RegisterTargetMachine<TriCoreTargetMachine> X(getTheTriCoreTarget());
   PassRegistry &PR = *PassRegistry::getPassRegistry();
+  initializeTriCoreAddressRegistersPass(PR);
   initializeTriCoreAsmPrinterPass(PR);
   initializeTriCoreDAGToDAGISelLegacyPass(PR);
 }
@@ -117,6 +118,11 @@ public:
   bool addInstSelector() override {
     addPass(createTriCoreISelDag(getTM<TriCoreTargetMachine>(), getOptLevel()));
     return false;
+  }
+  // Before the generic passes, so that they remove what this one leaves over.
+  void addMachineSSAOptimization() override {
+    addPass(createTriCoreAddressRegistersPass());
+    TargetPassConfig::addMachineSSAOptimization();
   }
   // Conditional branches reach 32 KiB.
   void addPreEmitPass() override { addPass(&BranchRelaxationPassID); }

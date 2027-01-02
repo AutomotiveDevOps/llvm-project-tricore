@@ -216,6 +216,9 @@ static void shorten(MCInst &Inst) {
         Inst.getOperand(Inst.getOperand(1).isReg() ? 2 : 1);
     if (Inst.getOpcode() == LEA_BOL && IsImm(2) && !Imm(2))
       return Replace(MOV_AA_SRR, {0, 1});
+    if (Inst.getOpcode() == LEA_BOL && IsImm(2) && Reg(0) == Reg(1) &&
+        isInt<4>(Imm(2)))
+      return Replace(ADD_A_SRC, {0, 1, 2});
     if (Offset.isImm() && isInt<10>(Offset.getImm()))
       Inst.setOpcode(Opcode);
     return;

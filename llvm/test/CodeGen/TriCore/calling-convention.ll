@@ -67,8 +67,7 @@ define ptr @return_pointer(ptr %a, ptr %b) {
 }
 
 ; CHECK-LABEL: stack_pointer_argument:
-; CHECK: ld.w %d0, [%sp]
-; CHECK-NEXT: mov.a %a2, %d0
+; CHECK: ld.a %a2, [%sp]
 ; CHECK-NEXT: ld.w %d2, [%a2]
 ; CHECK-NEXT: ret
 define i32 @stack_pointer_argument(ptr %a, ptr %b, ptr %c, ptr %d, ptr %e) {
@@ -138,8 +137,7 @@ define void @call_variadic(ptr %p) {
 ; CHECK: sub.a %sp, 8
 ; CHECK-NEXT: .cfi_def_cfa_offset 8
 ; CHECK-NEXT: lea %a2, [%sp]12
-; CHECK-NEXT: mov.d %d0, %a2
-; CHECK-NEXT: st.w [%sp]4, %d0
+; CHECK-NEXT: st.a [%sp]4, %a2
 ; CHECK-NEXT: ld.w %d2, [%sp]8
 ; CHECK-NEXT: ret
 define i32 @read_variadic(i32 %n, ...) {

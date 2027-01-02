@@ -6,16 +6,14 @@
 
 ; CHECK-LABEL: loop:
 ; CHECK: mov %d2, 0
-; CHECK-NEXT: jlez %d4, .LBB{{[0-9]+}}_3
-; CHECK: mov.d %d0, %a4
-; CHECK-NEXT: .LBB{{[0-9]+}}_2:
-; CHECK: mov.a %a2, %d0
-; CHECK-NEXT: ld.w %d1, [%a2]
-; CHECK-NEXT: add %d2, %d1
-; CHECK-NEXT: add %d0, 4
+; CHECK-NEXT: jlez %d4, .LBB{{[0-9]+}}_2
+; CHECK-NEXT: .LBB{{[0-9]+}}_1:
+; CHECK: ld.w %d0, [%a4]
+; CHECK-NEXT: add %d2, %d0
+; CHECK-NEXT: add.a %a4, 4
 ; CHECK-NEXT: add %d4, -1
-; CHECK-NEXT: jnz %d4, .LBB{{[0-9]+}}_2
-; CHECK-NEXT: .LBB{{[0-9]+}}_3:
+; CHECK-NEXT: jnz %d4, .LBB{{[0-9]+}}_1
+; CHECK-NEXT: .LBB{{[0-9]+}}_2:
 ; CHECK-NEXT: ret
 define i32 @loop(ptr %p, i32 %n) {
 entry:
@@ -56,8 +54,7 @@ y: ret void
 ; CHECK: movh.a %a2, hi:.LJTI{{[0-9]+}}_0
 ; CHECK-NEXT: lea %a2, [%a2]lo:.LJTI{{[0-9]+}}_0
 ; CHECK-NEXT: addsc.a %a2, %a2, %d4, 2
-; CHECK-NEXT: ld.w %d0, [%a2]
-; CHECK-NEXT: mov.a %a2, %d0
+; CHECK-NEXT: ld.a %a2, [%a2]
 ; CHECK-NEXT: ji %a2
 ; CHECK-NEXT: .LBB{{[0-9]+}}_2:
 ; CHECK-NEXT: mov %d2, 11

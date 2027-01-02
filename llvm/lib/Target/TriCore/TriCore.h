@@ -23,10 +23,14 @@ class TriCoreTargetMachine;
 FunctionPass *createTriCoreISelDag(TriCoreTargetMachine &TM,
                                    CodeGenOptLevel OptLevel);
 
+/// Move pointers from data registers to address registers.
+FunctionPass *createTriCoreAddressRegistersPass();
+
 /// Translate \p MI to the instruction that is emitted for it.
 void lowerTriCoreInstruction(const MachineInstr &MI, MCInst &Out,
                              AsmPrinter &AP);
 
+void initializeTriCoreAddressRegistersPass(PassRegistry &);
 void initializeTriCoreAsmPrinterPass(PassRegistry &);
 void initializeTriCoreDAGToDAGISelLegacyPass(PassRegistry &);
 

@@ -51,6 +51,6 @@ The request was "Fix the LLVM backend", so these answers are assumptions.
 - [x] Volatile bit-fields and volatile words with an alignment of 2
 - [x] Section pragma
 - [x] Symbols of merged strings
-- [ ] Pointers in address registers
+- [x] Pointers in address registers
 - [ ] Regression tests, differential tests and handler tests
 - [ ] Firmware examples without the workarounds, compared with GCC 13.4.1

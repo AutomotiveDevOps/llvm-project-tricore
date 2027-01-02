@@ -49,8 +49,8 @@ define void @large() {
 ; CHECK-NEXT: andn %d0, %d0, 7
 ; CHECK-NEXT: mov.d %d1, %sp
 ; CHECK-NEXT: sub %d0, %d1, %d0
-; CHECK-NEXT: mov.a %sp, %d0
 ; CHECK-NEXT: mov.a %a4, %d0
+; CHECK-NEXT: mov.aa %sp, %a4
 ; CHECK-NEXT: call use
 ; CHECK-NEXT: ret
 define void @dynamic(i32 %n) {
@@ -89,8 +89,8 @@ define void @realigned() {
 ; CHECK-NEXT: andn %d0, %d0, 7
 ; CHECK-NEXT: mov.d %d1, %sp
 ; CHECK-NEXT: sub %d0, %d1, %d0
-; CHECK-NEXT: mov.a %sp, %d0
 ; CHECK-NEXT: mov.a %a4, %d0
+; CHECK-NEXT: mov.aa %sp, %a4
 ; CHECK-NEXT: call use
 ; CHECK-NEXT: mov.aa %a4, %a13
 ; CHECK-NEXT: call use
@@ -130,8 +130,7 @@ define i32 @far_slot() {
 ; CHECK-LABEL: frame_address:
 ; CHECK: mov.aa %a14, %sp
 ; CHECK-NEXT: .cfi_def_cfa_register %a14
-; CHECK-NEXT: mov.d %d0, %a14
-; CHECK-NEXT: mov.a %a2, %d0
+; CHECK-NEXT: mov.aa %a2, %a14
 ; CHECK-NEXT: ret
 define ptr @frame_address() {
   %r = call ptr @llvm.frameaddress.p0(i32 0)

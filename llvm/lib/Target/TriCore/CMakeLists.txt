@@ -15,6 +15,7 @@ llvm_tablegen(TriCoreGenSubtargetInfo.inc -gen-subtarget)
 add_public_tablegen_target(TriCoreCommonTableGen)
 
 add_llvm_target(TriCoreCodeGen
+  TriCoreAddressRegisters.cpp
   TriCoreAsmPrinter.cpp
   TriCoreFrameLowering.cpp
   TriCoreISelDAGToDAG.cpp
