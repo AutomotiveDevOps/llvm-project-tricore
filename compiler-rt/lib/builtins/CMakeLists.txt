@@ -1059,6 +1059,12 @@ set(spirv64_SOURCES ${GENERIC_SOURCES})
 # cache yet, and a link error is better than a __clear_cache that traps.
 set(tricore_SOURCES ${GENERIC_SOURCES})
 list(REMOVE_ITEM tricore_SOURCES clear_cache.c gcc_personality_v0.c)
+# Plans: 15@plans/20270101_225930_fast-64-bit-division.md
+list(APPEND tricore_SOURCES
+  tricore/udivdi3.c
+  tricore/udivmoddi4.c
+  tricore/umoddi3.c
+)
 
 set(s390x_SOURCES
   ${GENERIC_SOURCES}
