@@ -22,6 +22,7 @@ add_llvm_target(TriCoreCodeGen
   TriCoreISelDAGToDAG.cpp
   TriCoreISelLowering.cpp
   TriCoreInstrInfo.cpp
+  TriCoreLoopCounters.cpp
   TriCoreMCInstLower.cpp
   TriCoreRegisterInfo.cpp
   TriCoreSelectionDAGInfo.cpp
@@ -29,6 +30,7 @@ add_llvm_target(TriCoreCodeGen
   TriCoreTargetMachine.cpp
 
   LINK_COMPONENTS
+  Analysis
   AsmPrinter
   CodeGen
   CodeGenTypes

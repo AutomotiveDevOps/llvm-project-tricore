@@ -25,6 +25,7 @@ FunctionPass *createTriCoreISelDag(TriCoreTargetMachine &TM,
 
 /// Move pointers from data registers to address registers.
 FunctionPass *createTriCoreAddressRegistersPass();
+FunctionPass *createTriCoreLoopCountersPass();
 
 /// Translate \p MI to the instruction that is emitted for it.
 void lowerTriCoreInstruction(const MachineInstr &MI, MCInst &Out,
@@ -33,6 +34,7 @@ void lowerTriCoreInstruction(const MachineInstr &MI, MCInst &Out,
 void initializeTriCoreAddressRegistersPass(PassRegistry &);
 void initializeTriCoreAsmPrinterPass(PassRegistry &);
 void initializeTriCoreDAGToDAGISelLegacyPass(PassRegistry &);
+void initializeTriCoreLoopCountersPass(PassRegistry &);
 
 namespace TriCoreII {
 /// Target flags of a symbol operand.

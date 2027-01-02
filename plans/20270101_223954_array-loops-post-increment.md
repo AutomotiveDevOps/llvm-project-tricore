@@ -14,7 +14,11 @@ Selection: loads and stores of 8, 16 and 32 bits have a legal post-increment for
 
 Cost model: a new `TriCoreTargetTransformInfo` tells the optimizer to prefer post-increment addressing, and how many registers there are. Unrolling is limited if measurements show that the cost model alone does not prevent the spills.
 
-Address registers: the pass that selects address registers knows that the updated pointer is an address.
+Address registers: no change was needed. The pass that selects address registers already treats the updated pointer as an address.
+
+Elements at a constant distance: in `a[i][3] + a[i][9]`, each access had its own symbol address, `a+12` and `a+36`. The offset moves from the symbol to the access, so that all elements share one address. ADDSC.A takes the address as its base, which saves two copies between register files.
+
+Loop counters: a late pass joins a decrement or increment by one and the following conditional jump to JNED or JNEI.
 
 ## Questions and assumed answers
 
@@ -38,8 +42,8 @@ The request was "Fix the array loops", so these answers are assumptions.
 ## TODO
 
 - [x] Save and commit this plan
-- [ ] Post-increment loads and stores, with tests
-- [ ] Cost model for loops, with tests
+- [x] Post-increment loads and stores, with tests
+- [x] Cost model for loops, with tests
 - [ ] Documentation
 - [ ] Compiler tests, execution tests, firmware examples and benchmark
 

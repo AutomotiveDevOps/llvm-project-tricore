@@ -52,6 +52,7 @@ private:
   bool selectInsert(SDNode *N);
   void selectMAC64(SDNode *N, unsigned Opcode);
   void selectConstantFP(SDNode *N);
+  void selectPostIncrement(SDNode *N);
   void selectAtomic(SDNode *N, unsigned Opcode, SDValue Value, SDValue Other);
   SDValue getPair(SDValue Even, SDValue Odd, const SDLoc &DL);
 
@@ -111,7 +112,13 @@ SDValue TriCoreDAGToDAGISel::selectBase(SDValue N) {
   SDValue Base = N.getOperand(0), Index = N.getOperand(1);
   if (Base.getOpcode() == TriCoreISD::LO || Index.getOpcode() == TriCoreISD::LO)
     return N;
-  if (GetScale(Base))
+  // The address of a symbol is a base. A value that is shifted is an index.
+  auto IsSymbol = [](SDValue V) {
+    return V.getOpcode() == ISD::ADD &&
+           V.getOperand(1).getOpcode() == TriCoreISD::LO;
+  };
+  if (GetScale(Base) ||
+      (IsSymbol(Index) && !IsSymbol(Base) && !GetScale(Index)))
     std::swap(Base, Index);
   unsigned Scale = GetScale(Index);
   if (Scale)
@@ -327,6 +334,47 @@ void TriCoreDAGToDAGISel::selectMAC64(SDNode *N, unsigned Opcode) {
   CurDAG->RemoveDeadNode(N);
 }
 
+// A load or store that also advances the pointer.
+//
+// Plans: 13@plans/20270101_223954_array-loops-post-increment.md
+void TriCoreDAGToDAGISel::selectPostIncrement(SDNode *N) {
+  SDLoc DL(N);
+  auto *Access = cast<LSBaseSDNode>(N);
+  assert(Access->getAddressingMode() == ISD::POST_INC &&
+         "no other indexed mode is legal");
+  auto *Load = dyn_cast<LoadSDNode>(N);
+  bool IsSigned = Load && Load->getExtensionType() == ISD::SEXTLOAD;
+  unsigned Opcode;
+  switch (Access->getMemoryVT().getStoreSize()) {
+  case 1:
+    Opcode = !Load      ? TriCore::ST_B_BO_POST
+             : IsSigned ? TriCore::LD_B_BO_POST
+                        : TriCore::LD_BU_BO_POST;
+    break;
+  case 2:
+    Opcode = !Load      ? TriCore::ST_H_BO_POST
+             : IsSigned ? TriCore::LD_H_BO_POST
+                        : TriCore::LD_HU_BO_POST;
+    break;
+  case 4:
+    Opcode = Load ? TriCore::LD_W_BO_POST : TriCore::ST_W_BO_POST;
+    break;
+  default:
+    llvm_unreachable("unexpected size of an indexed access");
+  }
+  SmallVector<SDValue, 4> Ops = {
+      Access->getBasePtr(),
+      getImm(cast<ConstantSDNode>(Access->getOffset())->getSExtValue(), DL)};
+  if (!Load)
+    Ops.push_back(cast<StoreSDNode>(N)->getValue());
+  Ops.push_back(Access->getChain());
+  // The results are in the same order: the value, the pointer, the chain.
+  MachineSDNode *Result =
+      CurDAG->getMachineNode(Opcode, DL, N->getVTList(), Ops);
+  CurDAG->setNodeMemRefs(Result, {Access->getMemOperand()});
+  ReplaceNode(N, Result);
+}
+
 // A floating-point constant is the integer with the same bits.
 void TriCoreDAGToDAGISel::selectConstantFP(SDNode *N) {
   SDLoc DL(N);
@@ -402,6 +450,11 @@ void TriCoreDAGToDAGISel::Select(SDNode *N) {
   switch (N->getOpcode()) {
   case ISD::ConstantFP:
     return selectConstantFP(N);
+  case ISD::LOAD:
+  case ISD::STORE:
+    if (cast<LSBaseSDNode>(N)->isIndexed())
+      return selectPostIncrement(N);
+    break;
   case TriCoreISD::MADD64:
     return selectMAC64(N, TriCore::MADD_RRR2_EEDD);
   case TriCoreISD::MADDU64:

@@ -1,0 +1,90 @@
+# RUN: llc -mtriple=tricore -mcpu=tc162p -run-pass=tricore-loop-counters -verify-machineinstrs -o - %s | FileCheck %s
+#
+# Plans: 21@plans/20270101_223954_array-loops-post-increment.md
+
+---
+# The jump compares the value before the decrement.
+# CHECK-LABEL: name: down
+# CHECK: bb.1:
+# CHECK-NOT: ADD_RC
+# CHECK: $d2 = JNED_BRC $d2, 1, %bb.1
+name: down
+tracksRegLiveness: true
+body: |
+  bb.0:
+    liveins: $d2
+  bb.1:
+    liveins: $d2
+    $d2 = ADD_RC $d2, -1, implicit-def dead $psw
+    JNE_BRC $d2, 0, %bb.1
+  bb.2:
+    PseudoRET implicit $a11
+...
+---
+# CHECK-LABEL: name: up
+# CHECK: $d2 = JNEI_BRC $d2, 6, %bb.1
+name: up
+tracksRegLiveness: true
+body: |
+  bb.0:
+    liveins: $d2
+  bb.1:
+    liveins: $d2
+    $d2 = ADD_RC $d2, 1, implicit-def dead $psw
+    JNE_BRC $d2, 7, %bb.1
+  bb.2:
+    PseudoRET implicit $a11
+...
+---
+# 7 + 1 is no 4-bit constant.
+# CHECK-LABEL: name: constant_too_large
+# CHECK: ADD_RC
+# CHECK: JNE_BRC
+name: constant_too_large
+tracksRegLiveness: true
+body: |
+  bb.0:
+    liveins: $d2
+  bb.1:
+    liveins: $d2
+    $d2 = ADD_RC $d2, -1, implicit-def dead $psw
+    JNE_BRC $d2, 7, %bb.1
+  bb.2:
+    PseudoRET implicit $a11
+...
+---
+# Another instruction needs the new value, here through a register pair.
+# CHECK-LABEL: name: used
+# CHECK: ADD_RC
+# CHECK: JNE_BRC
+name: used
+tracksRegLiveness: true
+body: |
+  bb.0:
+    liveins: $d2, $d3, $a4
+  bb.1:
+    liveins: $d2, $d3, $a4
+    $d2 = ADD_RC $d2, -1, implicit-def dead $psw
+    ST_D_BO $a4, 0, $e2
+    JNE_BRC $d2, 0, %bb.1
+  bb.2:
+    PseudoRET implicit $a11
+...
+---
+# The status bits of the addition are used.
+# CHECK-LABEL: name: status
+# CHECK: ADD_RC
+# CHECK: JNE_BRC
+name: status
+tracksRegLiveness: true
+body: |
+  bb.0:
+    liveins: $d2
+  bb.1:
+    liveins: $d2
+    $d2 = ADD_RC $d2, -1, implicit-def $psw
+    JNE_BRC $d2, 0, %bb.1
+  bb.2:
+    liveins: $psw
+    PseudoRET implicit $a11, implicit $psw
+...

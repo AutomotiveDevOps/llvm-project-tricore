@@ -161,6 +161,43 @@ static bool shortenAccess(MCInst &Inst) {
   return true;
 }
 
+// A load or store that advances the pointer by its own size.
+//
+// Plans: 13@plans/20270101_223954_array-loops-post-increment.md
+static bool shortenPostIncrement(MCInst &Inst) {
+  using namespace TriCore;
+  unsigned Short, Size;
+  switch (Inst.getOpcode()) {
+  case LD_W_BO_POST:
+    std::tie(Short, Size) = std::pair(LD_W_SLR_POST, 4);
+    break;
+  case LD_H_BO_POST:
+    std::tie(Short, Size) = std::pair(LD_H_SLR_POST, 2);
+    break;
+  case LD_BU_BO_POST:
+    std::tie(Short, Size) = std::pair(LD_BU_SLR_POST, 1);
+    break;
+  case ST_W_BO_POST:
+    std::tie(Short, Size) = std::pair(ST_W_SSR_POST, 4);
+    break;
+  case ST_H_BO_POST:
+    std::tie(Short, Size) = std::pair(ST_H_SSR_POST, 2);
+    break;
+  case ST_B_BO_POST:
+    std::tie(Short, Size) = std::pair(ST_B_SSR_POST, 1);
+    break;
+  default:
+    return false;
+  }
+  // A load has the step last, and a store has the data behind it.
+  unsigned Step = Inst.getOperand(3).isImm() ? 3 : 2;
+  if (Inst.getOperand(Step).getImm() != Size)
+    return false;
+  Inst.erase(Inst.begin() + Step);
+  Inst.setOpcode(Short);
+  return true;
+}
+
 // The assembler takes the form with a 10-bit offset when the offset fits. It is
 // as long as the one with a 16-bit offset.
 static unsigned getShortOffsetForm(unsigned Opcode) {
@@ -209,7 +246,7 @@ static void shorten(MCInst &Inst) {
     return true;
   };
 
-  if (shortenAccess(Inst))
+  if (shortenAccess(Inst) || shortenPostIncrement(Inst))
     return;
   if (unsigned Opcode = getShortOffsetForm(Inst.getOpcode())) {
     const MCOperand &Offset =

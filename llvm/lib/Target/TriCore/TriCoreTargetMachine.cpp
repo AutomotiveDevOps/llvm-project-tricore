@@ -16,6 +16,7 @@
 #include "TargetInfo/TriCoreTargetInfo.h"
 #include "TriCore.h"
 #include "TriCoreMachineFunctionInfo.h"
+#include "TriCoreTargetTransformInfo.h"
 #include "llvm/CodeGen/Passes.h"
 #include "llvm/CodeGen/TargetLoweringObjectFileImpl.h"
 #include "llvm/CodeGen/TargetPassConfig.h"
@@ -34,6 +35,7 @@ extern "C" LLVM_EXTERNAL_VISIBILITY void LLVMInitializeTriCoreTarget() {
   initializeTriCoreAddressRegistersPass(PR);
   initializeTriCoreAsmPrinterPass(PR);
   initializeTriCoreDAGToDAGISelLegacyPass(PR);
+  initializeTriCoreLoopCountersPass(PR);
 }
 
 namespace {
@@ -104,6 +106,11 @@ MachineFunctionInfo *TriCoreTargetMachine::createMachineFunctionInfo(
       Allocator, F, STI);
 }
 
+TargetTransformInfo
+TriCoreTargetMachine::getTargetTransformInfo(const Function &F) const {
+  return TargetTransformInfo(std::make_unique<TriCoreTTIImpl>(this, F));
+}
+
 namespace {
 
 class TriCorePassConfig : public TargetPassConfig {
@@ -125,7 +132,13 @@ public:
     TargetPassConfig::addMachineSSAOptimization();
   }
   // Conditional branches reach 32 KiB.
-  void addPreEmitPass() override { addPass(&BranchRelaxationPassID); }
+  void addPreEmitPass() override {
+    addPass(&BranchRelaxationPassID);
+    // JNED and JNEI have no opposite, so branch relaxation must not see them.
+    // They reach as far as the jumps that they replace.
+    if (getOptLevel() != CodeGenOptLevel::None)
+      addPass(createTriCoreLoopCountersPass());
+  }
 };
 
 } // namespace

@@ -8,11 +8,9 @@
 ; CHECK: mov %d2, 0
 ; CHECK-NEXT: jlez %d4, .LBB{{[0-9]+}}_2
 ; CHECK-NEXT: .LBB{{[0-9]+}}_1:
-; CHECK: ld.w %d0, [%a4]
+; CHECK: ld.w %d0, [%a4+]
 ; CHECK-NEXT: add %d2, %d0
-; CHECK-NEXT: add.a %a4, 4
-; CHECK-NEXT: add %d4, -1
-; CHECK-NEXT: jnz %d4, .LBB{{[0-9]+}}_1
+; CHECK-NEXT: jned %d4, 1, .LBB{{[0-9]+}}_1
 ; CHECK-NEXT: .LBB{{[0-9]+}}_2:
 ; CHECK-NEXT: ret
 define i32 @loop(ptr %p, i32 %n) {

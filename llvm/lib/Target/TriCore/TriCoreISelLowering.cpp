@@ -99,6 +99,12 @@ TriCoreTargetLowering::TriCoreTargetLowering(const TargetMachine &TM,
   for (auto Ext : {ISD::EXTLOAD, ISD::ZEXTLOAD, ISD::SEXTLOAD})
     setLoadExtAction(Ext, MVT::i32, MVT::i1, Promote);
 
+  // The load or store also advances the pointer.
+  for (MVT VT : {MVT::i8, MVT::i16, MVT::i32, MVT::f32}) {
+    setIndexedLoadAction(ISD::POST_INC, VT, Legal);
+    setIndexedStoreAction(ISD::POST_INC, VT, Legal);
+  }
+
   // The DSP intrinsics, also with 64-bit operands.
   setOperationAction(ISD::INTRINSIC_WO_CHAIN, {MVT::Other, MVT::i64}, Custom);
 
@@ -475,6 +481,29 @@ static SDValue getAddress(SDValue Op, SelectionDAG &DAG) {
                      Part(TriCoreISD::LO, TriCoreII::MO_LO));
 }
 
+// The DAG combiner moves the offset of an array element into the symbol, which
+// gives every element an address of its own. If all uses add an index, the
+// accesses can contain the offset and share the address.
+//
+// Plans: 19@plans/20270101_223954_array-loops-post-increment.md
+static SDValue lowerGlobalAddress(SDValue Op, SelectionDAG &DAG) {
+  auto *G = cast<GlobalAddressSDNode>(Op);
+  if (!G->getOffset() || !isInt<16>(G->getOffset()) ||
+      !all_of(Op->users(), [&](SDNode *User) {
+        return User->getOpcode() == ISD::ADD &&
+               !isa<ConstantSDNode>(User->getOperand(1)) &&
+               all_of(User->users(), [&](SDNode *Access) {
+                 auto *Mem = dyn_cast<LSBaseSDNode>(Access);
+                 return Mem && Mem->getBasePtr().getNode() == User;
+               });
+      }))
+    return getAddress(Op, DAG);
+  SDLoc DL(Op);
+  SDValue Symbol = DAG.getGlobalAddress(G->getGlobal(), DL, MVT::i32);
+  return DAG.getNode(ISD::ADD, DL, MVT::i32, getAddress(Symbol, DAG),
+                     DAG.getSignedConstant(G->getOffset(), DL, MVT::i32));
+}
+
 static void reportUnsupported(SDValue Op, SelectionDAG &DAG, const char *Text) {
   DAG.getContext()->diagnose(
       DiagnosticInfoUnsupported(DAG.getMachineFunction().getFunction(), Text,
@@ -485,6 +514,7 @@ SDValue TriCoreTargetLowering::LowerOperation(SDValue Op,
                                               SelectionDAG &DAG) const {
   switch (Op.getOpcode()) {
   case ISD::GlobalAddress:
+    return lowerGlobalAddress(Op, DAG);
   case ISD::ExternalSymbol:
   case ISD::BlockAddress:
   case ISD::JumpTable:
@@ -813,6 +843,25 @@ bool TriCoreTargetLowering::allowsMisalignedMemoryAccesses(
     return false;
   if (Fast)
     *Fast = 1;
+  return true;
+}
+
+// The step of post-increment addressing is a constant of 10 bits.
+//
+// Plans: 13@plans/20270101_223954_array-loops-post-increment.md
+bool TriCoreTargetLowering::getPostIndexedAddressParts(
+    SDNode *N, SDNode *Op, SDValue &Base, SDValue &Offset,
+    ISD::MemIndexedMode &AM, SelectionDAG &DAG) const {
+  auto *Access = dyn_cast<LSBaseSDNode>(N);
+  if (!Access || Op->getOpcode() != ISD::ADD ||
+      Op->getOperand(0) != Access->getBasePtr())
+    return false;
+  auto *Step = dyn_cast<ConstantSDNode>(Op->getOperand(1));
+  if (!Step || !isInt<10>(Step->getSExtValue()))
+    return false;
+  Base = Op->getOperand(0);
+  Offset = Op->getOperand(1);
+  AM = ISD::POST_INC;
   return true;
 }
 
