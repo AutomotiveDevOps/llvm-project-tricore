@@ -278,6 +278,9 @@ With `-nostdlib`, add `-lclang_rt.builtins`. All chips use the same library.
 The library rounds to nearest, and it does not report floating-point exceptions.
 It also converts half precision, for `__fp16`. There is no `_Float16`.
 
+Division of 64-bit integers uses `div.u` and `dvstep.u`. Its time depends on the
+operands. A program that links libgcc instead gets the routine of GCC.
+
 Some functions must come from elsewhere:
 
 | Functions | Needed by | Source |
