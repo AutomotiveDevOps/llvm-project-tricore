@@ -33,6 +33,7 @@ import subprocess
 import sys
 
 import gen_float_program
+import gen_loop_program
 import gen_program
 import simulator
 
@@ -118,6 +119,8 @@ def check_seed(seed, o):
     os.makedirs(d, exist_ok=True)
     path = lambda name: os.path.join(d, name)
     generator = gen_float_program if o.float else gen_program
+    if o.loops:
+        generator = gen_loop_program
     source = write(path("test.c"), generator.generate(seed))
     cases = inputs(seed, o.cases, o.float)
     table = "".join("  {%du, %du, %dull},\n" % c for c in cases)
@@ -198,6 +201,7 @@ def main():
     p.add_argument("--jobs", type=int, default=os.cpu_count())
     p.add_argument("--work", default="tricore-differential")
     p.add_argument("--float", action="store_true", help="test the FPU")
+    p.add_argument("--loops", action="store_true", help="test loops over arrays")
     p.add_argument("--cflags", action="append", default=[])
     o = p.parse_args()
     first, last = map(int, o.seeds.split(":"))

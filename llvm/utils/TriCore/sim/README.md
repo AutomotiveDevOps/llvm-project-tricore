@@ -12,15 +12,16 @@ $ cargo build --release -p tricore-cli        # in tricore-rs
 |---|---|
 | `crt0.S`, `tc375.ld` | Startup code and memory map. |
 | `simulator.py` | Starts the simulator and reads the exit code, or controls it through its GDB server. |
-| `run_differential.py` | Random C programs, compared with the host and, with `--gcc`, a TriCore GCC. `--float` tests the FPU. |
+| `run_differential.py` | Random C programs, compared with the host and, with `--gcc`, a TriCore GCC. `--float` tests the FPU, and `--loops` tests loops over arrays. |
 | `check_dsp_builtins.py` | The DSP builtins, compared with the operation text of the architecture manual. |
 | `check_handlers.py` | Interrupt and trap handlers. Random programs get interrupts from the interrupt router at random instructions, and they contain SYSCALL. |
-| `gen_program.py`, `gen_float_program.py` | Print the program of one seed. |
+| `gen_program.py`, `gen_float_program.py`, `gen_loop_program.py` | Print the program of one seed. |
 
 ```
 $ export PATH=$PATH:/path/to/tricore-rs/target/release
 $ ./run_differential.py --clang build/bin/clang --seeds 0:1000
 $ ./run_differential.py --clang build/bin/clang --seeds 0:1000 --float
+$ ./run_differential.py --clang build/bin/clang --seeds 0:1000 --loops
 $ ./check_dsp_builtins.py --clang build/bin/clang --manual volume2.txt
 $ ./check_handlers.py --clang build/bin/clang --seeds 0:20
 ```
