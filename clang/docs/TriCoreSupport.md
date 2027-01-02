@@ -69,6 +69,12 @@ agree on the types that they share.
 - For a bit-field of exactly 8 or 16 bits, GCC uses the alignment of the
   declared type. `struct { int a : 8; }` has 4 bytes in GCC and 1 byte in Clang.
   Declare such a field as `char` or `short`, and both agree.
+- A volatile bit-field is read and written with the width of its declared type,
+  as in GCC with `-fstrict-volatile-bitfields`. Peripheral registers need this.
+  `-fno-aapcs-bitfield-width` turns it off. The access is narrower if the word
+  also holds a member that is not a bit-field.
+- In inline assembly, a 64-bit operand with the constraint `d` is not supported.
+  GCC puts it into a register pair.
 - In GCC, `int32_t` is `long`. In Clang it is `int`. This changes the names of
   C++ functions that have such a parameter.
 
@@ -289,6 +295,24 @@ program.
 
 `llvm/utils/TriCore/check_runtime_symbols.py` accounts for every function that
 the compiler can call.
+
+## Section pragma
+
+`#pragma section` places definitions as in GCC for TriCore. iLLD uses it for the
+startup code, trap tables and boot headers.
+
+| Source | Applies to |
+| --- | --- |
+| `#pragma section ".name" ax` or `x` | Functions |
+| `#pragma section ".name" aw`, `w`, or no flags | Variables and constants, in one writable section |
+| `#pragma section ".name" a` | Constants |
+| `#pragma section ".name" awB` | Variables without an initial value |
+| `#pragma section` | Ends the pragma that was opened last |
+
+A pragma for code and one for data can be open at the same time. Two of the same
+kind, other flags and an alignment are errors. A `section` attribute has
+priority over the pragma. With `-fms-extensions`, the pragma has the meaning of
+Microsoft C.
 
 ## Limits
 
