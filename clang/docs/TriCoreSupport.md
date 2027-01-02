@@ -73,8 +73,11 @@ agree on the types that they share.
   as in GCC with `-fstrict-volatile-bitfields`. Peripheral registers need this.
   `-fno-aapcs-bitfield-width` turns it off. The access is narrower if the word
   also holds a member that is not a bit-field.
-- In inline assembly, a 64-bit operand with the constraint `d` is not supported.
-  GCC puts it into a register pair.
+- In inline assembly, the modifiers `A` and `H` of a 32-bit operand are errors.
+  GCC prints the next register, which belongs to another value.
+- A cast of an output of inline assembly, such as `"=d"((long long)x)`, is an
+  error in Clang on every target. iLLD has one. With
+  `-Wno-invalid-gnu-asm-cast`, Clang ignores the cast.
 - In GCC, `int32_t` is `long`. In Clang it is `int`. This changes the names of
   C++ functions that have such a parameter.
 
@@ -295,6 +298,23 @@ program.
 
 `llvm/utils/TriCore/check_runtime_symbols.py` accounts for every function that
 the compiler can call.
+
+## Inline assembly
+
+The constraint `d` is a data register and `a` is an address register. A 64-bit
+value with the constraint `d` or `r` is in a pair of data registers.
+
+| Modifier | 64-bit operand in `e4` | 32-bit operand in `d4` |
+| --- | --- | --- |
+| None, as in `%0` | `%d4` | `%d4` |
+| `%A0` | `%e4` | Error |
+| `%L0` | `%d4` | `%d4` |
+| `%H0` | `%d5` | Error |
+
+`mfcr` and `mtcr` accept the name of a core register, such as `$psw` or `$PCXI`,
+or its address. The assembler knows the names of volume 1, Table 21, and of
+iLLD. Use the address of `PMA0`, `TR0EVT`, `TR1EVT`, and of the load and current
+values of `TPS_EXTIM`, because the sources have different addresses for them.
 
 ## Section pragma
 
