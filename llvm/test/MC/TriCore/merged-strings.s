@@ -8,7 +8,7 @@
 # CHECK: R_TRICORE_LO2 .Lsecond 0x0
 # CHECK: R_TRICORE_HI .data 0x4
 # CHECK: R_TRICORE_32ABS .Lsecond 0x0
-# CHECK: R_TRICORE_32ABS .debug_str 0x2
+# CHECK: R_TRICORE_32ABS .Ldebug 0x0
 
   movh.a %a2, hi:.Lsecond
   lea %a2, [%a2]lo:.Lsecond

@@ -40,7 +40,7 @@ The request was "Fix the LLVM backend", so these answers are assumptions.
 | Does the pragma apply with `-fms-extensions`? | No. There, `#pragma section` has its Microsoft meaning. |
 | Is the alignment number of the pragma supported? | No. It is an error, not a silent loss. |
 | Do string literals follow the pragma? | No, as in GCC. |
-| Is GNU ld or LLD the reference for strings? | Both must work. Debug strings keep the section symbol if GNU ld handles them. |
+| Is GNU ld or LLD the reference for strings? | Both must work. GNU ld also garbles debug strings, so they get their own symbols too. |
 | Does the pointer pass run at `-O0`? | No. |
 | How is the gain measured? | Instructions on tricore-sim, which has no timing model. |
 | Is the inline assembly of iLLD part of this? | No. 64-bit operands in "d" constraints are a difference from GCC that needs its own decision. |

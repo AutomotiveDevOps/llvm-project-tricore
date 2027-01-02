@@ -66,6 +66,7 @@ unsigned TriCoreELFObjectWriter::getRelocType(const MCFixup &Fixup,
 
 // GNU ld merges the strings of a section, but it does not correct the addend of
 // these relocations when they use the symbol of the section.
+// This also applies to the strings of the debug information.
 //
 // Reference: plans/20270101_214109_tricore-firmware-fixes.md, "Fixes";
 // TC-ELF-004.
@@ -74,9 +75,8 @@ bool TriCoreELFObjectWriter::needsRelocateWithSymbol(const MCValue &Target,
   const MCSymbol *Symbol = Target.getAddSym();
   if (!Symbol || !Symbol->isInSection())
     return false;
-  unsigned Flags =
-      static_cast<const MCSectionELF &>(Symbol->getSection()).getFlags();
-  return (Flags & ELF::SHF_MERGE) && (Flags & ELF::SHF_ALLOC);
+  return static_cast<const MCSectionELF &>(Symbol->getSection()).getFlags() &
+         ELF::SHF_MERGE;
 }
 
 std::unique_ptr<MCObjectTargetWriter>
