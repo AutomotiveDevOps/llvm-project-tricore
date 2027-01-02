@@ -14,6 +14,7 @@ $ cargo build --release -p tricore-cli        # in tricore-rs
 | `simulator.py` | Starts the simulator and reads the exit code, or controls it through its GDB server. |
 | `run_differential.py` | Random C programs, compared with the host and, with `--gcc`, a TriCore GCC. `--float` tests the FPU, and `--loops` tests loops over arrays. |
 | `check_dsp_builtins.py` | The DSP builtins, compared with the operation text of the architecture manual. |
+| `check_division.py` | Division of 64-bit integers in the runtime library, compared with Python. |
 | `check_handlers.py` | Interrupt and trap handlers. Random programs get interrupts from the interrupt router at random instructions, and they contain SYSCALL. |
 | `gen_program.py`, `gen_float_program.py`, `gen_loop_program.py` | Print the program of one seed. |
 
@@ -23,6 +24,7 @@ $ ./run_differential.py --clang build/bin/clang --seeds 0:1000
 $ ./run_differential.py --clang build/bin/clang --seeds 0:1000 --float
 $ ./run_differential.py --clang build/bin/clang --seeds 0:1000 --loops
 $ ./check_dsp_builtins.py --clang build/bin/clang --manual volume2.txt
+$ ./check_division.py --clang build/bin/clang
 $ ./check_handlers.py --clang build/bin/clang --seeds 0:20
 ```
 
