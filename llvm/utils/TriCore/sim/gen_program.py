@@ -88,11 +88,11 @@ static __attribute__((noinline)) u fib(u n) {
 
 
 class Generator:
-    def __init__(self, seed):
+    def __init__(self, seed, words=45000):
         self.r = random.Random(seed)
         self.functions = []  # (name, argument types, return type)
         # Words for large arrays. A TC375 has 240 KB for data, contexts and stack.
-        self.words = 45000
+        self.words = words
 
     def leaf(self, names):
         r = self.r
@@ -260,8 +260,8 @@ class Generator:
         return "\n".join(out) + "\n"
 
 
-def generate(seed):
-    return Generator(seed).program()
+def generate(seed, **options):
+    return Generator(seed, **options).program()
 
 
 if __name__ == "__main__":

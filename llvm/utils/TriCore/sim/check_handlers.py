@@ -205,6 +205,11 @@ def choose(rng, active, works, current):
     return None
 
 
+# The program and nested handlers share 200 KB. Their large arrays are limited so
+# that they fit: 48 KB for the program, and 38 KB for each handler.
+PROGRAM_STACK = 0x10000
+
+
 def interrupt_program(machine, symbols, addresses, rng, own_stack):
     """Run the program with an interrupt at each address. Return their number."""
     machine.set_breakpoint(symbols["main"])
@@ -214,7 +219,7 @@ def interrupt_program(machine, symbols, addresses, rng, own_stack):
     r[ICR] = r[ICR] & ~0xFF | IE
     if own_stack:
         r[PSW] &= ~(1 << 9)
-        r[ISP] = symbols["__stack_end"] - 0x8000
+        r[ISP] = symbols["__stack_end"] - PROGRAM_STACK
     machine.set_registers(r)
     machine.set_breakpoint(symbols["main"], False)
 
@@ -287,13 +292,13 @@ def check(job):
     os.makedirs(d, exist_ok=True)
     path = lambda name: os.path.join(d, name)
     rng = random.Random(f"{seed}{level}")
-    text = gen_program.generate(seed)
+    text = gen_program.generate(seed, words=12000)
     kinds = itertools.cycle(range(len(TRAPS)))
     text = SYSCALL + re.sub(
         r"^  mix\(", lambda _: f"  SYSCALL({next(kinds)}); mix(", text, flags=re.M
     )
     program = write(path("test.c"), text)
-    other = write(path("work.c"), gen_program.generate(seed + 1000000))
+    other = write(path("work.c"), gen_program.generate(seed + 1000000, words=9400))
     cases = inputs(seed, 4, False)
     table = "".join("  {%du, %du, %dull},\n" % c for c in cases)
     write(path("host.c"), PROTOTYPE + CASES % ("", table) + HOST_MAIN)
