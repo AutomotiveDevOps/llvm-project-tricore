@@ -20,6 +20,7 @@
 #include "llvm/CodeGen/TargetLoweringObjectFileImpl.h"
 #include "llvm/CodeGen/TargetPassConfig.h"
 #include "llvm/IR/Function.h"
+#include "llvm/IR/GlobalVariable.h"
 #include "llvm/MC/TargetRegistry.h"
 #include "llvm/PassRegistry.h"
 #include "llvm/Support/ErrorHandling.h"
@@ -34,14 +35,43 @@ extern "C" LLVM_EXTERNAL_VISIBILITY void LLVMInitializeTriCoreTarget() {
   initializeTriCoreDAGToDAGISelLegacyPass(PR);
 }
 
-TriCoreTargetMachine::TriCoreTargetMachine(
-    const Target &T, const Triple &TT, StringRef CPU, StringRef FS,
-    const TargetOptions &Options, std::optional<Reloc::Model> RM,
-    std::optional<CodeModel::Model> CM, CodeGenOptLevel OL, bool JIT)
+namespace {
+
+class TriCoreTargetObjectFile : public TargetLoweringObjectFileELF {
+public:
+  // "#pragma section" puts constants and variables into one section, which has
+  // to be writable. "#pragma clang section" does not allow the same name for
+  // both.
+  //
+  // Reference: plans/20270101_214109_tricore-firmware-fixes.md, "Section
+  // pragma".
+  MCSection *getExplicitSectionGlobal(const GlobalObject *GO, SectionKind Kind,
+                                      const TargetMachine &TM) const override {
+    auto *GV = dyn_cast<GlobalVariable>(GO);
+    if (GV && !GV->hasSection()) {
+      AttributeSet Attrs = GV->getAttributes();
+      Attribute Data = Attrs.getAttribute("data-section");
+      if (Data.isValid() &&
+          Data.getValueAsString() ==
+              Attrs.getAttribute("rodata-section").getValueAsString())
+        Kind = SectionKind::getData();
+    }
+    return TargetLoweringObjectFileELF::getExplicitSectionGlobal(GO, Kind, TM);
+  }
+};
+
+} // namespace
+
+TriCoreTargetMachine::TriCoreTargetMachine(const Target &T, const Triple &TT,
+                                           StringRef CPU, StringRef FS,
+                                           const TargetOptions &Options,
+                                           std::optional<Reloc::Model> RM,
+                                           std::optional<CodeModel::Model> CM,
+                                           CodeGenOptLevel OL, bool JIT)
     : CodeGenTargetMachineImpl(T, TT, CPU, FS, Options,
                                RM.value_or(Reloc::Static),
                                getEffectiveCodeModel(CM, CodeModel::Small), OL),
-      TLOF(std::make_unique<TargetLoweringObjectFileELF>()) {
+      TLOF(std::make_unique<TriCoreTargetObjectFile>()) {
   initAsmInfo();
 }
 

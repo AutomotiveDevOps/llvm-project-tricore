@@ -67,6 +67,18 @@ private:
   Sema &Actions;
 };
 
+/// PragmaTriCoreSectionHandler - "\#pragma section "name" flags", and
+/// "\#pragma section" to end it, as in GCC for TriCore.
+struct PragmaTriCoreSectionHandler : public PragmaHandler {
+  explicit PragmaTriCoreSectionHandler(Sema &S)
+      : PragmaHandler("section"), Actions(S) {}
+  void HandlePragma(Preprocessor &PP, PragmaIntroducer Introducer,
+                    Token &FirstToken) override;
+
+private:
+  Sema &Actions;
+};
+
 struct PragmaMSStructHandler : public PragmaHandler {
   explicit PragmaMSStructHandler() : PragmaHandler("ms_struct") {}
   void HandlePragma(Preprocessor &PP, PragmaIntroducer Introducer,
@@ -452,6 +464,14 @@ void Parser::initializePragmaHandlers() {
   PCSectionHandler = std::make_unique<PragmaClangSectionHandler>(Actions);
   PP.AddPragmaHandler("clang", PCSectionHandler.get());
 
+  // With Microsoft extensions, the pragma has another meaning.
+  if (getTargetInfo().getTriple().getArch() == llvm::Triple::tricore &&
+      !getLangOpts().MicrosoftExt) {
+    TriCoreSectionHandler =
+        std::make_unique<PragmaTriCoreSectionHandler>(Actions);
+    PP.AddPragmaHandler(TriCoreSectionHandler.get());
+  }
+
   if (getLangOpts().OpenCL) {
     OpenCLExtensionHandler = std::make_unique<PragmaOpenCLExtensionHandler>();
     PP.AddPragmaHandler("OPENCL", OpenCLExtensionHandler.get());
@@ -607,6 +627,11 @@ void Parser::resetPragmaHandlers() {
 
   PP.RemovePragmaHandler("clang", PCSectionHandler.get());
   PCSectionHandler.reset();
+
+  if (TriCoreSectionHandler) {
+    PP.RemovePragmaHandler(TriCoreSectionHandler.get());
+    TriCoreSectionHandler.reset();
+  }
 
   PP.RemovePragmaHandler(FloatControlHandler.get());
   FloatControlHandler.reset();
@@ -2426,6 +2451,51 @@ void PragmaClangSectionHandler::HandlePragma(Preprocessor &PP,
                                          : PragmaClangSectionAction::Clear),
                                     SecKind, SecName);
   }
+}
+
+// #pragma section "name" [flags]
+// #pragma section
+//
+// Every mistake is an error, because code in the wrong section makes an image
+// that does not start.
+//
+// Reference: plans/20270101_214109_tricore-firmware-fixes.md, "Section pragma".
+void PragmaTriCoreSectionHandler::HandlePragma(Preprocessor &PP,
+                                               PragmaIntroducer Introducer,
+                                               Token &FirstToken) {
+  Token Tok;
+  PP.Lex(Tok);
+  if (Tok.is(tok::eod))
+    return Actions.ActOnPragmaTriCoreSectionEnd();
+
+  std::string Name;
+  if (!PP.FinishLexStringLiteral(Tok, Name, "pragma section",
+                                 /*AllowMacroExpansion=*/true))
+    return;
+
+  // Without flags, the section is for variables.
+  auto Kind = PragmaTriCoreSectionKind::Data;
+  if (const IdentifierInfo *Flags = Tok.getIdentifierInfo()) {
+    auto Parsed = llvm::StringSwitch<std::optional<PragmaTriCoreSectionKind>>(
+                      Flags->getName())
+                      .Cases({"ax", "x"}, PragmaTriCoreSectionKind::Text)
+                      .Cases({"aw", "w"}, PragmaTriCoreSectionKind::Data)
+                      .Case("a", PragmaTriCoreSectionKind::Rodata)
+                      .Cases({"awB", "wB"}, PragmaTriCoreSectionKind::BSS)
+                      .Default(std::nullopt);
+    if (!Parsed) {
+      PP.Diag(Tok, diag::err_pragma_tricore_section_flags) << Flags->getName();
+      return;
+    }
+    Kind = *Parsed;
+    PP.Lex(Tok);
+  }
+  if (Tok.isNot(tok::eod)) {
+    PP.Diag(Tok, diag::err_pragma_tricore_section_extra)
+        << Tok.is(tok::numeric_constant);
+    return;
+  }
+  Actions.ActOnPragmaTriCoreSection(FirstToken.getLocation(), Kind, Name);
 }
 
 // #pragma 'align' '=' {'native','natural','mac68k','power','reset'}

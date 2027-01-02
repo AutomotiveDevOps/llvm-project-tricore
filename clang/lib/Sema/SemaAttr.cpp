@@ -551,6 +551,70 @@ void Sema::ActOnPragmaClangSection(SourceLocation PragmaLoc,
   CSec->PragmaLocation = PragmaLoc;
 }
 
+// The pragma uses the attributes of '#pragma clang section'. A data section
+// gets its name for every kind of variable. TriCoreTargetObjectFile makes it
+// writable then, also for constants.
+//
+// Reference: plans/20270101_214109_tricore-firmware-fixes.md, "Section pragma";
+// TC-ELF-005.
+void Sema::ActOnPragmaTriCoreSection(SourceLocation PragmaLoc,
+                                     PragmaTriCoreSectionKind Kind,
+                                     StringRef SecName) {
+  using SectionKind = PragmaTriCoreSectionKind;
+  bool IsText = Kind == SectionKind::Text;
+  for (const OpenTriCoreSection &Open : OpenTriCoreSections)
+    if (Open.IsText == IsText) {
+      Diag(PragmaLoc, diag::err_pragma_tricore_section_open) << IsText;
+      Diag(Open.PragmaLocation, diag::note_pragma_entered_here);
+      return;
+    }
+
+  if (llvm::Error E = isValidSectionSpecifier(SecName)) {
+    Diag(PragmaLoc, diag::err_pragma_section_invalid_for_target)
+        << toString(std::move(E));
+    return;
+  }
+  int Flags = ASTContext::PSF_Read;
+  if (IsText)
+    Flags |= ASTContext::PSF_Execute;
+  else if (Kind != SectionKind::Rodata)
+    Flags |= ASTContext::PSF_Write;
+  if (Kind == SectionKind::BSS)
+    Flags |= ASTContext::PSF_ZeroInit;
+  if (UnifySection(SecName, Flags, PragmaLoc))
+    return;
+
+  OpenTriCoreSections.push_back({IsText, PragmaLoc});
+  auto Set = [&](PragmaClangSection &Section) {
+    Section.Valid = true;
+    Section.SectionName = SecName.str();
+    Section.PragmaLocation = PragmaLoc;
+  };
+  if (IsText)
+    Set(PragmaClangTextSection);
+  if (Kind == SectionKind::Data || Kind == SectionKind::BSS)
+    Set(PragmaClangBSSSection);
+  if (Kind == SectionKind::Data)
+    Set(PragmaClangDataSection);
+  if (Kind == SectionKind::Data || Kind == SectionKind::Rodata) {
+    Set(PragmaClangRodataSection);
+    Set(PragmaClangRelroSection);
+  }
+}
+
+void Sema::ActOnPragmaTriCoreSectionEnd() {
+  if (OpenTriCoreSections.empty())
+    return;
+  if (OpenTriCoreSections.pop_back_val().IsText) {
+    PragmaClangTextSection.Valid = false;
+    return;
+  }
+  for (PragmaClangSection *Section :
+       {&PragmaClangBSSSection, &PragmaClangDataSection,
+        &PragmaClangRodataSection, &PragmaClangRelroSection})
+    Section->Valid = false;
+}
+
 void Sema::ActOnPragmaPack(SourceLocation PragmaLoc, PragmaMsStackAction Action,
                            StringRef SlotLabel, Expr *Alignment) {
   // As in GCC, #pragma pack is ignored with -fpack-struct.

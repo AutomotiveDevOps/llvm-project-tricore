@@ -1111,6 +1111,11 @@ def err_pragma_misplaced_in_decl : Error<"this pragma cannot appear in %0 declar
 // '#pragma clang section' related errors
 def err_pragma_expected_clang_section_name : Error<
   "expected one of [bss|data|rodata|text|relro] section kind in '#pragma %0'">;
+def err_pragma_tricore_section_flags : Error<
+  "unsupported flags '%0' in '#pragma section'; expected ax, a, aw or awB">;
+def err_pragma_tricore_section_extra : Error<
+  "%select{unexpected token|section alignment is not supported}0 in "
+  "'#pragma section'">;
 def err_pragma_clang_section_expected_equal : Error<
   "expected '=' following '#pragma clang section %select{invalid|bss|data|rodata|text|relro}0'">;
 def warn_pragma_expected_section_name : Warning<

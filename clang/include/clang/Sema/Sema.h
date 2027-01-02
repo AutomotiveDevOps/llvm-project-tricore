@@ -470,6 +470,9 @@ enum class PragmaClangSectionKind {
 
 enum class PragmaClangSectionAction { Set = 0, Clear = 1 };
 
+/// What the flags of '#pragma section' select for TriCore.
+enum class PragmaTriCoreSectionKind { Text, Data, Rodata, BSS };
+
 enum class PragmaOptionsAlignKind {
   Native,  // #pragma options align=native
   Natural, // #pragma options align=natural
@@ -1893,6 +1896,14 @@ public:
   PragmaClangSection PragmaClangRelroSection;
   PragmaClangSection PragmaClangTextSection;
 
+  /// The '#pragma section' of TriCore that have no end yet, the last one at the
+  /// end: one for code and one for data at most.
+  struct OpenTriCoreSection {
+    bool IsText;
+    SourceLocation PragmaLocation;
+  };
+  SmallVector<OpenTriCoreSection, 2> OpenTriCoreSections;
+
   enum PragmaMsStackAction {
     PSK_Reset = 0x0,                   // #pragma ()
     PSK_Set = 0x1,                     // #pragma (value)
@@ -2252,6 +2263,15 @@ public:
                                PragmaClangSectionAction Action,
                                PragmaClangSectionKind SecKind,
                                StringRef SecName);
+
+  /// Called on a well formed '#pragma section "name" flags' for TriCore.
+  void ActOnPragmaTriCoreSection(SourceLocation PragmaLoc,
+                                 PragmaTriCoreSectionKind Kind,
+                                 StringRef SecName);
+
+  /// Called on '#pragma section' without a name for TriCore. It ends the one
+  /// that was opened last.
+  void ActOnPragmaTriCoreSectionEnd();
 
   /// ActOnPragmaOptionsAlign - Called on well formed \#pragma options align.
   void ActOnPragmaOptionsAlign(PragmaOptionsAlignKind Kind,

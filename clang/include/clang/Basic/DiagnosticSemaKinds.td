@@ -1275,6 +1275,8 @@ def warn_cxx_ms_struct :
   DefaultError, InGroup<IncompatibleMSStruct>;
 def err_pragma_pack_identifer_not_supported : Error<
   "specifying an identifier within `#pragma pack` is not supported on this target">;
+def err_pragma_tricore_section_open : Error<
+  "missing '#pragma section' to end the previous %select{data|code}0 section">;
 def err_section_conflict : Error<"%0 causes a section type conflict with %1">;
 def warn_section_msvc_compat : Warning<"`#pragma const_seg` for section %1 will"
   " not apply to %0 due to the presence of a %select{mutable field||non-trivial constructor|non-trivial destructor}2">,

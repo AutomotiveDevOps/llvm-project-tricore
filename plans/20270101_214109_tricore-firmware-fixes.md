@@ -49,7 +49,7 @@ The request was "Fix the LLVM backend", so these answers are assumptions.
 
 - [x] Save and commit this plan
 - [x] Volatile bit-fields and volatile words with an alignment of 2
-- [ ] Section pragma
+- [x] Section pragma
 - [ ] Symbols of merged strings
 - [ ] Pointers in address registers
 - [ ] Regression tests, differential tests and handler tests
