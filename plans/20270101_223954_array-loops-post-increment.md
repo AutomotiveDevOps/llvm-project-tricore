@@ -1,0 +1,48 @@
+# Array loops with post-increment addressing
+
+In loops over arrays, GCC 13.4.1 loads a value and advances the pointer in one instruction, such as `ld.h %d4, [%a3+]2`. LLVM computes each address again. In a benchmark of ten small programs, LLVM needs 94 % more instructions than GCC for a FIR filter at -O2, and 109 % more for a matrix product at -O3.
+
+## Causes
+
+- The code generator never selects the post-increment forms of the loads and stores.
+- LLVM has no cost model for TriCore. Loop strength reduction does not know that the increment is free, and prefers one shared index to one pointer per array.
+- Full unrolling at -O3 makes one pointer per row of the matrix. These are more pointers than there are address registers, so most of them are spilled to the stack.
+
+## Fixes
+
+Selection: loads and stores of 8, 16 and 32 bits have a legal post-increment form. The step is a constant of 10 bits with a sign. The updated pointer is in the same address register as the base.
+
+Cost model: a new `TriCoreTargetTransformInfo` tells the optimizer to prefer post-increment addressing, and how many registers there are. Unrolling is limited if measurements show that the cost model alone does not prevent the spills.
+
+Address registers: the pass that selects address registers knows that the updated pointer is an address.
+
+## Questions and assumed answers
+
+The request was "Fix the array loops", so these answers are assumptions.
+
+| Question | Answer |
+|---|---|
+| Are volatile accesses included? | Yes. The access keeps its width and count. Only the address update moves. |
+| Is pre-increment (`[+%a2]4`) included? | No. Loops in C seldom need it. |
+| Are 64-bit accesses (`ld.d`) included? | No. LLVM splits 64-bit values before selection. |
+| What if the step does not fit into 10 bits? | The pointer is advanced by a separate instruction, as now. |
+| What about a step that is a variable? | The same. There is no such instruction. |
+| What about circular and bit-reverse addressing? | Not included. They need intrinsics. |
+| What about the hardware `loop` instruction? | Not included. It is a separate change with its own requirement, TC-CG-015. |
+| May code size grow? | Only at -O3. At -Os the size of the examples must not grow noticeably. |
+| Is -O3 unrolling turned off? | No. It is limited only where it makes code slower. |
+| May other programs become slower? | No benchmark and no example may need noticeably more instructions than before. Exceptions are reported. |
+| Does this fix quicksort and 64-bit division? | No. They have other causes. |
+| What about unaligned data? | Unchanged. Accesses that are split today stay split. |
+
+## TODO
+
+- [x] Save and commit this plan
+- [ ] Post-increment loads and stores, with tests
+- [ ] Cost model for loops, with tests
+- [ ] Documentation
+- [ ] Compiler tests, execution tests, firmware examples and benchmark
+
+## Results
+
+To be added.
