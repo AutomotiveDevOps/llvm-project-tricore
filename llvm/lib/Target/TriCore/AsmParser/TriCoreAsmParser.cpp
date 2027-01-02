@@ -11,6 +11,7 @@
 #include "MCTargetDesc/TriCoreMCTargetDesc.h"
 #include "TargetInfo/TriCoreTargetInfo.h"
 #include "llvm/ADT/StringSwitch.h"
+#include "llvm/ADT/StringTable.h"
 #include "llvm/MC/MCAsmInfo.h"
 #include "llvm/MC/MCContext.h"
 #include "llvm/MC/MCExpr.h"
@@ -29,6 +30,17 @@
 using namespace llvm;
 
 #define DEBUG_TYPE "tricore-asm-parser"
+
+// The table of TriCoreCoreRegisters.td.
+namespace llvm::TriCoreCoreRegister {
+struct CoreRegister {
+  StringTable::Offset Name;
+  uint16_t Address;
+};
+#define GET_CoreRegisters_DECL
+#define GET_CoreRegisters_IMPL
+#include "TriCoreGenSearchableTables.inc"
+} // namespace llvm::TriCoreCoreRegister
 
 namespace {
 
@@ -60,6 +72,7 @@ class TriCoreAsmParser : public MCTargetAsmParser {
   bool parseOperand(OperandVector &Operands);
   bool parseMemory(OperandVector &Operands);
   bool parseRegisterOperand(OperandVector &Operands);
+  bool parseCoreRegister(OperandVector &Operands);
   bool parseImmediate(OperandVector &Operands);
   SMLoc getLoc() { return getTok().getLoc(); }
   const MCRegisterInfo &getRegInfo() {
@@ -327,6 +340,33 @@ bool TriCoreAsmParser::parseRegisterOperand(OperandVector &Operands) {
   return false;
 }
 
+// Parse $psw, the address of a core register in MFCR or MTCR.
+//
+// Reference: plans/20270101_215747_inline-asm-pairs-and-core-registers.md,
+// "Core registers"; TC-MC-002.
+bool TriCoreAsmParser::parseCoreRegister(OperandVector &Operands) {
+  SMLoc S = getLoc();
+  StringRef Mnemonic =
+      static_cast<TriCoreOperand &>(*Operands.front()).getToken();
+  if (!Mnemonic.equals_insensitive("mfcr") &&
+      !Mnemonic.equals_insensitive("mtcr"))
+    return Error(S, "a core register is an operand of mfcr and mtcr only");
+  Lex();
+  // The lookup ignores the case.
+  const TriCoreCoreRegister::CoreRegister *Register =
+      getTok().is(AsmToken::Identifier)
+          ? TriCoreCoreRegister::lookupCoreRegister(getTok().getString())
+          : nullptr;
+  if (!Register)
+    return Error(S, "unknown core register");
+  SMLoc E = getTok().getEndLoc();
+  Lex();
+  Operands.push_back(TriCoreOperand::createImm(
+      MCConstantExpr::create(Register->Address, getContext()), S, E,
+      /*IsOffset=*/false));
+  return false;
+}
+
 bool TriCoreAsmParser::parseImmediate(OperandVector &Operands) {
   SMLoc S = getLoc(), E;
   unsigned Specifier = TriCore::S_None;
@@ -402,6 +442,8 @@ bool TriCoreAsmParser::parseOperand(OperandVector &Operands) {
     return parseMemory(Operands);
   case AsmToken::Percent:
     return parseRegisterOperand(Operands);
+  case AsmToken::Dollar:
+    return parseCoreRegister(Operands);
   default:
     return parseImmediate(Operands);
   }

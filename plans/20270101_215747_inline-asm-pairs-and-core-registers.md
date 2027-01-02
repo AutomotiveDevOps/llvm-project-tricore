@@ -45,6 +45,6 @@ The request was "Add them", so these answers are assumptions.
 
 - [x] Save and commit this plan
 - [x] 64-bit operands and their modifiers, with tests
-- [ ] Names of core registers, with tests
+- [x] Names of core registers, with tests
 - [ ] Documentation
 - [ ] Compiler tests, execution tests, and firmware examples from unmodified source

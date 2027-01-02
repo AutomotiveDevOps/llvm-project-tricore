@@ -34,6 +34,7 @@ include "TriCoreCallingConv.td"
 include "TriCoreInstrFormats.td"
 include "TriCoreOperands.td"
 include "TriCoreInstrInfo.td"
+include "TriCoreCoreRegisters.td"
 
 def TriCoreInstrInfo : InstrInfo;
 
