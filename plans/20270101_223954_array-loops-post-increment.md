@@ -45,8 +45,30 @@ The request was "Fix the array loops", so these answers are assumptions.
 - [x] Post-increment loads and stores, with tests
 - [x] Cost model for loops, with tests
 - [x] Documentation
-- [ ] Compiler tests, execution tests, firmware examples and benchmark
+- [x] Compiler tests, execution tests, firmware examples and benchmark
 
 ## Results
 
-To be added.
+Executed instructions on tricore-sim, compared with GCC 13.4.1. Less is better. The simulator has no pipeline or memory timing.
+
+| Ten kernels, geometric mean | Before | Now |
+|---|---|---|
+| -O2 | -1.7 % | -22.3 % |
+| -O3 | +25.6 % | -1.5 % |
+| -Os | -3.6 % | -21.3 % |
+
+| Kernel | Before | Now |
+|---|---|---|
+| FIR filter, -O2 | +94.1 % | +1.5 % |
+| Integer matrix, -O3 | +108.9 % | -3.4 % |
+| Float matrix, -O3 | +77.2 % | -2.7 % |
+| Quicksort, -O2 | +19.6 % | +5.6 % |
+| 64-bit division, -O2 | +49.7 % | +49.6 % |
+
+No limit for unrolling was needed. Ten instructions of the matrix kernel at -O3 still save or restore a register on the stack.
+
+The firmware examples gain less, because they have few array loops: 46 examples need 6.9 % fewer instructions than with GCC, and 6.4 % before. Multicore_Blink needs 6 % more than before. Its three cores share a lock, and CPU0 now arrives while another core holds it. The waiting is the whole difference.
+
+On tricore-sim, 79 of 80 checks of the examples pass, as before. Execution tests without a failure: 600 array loop programs, 180 integer programs, 60 float programs, 144 handler programs and 240 DSP builtins. The handler test first failed for one program, because its interrupt stack was inside an array of the interrupted program. That was a fault of the test.
+
+Still slower than GCC: 64-bit division, which is a function of the runtime library, and quicksort.
