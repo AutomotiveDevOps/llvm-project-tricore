@@ -44,7 +44,7 @@ The request was "Fix the array loops", so these answers are assumptions.
 - [x] Save and commit this plan
 - [x] Post-increment loads and stores, with tests
 - [x] Cost model for loops, with tests
-- [ ] Documentation
+- [x] Documentation
 - [ ] Compiler tests, execution tests, firmware examples and benchmark
 
 ## Results

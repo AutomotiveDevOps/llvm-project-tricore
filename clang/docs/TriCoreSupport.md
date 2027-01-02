@@ -334,6 +334,14 @@ kind, other flags and an alignment are errors. A `section` attribute has
 priority over the pragma. With `-fms-extensions`, the pragma has the meaning of
 Microsoft C.
 
+## Loops over arrays
+
+With optimization, a load or store also advances its pointer, such as
+`ld.h %d4, [%a5+]`, if the step is a constant from -512 to 511. Elements of an
+array at a constant distance, such as `a[i][3]` and `a[i][9]`, share one address
+and differ in the offset. A loop that counts down to zero ends with `jned`, which
+decrements the counter and jumps.
+
 ## Limits
 
 - The compiler makes no interrupt or trap vector tables.
