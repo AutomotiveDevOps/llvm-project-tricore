@@ -791,6 +791,22 @@ bool TriCoreTargetLowering::isLegalAddressingMode(const DataLayout &DL,
   return isInt<16>(AM.BaseOffs);
 }
 
+// LD.W and ST.W need halfword alignment outside of the peripheral space (volume
+// 1, 2.2.1). A volatile word is one access. Others are split, because the
+// address could be a peripheral one.
+//
+// Reference: TC-CG-005, TC-IR-006.
+bool TriCoreTargetLowering::allowsMisalignedMemoryAccesses(
+    EVT VT, unsigned, Align Alignment, MachineMemOperand::Flags Flags,
+    unsigned *Fast) const {
+  if (VT.getStoreSize() != 4 || VT.isVector() || Alignment < 2 ||
+      !(Flags & MachineMemOperand::MOVolatile))
+    return false;
+  if (Fast)
+    *Fast = 1;
+  return true;
+}
+
 bool TriCoreTargetLowering::isLegalICmpImmediate(int64_t Imm) const {
   return isInt<9>(Imm);
 }

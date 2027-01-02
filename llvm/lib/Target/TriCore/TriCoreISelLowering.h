@@ -76,6 +76,10 @@ public:
                              unsigned AS,
                              Instruction *I = nullptr) const override;
   bool isLegalICmpImmediate(int64_t Imm) const override;
+  bool allowsMisalignedMemoryAccesses(EVT VT, unsigned AddrSpace,
+                                      Align Alignment,
+                                      MachineMemOperand::Flags Flags,
+                                      unsigned *Fast) const override;
   bool isLegalAddImmediate(int64_t Imm) const override;
   // CLZ gives 32 for zero, and a population count gives the trailing zeros.
   bool isCheapToSpeculateCttz(Type *Ty) const override { return true; }
