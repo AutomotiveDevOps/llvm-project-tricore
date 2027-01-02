@@ -48,7 +48,7 @@ The request was "Fix the LLVM backend", so these answers are assumptions.
 ## TODO
 
 - [x] Save and commit this plan
-- [ ] Volatile bit-fields and volatile words with an alignment of 2
+- [x] Volatile bit-fields and volatile words with an alignment of 2
 - [ ] Section pragma
 - [ ] Symbols of merged strings
 - [ ] Pointers in address registers

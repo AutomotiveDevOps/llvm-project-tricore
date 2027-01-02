@@ -69,3 +69,23 @@ define i32 @atom(ptr %p) {
   %r = atomicrmw add ptr %p, i32 1 seq_cst
   ret i32 %r
 }
+
+; A volatile word with halfword alignment is one access, and another one is
+; split. Reference: plans/20270101_214109_tricore-firmware-fixes.md; TC-CG-005, TC-IR-006.
+; CHECK-LABEL: volatile2:
+; CHECK: ld.w %d2, [%a4]
+; CHECK-NEXT: st.w [%a5], %d2
+; CHECK-NEXT: ret
+define i32 @volatile2(ptr %p, ptr %q) {
+  %v = load volatile i32, ptr %p, align 2
+  store volatile i32 %v, ptr %q, align 2
+  ret i32 %v
+}
+
+; CHECK-LABEL: plain2:
+; CHECK-NOT: ld.w
+; CHECK: ret
+define i32 @plain2(ptr %p) {
+  %v = load i32, ptr %p, align 2
+  ret i32 %v
+}

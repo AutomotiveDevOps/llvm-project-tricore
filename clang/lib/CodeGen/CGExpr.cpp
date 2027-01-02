@@ -6009,13 +6009,13 @@ LValue CodeGenFunction::EmitLValueForField(LValue base, const FieldDecl *field,
     const CGRecordLayout &RL =
         CGM.getTypes().getCGRecordLayout(field->getParent());
     const CGBitFieldInfo &Info = RL.getBitFieldInfo(field);
-    const bool UseVolatile = CodeGenUtils::usesDeclaredBitfieldWidth(
-                                 CGM.getTarget()) &&
-                             CGM.getCodeGenOpts().AAPCSBitfieldWidth &&
-                             Info.VolatileStorageSize != 0 &&
-                             field->getType()
-                                 .withCVRQualifiers(base.getVRQualifiers())
-                                 .isVolatileQualified();
+    const bool UseVolatile =
+        CodeGenUtils::usesDeclaredBitfieldWidth(CGM.getTarget()) &&
+        CGM.getCodeGenOpts().AAPCSBitfieldWidth &&
+        Info.VolatileStorageSize != 0 &&
+        field->getType()
+            .withCVRQualifiers(base.getVRQualifiers())
+            .isVolatileQualified();
     Address Addr = base.getAddress();
     unsigned Idx = RL.getLLVMFieldNo(field);
     const RecordDecl *rec = field->getParent();

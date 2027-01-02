@@ -148,7 +148,8 @@ bool isAAPCS(const TargetInfo &TargetInfo) {
   return TargetInfo.getABI().starts_with("aapcs");
 }
 
-// Reference: plans/20270101_214109_tricore-firmware-fixes.md, "Fixes"; TC-IR-006.
+// Reference: plans/20270101_214109_tricore-firmware-fixes.md, "Fixes";
+// TC-IR-006.
 bool usesDeclaredBitfieldWidth(const TargetInfo &TargetInfo) {
   return isAAPCS(TargetInfo) ||
          TargetInfo.getTriple().getArch() == llvm::Triple::tricore;
