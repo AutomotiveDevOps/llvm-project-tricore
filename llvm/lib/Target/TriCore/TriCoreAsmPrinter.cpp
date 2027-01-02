@@ -15,6 +15,7 @@
 #include "MCTargetDesc/TriCoreMCTargetDesc.h"
 #include "TargetInfo/TriCoreTargetInfo.h"
 #include "TriCore.h"
+#include "TriCoreSubtarget.h"
 #include "llvm/CodeGen/AsmPrinter.h"
 #include "llvm/CodeGen/MachineInstr.h"
 #include "llvm/MC/MCInst.h"
@@ -53,17 +54,43 @@ public:
 bool TriCoreAsmPrinter::PrintAsmOperand(const MachineInstr *MI, unsigned OpNo,
                                         const char *ExtraCode,
                                         raw_ostream &OS) {
-  if (ExtraCode && ExtraCode[0])
-    return AsmPrinter::PrintAsmOperand(MI, OpNo, ExtraCode, OS);
   const MachineOperand &MO = MI->getOperand(OpNo);
+  // The modifiers of GCC: A is a pair, and L and H are its two registers. The
+  // lower one is the default.
+  //
+  // Reference: plans/20270101_215747_inline-asm-pairs-and-core-registers.md,
+  // "Operands"; TC-IR-008.
+  char Part = 0;
+  if (ExtraCode && ExtraCode[0]) {
+    Part = ExtraCode[0];
+    if (ExtraCode[1] || !StringRef("ALH").contains(Part))
+      return AsmPrinter::PrintAsmOperand(MI, OpNo, ExtraCode, OS);
+  }
   switch (MO.getType()) {
-  case MachineOperand::MO_Register:
-    OS << '%' << TriCoreInstPrinter::getRegisterName(MO.getReg());
+  case MachineOperand::MO_Register: {
+    Register Reg = MO.getReg();
+    if (TriCore::ERRegClass.contains(Reg)) {
+      const TargetRegisterInfo &TRI = *MF->getSubtarget().getRegisterInfo();
+      if (Part != 'A')
+        Reg = TRI.getSubReg(Reg,
+                            Part == 'H' ? TriCore::sub_odd : TriCore::sub_even);
+    } else if (Part == 'A' || Part == 'H') {
+      // The next register belongs to another value.
+      return true;
+    }
+    OS << '%' << TriCoreInstPrinter::getRegisterName(Reg);
     return false;
+  }
   case MachineOperand::MO_Immediate:
-    OS << MO.getImm();
+    if (Part == 'A')
+      return true;
+    OS << (Part == 'H'   ? MO.getImm() >> 32
+           : Part == 'L' ? SignExtend64<32>(MO.getImm())
+                         : MO.getImm());
     return false;
   case MachineOperand::MO_GlobalAddress:
+    if (Part)
+      return true;
     PrintSymbolOperand(MO, OS);
     return false;
   default:

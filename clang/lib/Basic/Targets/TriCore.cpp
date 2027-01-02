@@ -157,10 +157,14 @@ TriCoreTargetInfo::convertConstraint(const char *&Constraint) const {
   return Result;
 }
 
-// Each register has 32 bits. The code generator has no operand for a pair.
+// A data register has 32 bits, and a pair of them has 64. There is no operand
+// for a pair of address registers.
 static bool fitsRegister(StringRef Constraint, unsigned Size) {
-  return Size <= 32 || Constraint.find_first_of("mog") != StringRef::npos ||
-         Constraint.find_first_of("rda") == StringRef::npos;
+  if (Size <= 32 || Constraint.find_first_of("mog") != StringRef::npos)
+    return true;
+  if (Constraint.find_first_of("rd") != StringRef::npos)
+    return Size <= 64;
+  return !Constraint.contains('a');
 }
 
 bool TriCoreTargetInfo::validateOutputSize(

@@ -16,3 +16,20 @@ int bound(int x) {
   __asm__("mov %0, %1" : "=d"(out) : "d"(in));
   return out;
 }
+
+// A pair of registers. Reference: plans/20270101_215747_inline-asm-pairs-and-core-registers.md,
+// "Operands"; TC-IR-008.
+// CHECK-LABEL: @pair(
+// CHECK: call i64 asm "# ${0:A} ${1:L} ${1:H}", "=&d,d"(i64 %{{.*}})
+long long pair(long long x) {
+  long long r;
+  __asm__("# %A0 %L1 %H1" : "=&d"(r) : "d"(x));
+  return r;
+}
+
+// CHECK-LABEL: @real(
+// CHECK: call double asm "# ${0:A}", "=d,0"(double %{{.*}})
+double real(double x) {
+  __asm__("# %A0" : "+d"(x));
+  return x;
+}

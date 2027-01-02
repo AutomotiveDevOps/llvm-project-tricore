@@ -4,10 +4,18 @@ void registers(int x, int *p, long long w) {
   __asm__("# %0 %1" : : "d"(x), "a"(p) : "d15", "e14", "a12", "memory");
   __asm__("# %0" : "=d"(x));
   __asm__("# %0" : : "m"(w));
-  __asm__("# %0" : : "d"(w)); // expected-error {{invalid input size for constraint 'd'}}
-  __asm__("# %0" : "=d"(w));  // expected-error {{invalid output size for constraint '=d'}}
+  __asm__("# %A0 %L0 %H0" : : "d"(w));
+  __asm__("# %A0" : "=d"(w));
+  __asm__("# %A0" : "+r"(w));
+  __asm__("# %0" : : "a"(w)); // expected-error {{invalid input size for constraint 'a'}}
+  __asm__("# %0" : "=a"(w));  // expected-error {{invalid output size for constraint '=a'}}
   __asm__("# %0" : : "q"(x)); // expected-error {{invalid input constraint 'q' in asm}}
   __asm__("" : : : "d16");    // expected-error {{unknown register name 'd16' in asm}}
+}
+
+void large(void) {
+  struct { int a[3]; } s;
+  __asm__("# %0" : "=d"(s)); // expected-error {{invalid output size for constraint '=d'}}
 }
 
 void immediates(int x) {

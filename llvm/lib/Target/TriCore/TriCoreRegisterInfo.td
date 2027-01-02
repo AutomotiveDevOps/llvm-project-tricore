@@ -54,9 +54,12 @@ def AR : RegisterClass<"TriCore", [i32], 32, (add (sequence "A%u", 2, 7),
                                                   A15,
                                                   (sequence "A%u", 12, 14),
                                                   A0, A1, A8, A9, A10, A11)>;
-// The EABI aligns 64-bit types to 4 bytes.
-def ER : RegisterClass<"TriCore", [i64, f64, v2i32], 32,
-                       (add E0, E2, E4, E6, E14, E8, E10, E12)>;
+// The EABI aligns 64-bit types to 4 bytes. No 64-bit type is legal, so a pair in
+// one register is untyped, also as an operand of inline assembly.
+def ER : RegisterClass<"TriCore", [untyped], 32,
+                       (add E0, E2, E4, E6, E14, E8, E10, E12)> {
+  let Size = 64;
+}
 def PR : RegisterClass<"TriCore", [untyped], 32,
                        (add P2, P4, P6, P14, P12, P0, P8, P10)> {
   let Size = 64;

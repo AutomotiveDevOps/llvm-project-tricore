@@ -13,6 +13,7 @@
 //===----------------------------------------------------------------------===//
 
 #include "TriCoreISelLowering.h"
+#include "MCTargetDesc/TriCoreInstPrinter.h"
 #include "MCTargetDesc/TriCoreMCTargetDesc.h"
 #include "TriCore.h"
 #include "TriCoreMachineFunctionInfo.h"
@@ -533,6 +534,26 @@ void TriCoreTargetLowering::ReplaceNodeResults(
       Results.push_back(Result);
 }
 
+// Put two words into a register of the class ER.
+static SDValue getDataPair(SelectionDAG &DAG, const SDLoc &DL, SDValue Lo,
+                           SDValue Hi) {
+  auto Index = [&](unsigned I) {
+    return DAG.getTargetConstant(I, DL, MVT::i32);
+  };
+  SDValue Ops[] = {Index(TriCore::ERRegClassID), Lo, Index(TriCore::sub_even),
+                   Hi, Index(TriCore::sub_odd)};
+  return SDValue(
+      DAG.getMachineNode(TargetOpcode::REG_SEQUENCE, DL, MVT::Untyped, Ops), 0);
+}
+
+// Get the 64-bit integer from a register of the class ER.
+static SDValue splitDataPair(SelectionDAG &DAG, const SDLoc &DL, SDValue Pair) {
+  return DAG.getNode(
+      ISD::BUILD_PAIR, DL, MVT::i64,
+      DAG.getTargetExtractSubreg(TriCore::sub_even, DL, MVT::i32, Pair),
+      DAG.getTargetExtractSubreg(TriCore::sub_odd, DL, MVT::i32, Pair));
+}
+
 // Select the instruction of a DSP intrinsic here, because 64-bit operands are
 // in a pair of registers, and i64 is not a legal type later on.
 SDValue TriCoreTargetLowering::lowerDSPIntrinsic(SDValue Op,
@@ -554,18 +575,11 @@ SDValue TriCoreTargetLowering::lowerDSPIntrinsic(SDValue Op,
     return Op;
 
   SDLoc DL(Op);
-  auto Index = [&](unsigned I) {
-    return DAG.getTargetConstant(I, DL, MVT::i32);
-  };
   SmallVector<SDValue, 4> Ops;
   for (SDValue V : drop_begin(Op->op_values())) {
     if (V.getValueType() == MVT::i64) {
       auto [Lo, Hi] = DAG.SplitScalar(V, DL, MVT::i32, MVT::i32);
-      SDValue Parts[] = {Index(TriCore::ERRegClassID), Lo,
-                         Index(TriCore::sub_even), Hi, Index(TriCore::sub_odd)};
-      V = SDValue(DAG.getMachineNode(TargetOpcode::REG_SEQUENCE, DL,
-                                     MVT::Untyped, Parts),
-                  0);
+      V = getDataPair(DAG, DL, Lo, Hi);
     }
     Ops.push_back(V);
   }
@@ -581,12 +595,7 @@ SDValue TriCoreTargetLowering::lowerDSPIntrinsic(SDValue Op,
   bool IsPair = VT == MVT::i64;
   SDValue Result(
       DAG.getMachineNode(Opcode, DL, IsPair ? EVT(MVT::Untyped) : VT, Ops), 0);
-  if (!IsPair)
-    return Result;
-  return DAG.getNode(
-      ISD::BUILD_PAIR, DL, MVT::i64,
-      DAG.getTargetExtractSubreg(TriCore::sub_even, DL, MVT::i32, Result),
-      DAG.getTargetExtractSubreg(TriCore::sub_odd, DL, MVT::i32, Result));
+  return IsPair ? splitDataPair(DAG, DL, Result) : Result;
 }
 
 // Bit 0 of the result of CMP.F is "less", bit 1 is "equal", bit 2 is "greater"
@@ -852,9 +861,73 @@ void TriCoreTargetLowering::LowerAsmOperandForConstraint(
 std::pair<unsigned, const TargetRegisterClass *>
 TriCoreTargetLowering::getRegForInlineAsmConstraint(
     const TargetRegisterInfo *TRI, StringRef Constraint, MVT VT) const {
+  // VT is Other for a clobber.
+  bool HasSize = VT != MVT::Other;
+  bool Is64 = HasSize && VT.getSizeInBits() == 64;
   if (Constraint == "d" || Constraint == "r")
-    return {0, &TriCore::DRRegClass};
-  if (Constraint == "a")
+    return {0, Is64 ? &TriCore::ERRegClass : &TriCore::DRRegClass};
+  if (Constraint == "a" && !Is64)
     return {0, &TriCore::ARRegClass};
-  return TargetLowering::getRegForInlineAsmConstraint(TRI, Constraint, VT);
+  if (Constraint == "a")
+    return {0, nullptr};
+
+  // The generic code does not find a pair, because no type of it is legal. A
+  // clobber of a pair would then have no effect.
+  for (const TargetRegisterClass *RC :
+       {&TriCore::ERRegClass, &TriCore::PRRegClass})
+    for (MCPhysReg Reg : *RC)
+      if (Constraint.equals_insensitive(
+              ("{" + StringRef(TriCoreInstPrinter::getRegisterName(Reg)) + "}")
+                  .str())) {
+        if (HasSize && (!Is64 || RC != &TriCore::ERRegClass))
+          return {0, nullptr};
+        return {Reg, RC};
+      }
+
+  auto [Reg, RC] =
+      TargetLowering::getRegForInlineAsmConstraint(TRI, Constraint, VT);
+  if (!Is64 || !Reg)
+    return {Reg, RC};
+  // A 64-bit value in {d4} is in the pair that begins there.
+  if (TriCore::DRRegClass.contains(Reg))
+    if (MCRegister Pair = TRI->getMatchingSuperReg(Reg, TriCore::sub_even,
+                                                   &TriCore::ERRegClass))
+      return {Pair, &TriCore::ERRegClass};
+  return {0, nullptr};
+}
+
+// An operand of inline assembly with 64 bits is one register of the class ER.
+// Without this, it would be two registers that are not always neighbors.
+//
+// Reference: plans/20270101_215747_inline-asm-pairs-and-core-registers.md,
+// "Operands"; TC-IR-008.
+static bool isPairOperand(EVT VT, unsigned NumParts, MVT PartVT) {
+  return NumParts == 1 && PartVT == MVT::Untyped && VT.getSizeInBits() == 64;
+}
+
+unsigned
+TriCoreTargetLowering::getNumRegisters(LLVMContext &Context, EVT VT,
+                                       std::optional<MVT> RegisterVT) const {
+  if (RegisterVT && isPairOperand(VT, 1, *RegisterVT))
+    return 1;
+  return TargetLowering::getNumRegisters(Context, VT, RegisterVT);
+}
+
+bool TriCoreTargetLowering::splitValueIntoRegisterParts(
+    SelectionDAG &DAG, const SDLoc &DL, SDValue Val, SDValue *Parts,
+    unsigned NumParts, MVT PartVT, std::optional<CallingConv::ID> CC) const {
+  if (!isPairOperand(Val.getValueType(), NumParts, PartVT))
+    return false;
+  auto [Lo, Hi] =
+      DAG.SplitScalar(DAG.getBitcast(MVT::i64, Val), DL, MVT::i32, MVT::i32);
+  Parts[0] = getDataPair(DAG, DL, Lo, Hi);
+  return true;
+}
+
+SDValue TriCoreTargetLowering::joinRegisterPartsIntoValue(
+    SelectionDAG &DAG, const SDLoc &DL, const SDValue *Parts, unsigned NumParts,
+    MVT PartVT, EVT ValueVT, std::optional<CallingConv::ID> CC) const {
+  if (!isPairOperand(ValueVT, NumParts, PartVT))
+    return SDValue();
+  return DAG.getBitcast(ValueVT, splitDataPair(DAG, DL, Parts[0]));
 }

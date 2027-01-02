@@ -33,6 +33,7 @@ The request was "Add them", so these answers are assumptions.
 | What about more than 64 bits? | Still an error. |
 | What about a register variable, `asm("d6")`, for a 64-bit value? | It means E6. An odd register is an error. |
 | What about a register variable, `asm("e6")`, for a 32-bit value? | An error. |
+| Does a clobber of `e4` or `p4` work? | It had no effect, which the tests of this plan found. It now covers both registers. |
 | Is `$pcxi` possible in other instructions or in `.word`? | No. Only MFCR and MTCR take such an address. |
 | Is `pcxi` without `$` a register? | No. It could be a symbol of the program. |
 | What does an unknown `$name` do? | It is an error. GNU as makes an undefined symbol of it. |
@@ -43,7 +44,7 @@ The request was "Add them", so these answers are assumptions.
 ## TODO
 
 - [x] Save and commit this plan
-- [ ] 64-bit operands and their modifiers, with tests
+- [x] 64-bit operands and their modifiers, with tests
 - [ ] Names of core registers, with tests
 - [ ] Documentation
 - [ ] Compiler tests, execution tests, and firmware examples from unmodified source
