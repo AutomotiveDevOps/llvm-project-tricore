@@ -729,7 +729,7 @@ void CGRecordLowering::accumulateBases() {
 /// Enforcing the width restriction can be disabled using
 /// -fno-aapcs-bitfield-width.
 void CGRecordLowering::computeVolatileBitfields() {
-  if (!CodeGenUtils::isAAPCS(Context.getTargetInfo()) ||
+  if (!CodeGenUtils::usesDeclaredBitfieldWidth(Context.getTargetInfo()) ||
       !Types.getCodeGenOpts().AAPCSBitfieldWidth)
     return;
 
@@ -738,9 +738,12 @@ void CGRecordLowering::computeVolatileBitfields() {
     CGBitFieldInfo &Info = I.second;
     llvm::Type *ResLTy = Types.ConvertTypeForMem(Field->getType());
     // If the record alignment is less than the type width, we can't enforce a
-    // aligned load, bail out.
-    if ((uint64_t)(Context.toBits(Layout.getAlignment())) <
-        ResLTy->getPrimitiveSizeInBits())
+    // aligned load, bail out. TriCore has records with halfword alignment, and
+    // its word accesses do not need more.
+    uint64_t NeededAlign = ResLTy->getPrimitiveSizeInBits();
+    if (Context.getTargetInfo().getTriple().getArch() == llvm::Triple::tricore)
+      NeededAlign = std::min<uint64_t>(NeededAlign, 16);
+    if ((uint64_t)(Context.toBits(Layout.getAlignment())) < NeededAlign)
       continue;
     // CGRecordLowering::setBitFieldInfo() pre-adjusts the bit-field offsets
     // for big-endian targets, but it assumes a container of width

@@ -65,6 +65,11 @@ bool hasExtraNeonArgument(unsigned BuiltinID);
 /// Helper method to check if the underlying ABI is AAPCS
 bool isAAPCS(const TargetInfo &TargetInfo);
 
+/// Whether a volatile bit-field is accessed with the width of its declared
+/// type. This is a rule of the AAPCS. The peripheral registers of TriCore
+/// devices need it, because many of them do not accept a narrower access.
+bool usesDeclaredBitfieldWidth(const TargetInfo &TargetInfo);
+
 //===----------------------------------------------------------------------===//
 // X86
 //===----------------------------------------------------------------------===//
