@@ -47,4 +47,14 @@ The request was "Add them", so these answers are assumptions.
 - [x] 64-bit operands and their modifiers, with tests
 - [x] Names of core registers, with tests
 - [x] Documentation
-- [ ] Compiler tests, execution tests, and firmware examples from unmodified source
+- [x] Compiler tests, execution tests, and firmware examples from unmodified source
+
+## Results
+
+All examples of tricore-rs for TC334 and TC375 build from unmodified source, with FreeRTOS, ChibiOS and Trampoline. iLLD casts an output of inline assembly, which needs the option `-Wno-invalid-gnu-asm-cast`.
+
+On tricore-sim, 79 of 80 checks pass, the same number as with GCC 13.4.1. The other one is Stack_Monitor_TC334, which also fails with GCC 13.4.1. It expects the stack frames of GCC 11.3.1. Clang keeps only the element of a local array that the program uses, so the recursion needs more calls for the same stack, and the call depth counter overflows.
+
+The instruction counts of the three examples in `20270101_214109_tricore-firmware-fixes.md` did not change.
+
+Execution tests without a failure: 150 integer programs, 100 float programs, 48 handler programs and 240 DSP builtins.
